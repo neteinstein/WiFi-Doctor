@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.neteinstein.wifidoctor.feature.tracker"
+    namespace = "org.neteinstein.wifidoctor.feature.tracker"
 }

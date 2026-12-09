@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.neteinstein.wifidoctor.feature.devices"
+    namespace = "org.neteinstein.wifidoctor.feature.devices"
 }

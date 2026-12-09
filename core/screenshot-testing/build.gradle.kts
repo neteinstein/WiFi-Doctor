@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.neteinstein.wifidoctor.core.screenshottesting"
+    namespace = "org.neteinstein.wifidoctor.core.screenshottesting"
 }
 
 // Test-only infrastructure, consumed with testImplementation by the feature modules.

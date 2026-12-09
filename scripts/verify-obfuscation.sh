@@ -10,26 +10,26 @@
 # shows what R8 actually did.
 set -euo pipefail
 
-readonly APP_PACKAGE_PREFIX="com.neteinstein.wifidoctor."
+readonly APP_PACKAGE_PREFIX="org.neteinstein.wifidoctor."
 
 # Classes the system instantiates by the name written in the manifest. AGP keeps them; if one is
 # renamed the app crashes on launch.
 readonly KEPT_CLASSES=(
-    "com.neteinstein.wifidoctor.WifiDoctorApplication"
-    "com.neteinstein.wifidoctor.MainActivity"
+    "org.neteinstein.wifidoctor.WifiDoctorApplication"
+    "org.neteinstein.wifidoctor.MainActivity"
 )
 
 # Navigation 3 saves the back stack with kotlinx.serialization and, after process death, restores
 # each route through its generated `serializer()` (on the object itself for `data object` routes,
 # on the Companion for classes). If R8 renames or strips it, restoring the app state crashes.
 readonly SERIALIZABLE_ROUTES=(
-    "com.neteinstein.wifidoctor.feature.dashboard.navigation.DashboardRoute"
-    "com.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute"
-    "com.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute\$Companion"
-    "com.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute"
-    "com.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute"
-    "com.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute\$Companion"
-    "com.neteinstein.wifidoctor.feature.devices.navigation.DevicesRoute"
+    "org.neteinstein.wifidoctor.feature.dashboard.navigation.DashboardRoute"
+    "org.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute"
+    "org.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute\$Companion"
+    "org.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute"
+    "org.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute"
+    "org.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute\$Companion"
+    "org.neteinstein.wifidoctor.feature.devices.navigation.DevicesRoute"
 )
 
 failures=0

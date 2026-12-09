@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.neteinstein.wifidoctor"
+    namespace = "org.neteinstein.wifidoctor"
 
     defaultConfig {
-        applicationId = "com.neteinstein.wifidoctor"
+        applicationId = "org.neteinstein.wifidoctor"
         // .github/workflows/release.yml sets these from the run number, so every release has a
         // unique, increasing versionCode without editing this file. Local builds use the defaults.
         versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 1

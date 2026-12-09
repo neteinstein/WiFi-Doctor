@@ -132,7 +132,7 @@ normalises those and fails with a description of the value's shape (never its co
 is not a service account key at all; re-create the secret from the downloaded key file if so.
 
 **Troubleshooting a `403 PERMISSION_DENIED` from `publishReleaseBundle`:** the failing call is the
-first `POST .../applications/com.neteinstein.wifidoctor/edits`, so the cause is the service
+first `POST .../applications/org.neteinstein.wifidoctor/edits`, so the cause is the service
 account's standing, not this repo. Check, in order: (1) the service account (`client_email` in the
 JSON) is invited under Play Console → Users and permissions with access to this app and release
 permission; (2) a first release was uploaded manually; (3) the Google Play Android Developer API is

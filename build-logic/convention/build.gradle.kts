@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.neteinstein.wifidoctor.buildlogic"
+group = "org.neteinstein.wifidoctor.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21

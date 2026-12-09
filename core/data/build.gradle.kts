@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.neteinstein.wifidoctor.core.data"
+    namespace = "org.neteinstein.wifidoctor.core.data"
 }
 
 dependencies {

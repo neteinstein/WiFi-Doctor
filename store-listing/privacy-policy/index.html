@@ -41,7 +41,7 @@
 <p>Only while the &quot;Devices on your network&quot; screen is open (and again when you tap &quot;Scan again&quot;), the app looks for the devices connected to the same Wi-Fi network as your phone. All of this traffic stays on that network: it is only sent to addresses in your network&#x27;s own range (at most 254 of them), never to the internet. The app:</p>
 
 <ul>
-  <li>tries to open, and immediately closes, a connection to a few common ports of each address, to see which ones answer;</li>
+  <li>sends each address a ping, and tries to open (and immediately closes) a connection to a few common ports, without sending anything over it, to see which addresses answer;</li>
   <li>asks, using the standard local discovery protocols mDNS (Bonjour), SSDP (UPnP) and NetBIOS, which devices and services are present and what they are called, and reads the short description a UPnP device publishes on the local network (its name, maker and model);</li>
   <li>asks your router, when it is also your network&#x27;s name server, for the names it gave each address.</li>
 </ul>
