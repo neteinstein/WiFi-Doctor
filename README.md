@@ -6,6 +6,7 @@
 
 **See who shares your Wi-Fi channels, what is connected to your network, and where your router is.**
 
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Get%20it-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor)
 [![PR Checks](https://github.com/neteinstein/WiFi-Doctor/actions/workflows/pr.yml/badge.svg)](https://github.com/neteinstein/WiFi-Doctor/actions/workflows/pr.yml)
 ![Android 12L+](https://img.shields.io/badge/Android-12L%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin 2.5](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
@@ -28,6 +29,8 @@ on **2.4, 5 and 6 GHz**, how busy each channel is, and what to change on **your 
 it faster. It also lists the **devices connected to your network**, and helps you **walk to an access
 point or a Bluetooth device** by following its signal. The look is Material 3: soft aurora
 backgrounds, frosted cards, animated gauges and charts, and a light and a dark theme.
+
+**Get it on [Google Play](https://play.google.com/store/apps/details?id=org.neteinstein.wifidoctor)**, or build it from source (below).
 
 <p align="center">
   <img src="docs/images/dashboard_tablet_light.webp" width="860" alt="WiFi Doctor on a tablet: networks nearby, the connected network, the live ping to the router and the internet, and the 5 GHz spectrum with each access point drawn over the channels it occupies">
