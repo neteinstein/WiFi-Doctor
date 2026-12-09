@@ -6,6 +6,7 @@ import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveBandOccupanciesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
@@ -39,4 +40,5 @@ val domainModule = module {
     factoryOf(::SetNetworkOwnedUseCase)
     factoryOf(::GetOptimizationReportUseCase)
     factoryOf(::ObserveOptimizationReportUseCase)
+    factoryOf(::ObserveLatencyUseCase)
 }

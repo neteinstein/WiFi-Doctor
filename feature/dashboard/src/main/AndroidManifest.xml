@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lets the dashboard open the Speedtest app instead of its website when it is installed. -->
+    <queries>
+        <package android:name="org.zwanoo.android.speedtest" />
+    </queries>
+</manifest>

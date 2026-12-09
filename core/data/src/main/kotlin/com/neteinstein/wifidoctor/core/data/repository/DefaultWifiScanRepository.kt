@@ -62,6 +62,8 @@ internal class DefaultWifiScanRepository(
         when {
             !dataSource.hasScanPermission() -> ScanRequestResult.PERMISSION_DENIED
 
+            !dataSource.isLocationEnabled() -> ScanRequestResult.LOCATION_DISABLED
+
             !dataSource.canScan() -> ScanRequestResult.WIFI_DISABLED
 
             !dataSource.startScan() -> ScanRequestResult.THROTTLED

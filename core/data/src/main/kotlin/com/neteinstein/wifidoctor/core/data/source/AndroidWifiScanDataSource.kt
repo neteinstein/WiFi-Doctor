@@ -7,11 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import com.neteinstein.wifidoctor.core.model.ExcludeFromCoverage
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.flowOn
 internal class AndroidWifiScanDataSource(private val context: Context, private val ioDispatcher: CoroutineDispatcher) :
     WifiScanDataSource {
     private val wifiManager: WifiManager = requireNotNull(context.getSystemService(WifiManager::class.java))
+    private val locationManager: LocationManager? = context.getSystemService(LocationManager::class.java)
 
     override val scanResults: Flow<List<RawScanResult>> = callbackFlow {
         val callback = object : WifiManager.ScanResultsCallback() {
@@ -59,14 +62,12 @@ internal class AndroidWifiScanDataSource(private val context: Context, private v
         awaitClose { context.unregisterReceiver(receiver) }
     }.distinctUntilChanged().flowOn(ioDispatcher)
 
-    override fun hasScanPermission(): Boolean {
-        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.NEARBY_WIFI_DEVICES
-        } else {
-            Manifest.permission.ACCESS_FINE_LOCATION
-        }
-        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-    }
+    // getScanResults() and startScan() require precise location on every Android version, 13+ included.
+    override fun hasScanPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    // Android withholds scan results while Location is off, even from apps holding the permission.
+    override fun isLocationEnabled(): Boolean = locationManager?.let(LocationManagerCompat::isLocationEnabled) ?: true
 
     override fun supportedBands(): Set<WifiBand> = buildSet {
         if (wifiManager.is24GHzBandSupported) add(WifiBand.GHZ_2_4)

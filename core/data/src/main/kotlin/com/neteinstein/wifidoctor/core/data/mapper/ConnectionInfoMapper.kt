@@ -15,6 +15,8 @@ class ConnectionInfoMapper {
         rssiDbm = raw.rssiDbm,
         linkSpeedMbps = raw.linkSpeedMbps.takeIf { it > 0 },
         standard = WifiConstants.wifiStandard(raw.wifiStandard),
+        // An IPv6 link-local gateway carries its interface ("fe80::1%wlan0"), which pinging needs.
+        gatewayAddress = raw.gatewayAddress?.trim()?.takeIf { it.isNotEmpty() },
     )
 
     private companion object {

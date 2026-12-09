@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.neteinstein.wifidoctor.core.domain.usecase.ChannelAdvice
 import com.neteinstein.wifidoctor.core.model.BandOccupancy
 import com.neteinstein.wifidoctor.core.model.ConnectedNetwork
+import com.neteinstein.wifidoctor.core.model.LatencySnapshot
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.OptimizationReport
 import com.neteinstein.wifidoctor.core.model.WifiBand
@@ -29,6 +30,8 @@ data class DashboardUiState(
     val report: OptimizationReport = OptimizationReport.EMPTY,
     /** The connected network, when the user has not claimed it yet: offered as a one-tap "this is mine". */
     val claimableConnectedKey: NetworkKey? = null,
+    /** Live ping to the router and the internet; `null` while not connected to Wi-Fi. */
+    val latency: LatencySnapshot? = null,
 ) {
     val supportedBands: Set<WifiBand> get() = bands.filter { it.isSupported }.map { it.band }.toSet()
 
@@ -50,4 +53,5 @@ enum class DashboardMessage {
     SCAN_THROTTLED,
     WIFI_DISABLED,
     PERMISSION_MISSING,
+    LOCATION_DISABLED,
 }

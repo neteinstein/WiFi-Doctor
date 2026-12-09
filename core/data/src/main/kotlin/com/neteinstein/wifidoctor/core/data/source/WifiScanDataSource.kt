@@ -12,6 +12,9 @@ interface WifiScanDataSource {
 
     fun hasScanPermission(): Boolean
 
+    /** Whether system Location is on; Wi-Fi scan results are withheld while it is off. */
+    fun isLocationEnabled(): Boolean
+
     fun supportedBands(): Set<WifiBand>
 
     fun canScan(): Boolean

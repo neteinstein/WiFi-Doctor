@@ -50,6 +50,7 @@ fun testConnectedNetwork(
     channel: Int = 6,
     band: WifiBand = WifiBand.GHZ_2_4,
     rssiDbm: Int = -50,
+    gatewayAddress: String? = "192.168.1.1",
 ): ConnectedNetwork = ConnectedNetwork(
     ssid = ssid,
     bssid = bssid,
@@ -59,6 +60,7 @@ fun testConnectedNetwork(
     rssiDbm = rssiDbm,
     linkSpeedMbps = 866,
     standard = WifiStandard.WIFI_6,
+    gatewayAddress = gatewayAddress,
 )
 
 /** Owned networks matching these SSIDs. */

@@ -6,17 +6,20 @@ import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseC
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.model.LatencySnapshot
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.networkKeyIn
 import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +27,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,6 +46,7 @@ class DashboardViewModel(
     observeOwnedNetworks: ObserveOwnedNetworksUseCase,
     private val getOptimizationReport: GetOptimizationReportUseCase,
     private val setNetworkOwned: SetNetworkOwnedUseCase,
+    observeLatency: ObserveLatencyUseCase,
 ) : ViewModel() {
     /** `null` until the user picks a band; until then we follow the connected network's band. */
     private val userSelectedBand = MutableStateFlow<WifiBand?>(null)
@@ -47,6 +55,13 @@ class DashboardViewModel(
     private var autoScanJob: Job? = null
 
     val messages: Flow<DashboardMessage> = messageChannel.receiveAsFlow()
+
+    /** Live ping while connected to Wi-Fi, restarted when the router changes; `null` otherwise. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val latency: Flow<LatencySnapshot?> = observeConnectedNetwork()
+        .map { connected -> connected?.let { LatencyProbe(it.gatewayAddress) } }
+        .distinctUntilChanged()
+        .flatMapLatest { probe -> probe?.let { observeLatency(it.gatewayAddress) } ?: flowOf(null) }
 
     val uiState: StateFlow<DashboardUiState> = combine(
         observeScanState(),
@@ -90,7 +105,8 @@ class DashboardViewModel(
             report = report,
             claimableConnectedKey = connectedKey?.takeUnless { it in owned.keys },
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DashboardUiState())
+    }.combine(latency) { state, latency -> state.copy(latency = latency) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DashboardUiState())
 
     /** Starts periodic scanning; call when the screen becomes visible. */
     fun onStart() {
@@ -98,7 +114,7 @@ class DashboardViewModel(
         autoScanJob = viewModelScope.launch {
             observePeriodicScan().collect { result ->
                 // Automatic scans stay quiet about throttling; only actionable problems are surfaced.
-                if (result == ScanRequestResult.WIFI_DISABLED || result == ScanRequestResult.PERMISSION_DENIED) {
+                if (result in ACTIONABLE_SCAN_FAILURES) {
                     result.toMessage()?.let { messageChannel.send(it) }
                 }
             }
@@ -136,14 +152,24 @@ class DashboardViewModel(
         viewModelScope.launch { setNetworkOwned(key, owned = true) }
     }
 
+    private data class LatencyProbe(val gatewayAddress: String?)
+
     private fun ScanRequestResult.toMessage(): DashboardMessage? = when (this) {
         ScanRequestResult.STARTED -> null
         ScanRequestResult.THROTTLED -> DashboardMessage.SCAN_THROTTLED
         ScanRequestResult.WIFI_DISABLED -> DashboardMessage.WIFI_DISABLED
         ScanRequestResult.PERMISSION_DENIED -> DashboardMessage.PERMISSION_MISSING
+        ScanRequestResult.LOCATION_DISABLED -> DashboardMessage.LOCATION_DISABLED
     }
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
+
+        /** Failures of automatic scans worth telling the user about: they can fix them. */
+        val ACTIONABLE_SCAN_FAILURES = setOf(
+            ScanRequestResult.WIFI_DISABLED,
+            ScanRequestResult.PERMISSION_DENIED,
+            ScanRequestResult.LOCATION_DISABLED,
+        )
     }
 }

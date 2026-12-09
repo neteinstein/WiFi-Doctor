@@ -9,12 +9,16 @@ import com.neteinstein.wifidoctor.core.data.mapper.ScanResultMapper
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultConnectionRepository
+import com.neteinstein.wifidoctor.core.data.repository.DefaultLatencyRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiScanRepository
 import com.neteinstein.wifidoctor.core.data.source.AndroidConnectionDataSource
+import com.neteinstein.wifidoctor.core.data.source.AndroidPingDataSource
 import com.neteinstein.wifidoctor.core.data.source.AndroidWifiScanDataSource
 import com.neteinstein.wifidoctor.core.data.source.ConnectionDataSource
+import com.neteinstein.wifidoctor.core.data.source.PingDataSource
 import com.neteinstein.wifidoctor.core.data.source.WifiScanDataSource
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
+import com.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
 import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
@@ -42,6 +46,7 @@ val dataModule = module {
 
     single<WifiScanDataSource> { AndroidWifiScanDataSource(androidContext(), get(IoDispatcher)) }
     single<ConnectionDataSource> { AndroidConnectionDataSource(androidContext(), get(IoDispatcher)) }
+    single<PingDataSource> { AndroidPingDataSource(androidContext()) }
 
     factoryOf(::ScanResultMapper)
     factoryOf(::ConnectionInfoMapper)
@@ -58,4 +63,5 @@ val dataModule = module {
     single<ConnectionRepository> { DefaultConnectionRepository(get(), get(), get(ApplicationScope)) }
     single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get()) }
     single<OwnedNetworksRepository> { DataStoreOwnedNetworksRepository(get()) }
+    single<LatencyRepository> { DefaultLatencyRepository(get(), get(IoDispatcher)) }
 }

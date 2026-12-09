@@ -71,7 +71,7 @@ On every push to `main`:
 
 Publishes `store-listing/privacy-policy/` on GitHub Pages: the site root links to the policy, and the
 policy itself is at https://neteinstein.github.io/WiFi-Doctor/privacy-policy/. Google Play requires a
-privacy policy for apps that request `NEARBY_WIFI_DEVICES` or location; that URL goes into the Play
+privacy policy for apps that request location; that URL goes into the Play
 Console. One-time setup: *Settings → Pages → Build and deployment → Source* = **GitHub Actions**.
 Until that is set, the deploy job fails.
 
@@ -117,10 +117,11 @@ upload is manual**: download the `.aab` from the GitHub Release and upload it un
 the app → Testing or Production → Create release. Every release after that is automated by
 `publishReleaseBundle`.
 
-For the *App content* declarations: the app has no `INTERNET` permission and collects no data, so the
-Data safety form is "no data collected or shared". `NEARBY_WIFI_DEVICES` is declared with
-`neverForLocation`, and the location permissions are capped at API 32 (`maxSdkVersion`), where Android
-requires them to return Wi-Fi scan results.
+For the *App content* declarations: the app collects no data. Its only network use is the dashboard
+ping (a zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`), which carries no user
+data, so the Data safety form is "no data collected or shared". Precise location is requested on every
+Android version because Android only returns Wi-Fi scan results to apps that hold it; the app never
+reads the location itself.
 
 **`MalformedJsonException ... line 1 column 1`** means the secret's value was not plain JSON (a
 byte-order mark, quotes or base64 from the paste). The "Prepare Play publisher credentials" step

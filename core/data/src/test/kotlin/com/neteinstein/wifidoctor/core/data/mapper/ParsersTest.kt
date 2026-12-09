@@ -61,6 +61,11 @@ class ParsersTest {
         assertEquals(36, connected.channel)
         assertEquals(866, connected.linkSpeedMbps)
         assertEquals(WifiStandard.WIFI_6, connected.standard)
+        assertNull(connected.gatewayAddress)
+
+        val withRouter = RawConnectionInfo("\"Home\"", null, 5180, -52, 866, 0, gatewayAddress = " 192.168.1.1 ")
+        assertEquals("192.168.1.1", mapper.map(withRouter).gatewayAddress)
+        assertNull(mapper.map(withRouter.copy(gatewayAddress = " ")).gatewayAddress)
 
         val redacted = mapper.map(RawConnectionInfo("<unknown ssid>", "02:00:00:00:00:00", 2437, -70, -1, 0))
         assertNull(redacted.ssid)

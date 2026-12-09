@@ -10,6 +10,8 @@ data class ConnectedNetwork(
     val rssiDbm: Int,
     val linkSpeedMbps: Int?,
     val standard: WifiStandard,
+    /** The router's IP address (the network's default gateway), when known. */
+    val gatewayAddress: String? = null,
 ) {
     val signalStrength: SignalStrength get() = SignalStrength.fromRssi(rssiDbm)
 }

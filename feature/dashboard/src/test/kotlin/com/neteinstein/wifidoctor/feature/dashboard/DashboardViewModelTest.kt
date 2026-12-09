@@ -5,6 +5,7 @@ import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseC
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
@@ -15,6 +16,7 @@ import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.UserPreferences
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
+import com.neteinstein.wifidoctor.core.testing.FakeLatencyRepository
 import com.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.testing.FakeUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
@@ -45,6 +47,9 @@ class DashboardViewModelTest {
     private val connectionRepository = FakeConnectionRepository()
     private val preferencesRepository = FakeUserPreferencesRepository(UserPreferences(autoScanEnabled = true))
     private val ownedRepository = FakeOwnedNetworksRepository()
+    private val latencyRepository = FakeLatencyRepository(
+        mapOf("192.168.1.1" to listOf(3f, 5f), "10.0.0.1" to listOf(8f), ObserveLatencyUseCase.INTERNET_HOST to listOf(20f, null)),
+    )
     private val calculate = CalculateBandOccupancyUseCase()
 
     private val viewModel by lazy {
@@ -58,6 +63,7 @@ class DashboardViewModelTest {
             observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
             getOptimizationReport = GetOptimizationReportUseCase(),
             setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
+            observeLatency = ObserveLatencyUseCase(latencyRepository),
         )
     }
 
@@ -154,8 +160,12 @@ class DashboardViewModelTest {
             scanRepository.nextScanResult = ScanRequestResult.PERMISSION_DENIED
             viewModel.refresh()
             assertEquals(DashboardMessage.PERMISSION_MISSING, awaitItem())
+
+            scanRepository.nextScanResult = ScanRequestResult.LOCATION_DISABLED
+            viewModel.refresh()
+            assertEquals(DashboardMessage.LOCATION_DISABLED, awaitItem())
         }
-        assertEquals(4, scanRepository.scanRequests)
+        assertEquals(5, scanRepository.scanRequests)
     }
 
     @Test
@@ -262,5 +272,49 @@ class DashboardViewModelTest {
         val best = viewModel.uiState.value.spectrumOverlays.bestChannels
         assertNotNull(best[WifiBand.GHZ_2_4])
         assertNotNull(best[WifiBand.GHZ_5])
+    }
+
+    @Test
+    fun `pings the router and the internet only while connected`() = runTest {
+        collectState()
+        scanRepository.emitNetworks(listOf(testNetwork()))
+        assertNull(viewModel.uiState.value.latency)
+        assertTrue(latencyRepository.pinged.isEmpty())
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork()
+        with(assertNotNull(viewModel.uiState.value.latency)) {
+            assertEquals("192.168.1.1", router?.host)
+            assertEquals(listOf<Float?>(3f), router?.samples)
+            assertEquals(listOf<Float?>(20f), internet.samples)
+        }
+
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS + 1)
+        with(assertNotNull(viewModel.uiState.value.latency)) {
+            assertEquals(listOf<Float?>(3f, 5f), router?.samples)
+            assertEquals(listOf(20f, null), internet.samples)
+        }
+
+        connectionRepository.connectedNetwork.value = null
+        assertNull(viewModel.uiState.value.latency)
+        val probes = latencyRepository.pinged.size
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS * 5)
+        assertEquals(probes, latencyRepository.pinged.size)
+    }
+
+    @Test
+    fun `starts over when the router changes but not when only the signal does`() = runTest {
+        collectState()
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(rssiDbm = -50)
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS + 1)
+        assertEquals(2, viewModel.uiState.value.latency?.router?.samples?.size)
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(rssiDbm = -60)
+        assertEquals(2, viewModel.uiState.value.latency?.router?.samples?.size)
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(gatewayAddress = "10.0.0.1")
+        assertEquals(listOf<Float?>(8f), viewModel.uiState.value.latency?.router?.samples)
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(gatewayAddress = null)
+        assertNull(viewModel.uiState.value.latency?.router)
     }
 }
