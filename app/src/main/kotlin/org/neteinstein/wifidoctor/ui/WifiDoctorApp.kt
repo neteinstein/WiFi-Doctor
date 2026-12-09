@@ -40,6 +40,8 @@ import org.neteinstein.wifidoctor.feature.networks.detail.NetworkDetailRoute as 
 import org.neteinstein.wifidoctor.feature.networks.list.NetworksRoute as NetworksScreenRoute
 import org.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute
 import org.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute
+import org.neteinstein.wifidoctor.feature.router.RouterRoute as RouterScreenRoute
+import org.neteinstein.wifidoctor.feature.router.navigation.RouterRoute
 import org.neteinstein.wifidoctor.feature.settings.SettingsRoute as SettingsScreenRoute
 import org.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute
 import org.neteinstein.wifidoctor.feature.tracker.SignalTrackerRoute as SignalTrackerScreenRoute
@@ -93,6 +95,7 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                         onOpenMyNetworks = { navigator.navigateTo(TopLevelDestination.MY_NETWORKS) },
                                         onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
                                         onOpenDevices = { navigator.navigate(DevicesRoute) },
+                                        onOpenRouter = { navigator.navigate(RouterRoute) },
                                     )
                                 }
                             }
@@ -126,8 +129,13 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                 DevicesScreenRoute(
                                     onBack = { navigator.goBack() },
                                     onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
+                                    onOpenRouter = { navigator.navigate(RouterRoute) },
                                 )
                             }
+                        }
+                        entry<RouterRoute> {
+                            // Like the devices screen: no location needed, the local network permission is asked on the screen.
+                            AnimatedScope { RouterScreenRoute(onBack = { navigator.goBack() }) }
                         }
                         entry<MyNetworksRoute> {
                             AnimatedScope {

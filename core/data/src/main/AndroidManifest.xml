@@ -10,14 +10,17 @@
     <!--
         Used to ping the router and one public server (1.1.1.1) to measure latency, and, on the
         "Devices on your network" screen, to find the devices on the Wi-Fi network (connection
-        probes, mDNS, SSDP, NetBIOS and reverse DNS, all to local addresses only). Android requires
-        it for any socket, even one that never leaves the local network. No user data is sent.
+        probes, mDNS, SSDP, NetBIOS and reverse DNS, all to local addresses only), and, when the user
+        logs in on the "Your router" screen, to reach the router's admin interface (HTTP/HTTPS or
+        Telnet, to the Wi-Fi gateway or an address inside the Wi-Fi subnet only). Android requires it
+        for any socket, even one that never leaves the local network. No user data leaves the LAN.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!--
         Android 17+ blocks traffic to devices on the local network, the router included, for apps
-        targeting API 37 until the user allows this. The router ping and the device list need it;
-        each asks for it where it is used (the ping card, the devices screen), so the user sees why.
+        targeting API 37 until the user allows this. The router ping, the device list and the router
+        login need it; each asks for it where it is used (the ping card, the devices screen, the router
+        screen), so the user sees why.
     -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 

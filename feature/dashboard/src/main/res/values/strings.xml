@@ -81,6 +81,8 @@
     <string name="dashboard_tracker_body">Find an access point or a Bluetooth device by walking towards its signal</string>
     <string name="dashboard_devices_title">Devices on your network</string>
     <string name="dashboard_devices_body">See what is connected to your Wi-Fi: phones, TVs, printers and more</string>
+    <string name="dashboard_router_title">Your router</string>
+    <string name="dashboard_router_body">Log in to your MEO, Vodafone or NOS router: every device\'s signal, Wi-Fi settings, line health and tips for slow Wi-Fi</string>
     <string name="dashboard_latency_live">Live</string>
     <string name="dashboard_latency_router">Router</string>
     <string name="dashboard_latency_internet">Internet</string>

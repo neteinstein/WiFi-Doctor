@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="router_title">Your router</string>
+    <string name="router_back">Back</string>
+    <string name="router_refresh">Refresh</string>
+
+    <!-- Setup -->
+    <string name="router_intro_title">Connect to your router</string>
+    <string name="router_intro_body">Log in to your router with its admin password to see what your phone can\'t: every device it knows, how strong each one\'s signal is, how its Wi-Fi is set up and how your internet line is doing.</string>
+    <string name="router_privacy">WiFi Doctor only talks to the router of the Wi-Fi network you are on. Your password stays on this phone and is never sent anywhere else. It is kept in memory until you close the app, unless you ask to remember it: then it is stored encrypted with a key that never leaves this phone, and left out of backups.</string>
+    <string name="router_provider">Internet provider</string>
+    <string name="router_provider_meo">MEO</string>
+    <string name="router_provider_vodafone">Vodafone</string>
+    <string name="router_provider_nos">NOS</string>
+    <string name="router_model">Router</string>
+    <string name="router_model_unsupported">Not supported yet</string>
+    <string name="router_model_untested">Untested</string>
+    <string name="router_model_untested_body">No one has confirmed this model works yet. WiFi Doctor will try the same login as its siblings.</string>
+    <string name="router_model_unsupported_body">WiFi Doctor can\'t read this router yet.</string>
+    <string name="router_address">Router address</string>
+    <string name="router_address_hint">Leave empty for your Wi-Fi\'s router</string>
+    <string name="router_address_default">Usually %1$s</string>
+    <string name="router_username">Username</string>
+    <string name="router_password">Password</string>
+    <string name="router_password_on_label">The admin password is printed on the label under the router.</string>
+    <string name="router_show_password">Show password</string>
+    <string name="router_hide_password">Hide password</string>
+    <string name="router_remember">Remember this login</string>
+    <string name="router_remember_body">Stored encrypted on this phone. WiFi Doctor then logs in by itself, but only on this Wi-Fi network.</string>
+    <string name="router_cleartext_maybe_warning">Depending on its firmware, this router\'s login may travel unencrypted over your Wi-Fi, exactly as it does from the router\'s own web page; once connected, WiFi Doctor shows which. Only connect on a Wi-Fi network you trust.</string>
+    <string name="router_cleartext_warning">This router\'s login travels unencrypted over your Wi-Fi, exactly as it does from the router\'s own web page. Only connect on a Wi-Fi network you trust.</string>
+    <string name="router_connect">Connect</string>
+    <string name="router_connecting">Connecting…</string>
+    <string name="router_allow">Allow</string>
+
+    <!-- Errors -->
+    <string name="router_error_not_on_wifi_title">Not on Wi-Fi</string>
+    <string name="router_error_not_on_wifi_body">Connect to your home Wi-Fi: WiFi Doctor only talks to the router of the network you are on.</string>
+    <string name="router_error_local_network_title">Allow access to your network</string>
+    <string name="router_error_local_network_body">Android asks before an app can reach devices on your Wi-Fi, your router included.</string>
+    <string name="router_error_outside_title">Not on this network</string>
+    <string name="router_error_outside_body">That address is not on your Wi-Fi network. For your safety, WiFi Doctor only sends your login to your own network. Leave the address empty to use your Wi-Fi\'s router.</string>
+    <string name="router_error_unreachable_title">The router didn\'t answer</string>
+    <string name="router_error_unreachable_body">Nothing answered at that address. Check that you picked the right router and that you are on its Wi-Fi, not a mesh point or extender with its own network.</string>
+    <string name="router_error_firmware_title">Unexpected answer</string>
+    <string name="router_error_firmware_body">Something answered, but not the way this model does. It may be another model, or an update changed the router\'s login.</string>
+    <string name="router_error_model_title">Not supported yet</string>
+    <string name="router_error_model_body">WiFi Doctor can\'t read this router yet.</string>
+    <string name="router_error_credentials_title">Wrong username or password</string>
+    <string name="router_error_credentials_body">The router refused the login. Most routers lock logins for a while after a few wrong tries, so check the label before trying again.</string>
+    <string name="router_error_locked_title">Logins locked</string>
+    <string name="router_error_locked_body">Too many wrong passwords: the router refuses logins for a few minutes. Wait, then try again with the password on the label.</string>
+    <string name="router_error_sessions_title">Someone else is logged in</string>
+    <string name="router_error_sessions_body">The router allows one admin at a time. Log out of the router\'s web page (or wait a few minutes), then try again.</string>
+    <string name="router_error_network_changed_title">You changed networks</string>
+    <string name="router_error_network_changed_body">Your phone joined another Wi-Fi connection, so WiFi Doctor logged out instead of sending your login there. Connect again when you are back.</string>
+    <string name="router_error_certificate_title">The router\'s certificate changed</string>
+    <string name="router_error_certificate_body">The router presented another security certificate than last time. That happens after a reset or some updates, but could also mean it isn\'t your router. If you reset or updated it, forget the saved login and connect again.</string>
+    <string name="router_forget_login">Forget saved login</string>
+
+    <!-- Connected -->
+    <string name="router_connected_to">%1$s · %2$s</string>
+    <string name="router_firmware">Firmware %1$s</string>
+    <string name="router_uptime">Up for %1$s</string>
+    <string name="router_encrypted">Encrypted</string>
+    <string name="router_unencrypted">Unencrypted login</string>
+    <string name="router_hashed_login">Password hashed, data unencrypted</string>
+    <string name="router_disconnect">Disconnect</string>
+    <string name="router_loading">Reading the router…</string>
+    <string name="router_stale">Showing the last answer. %1$s</string>
+
+    <string name="router_checks_title">Health check</string>
+    <string name="router_checks_subtitle">Common causes of slow Wi-Fi, from what your router reports</string>
+
+    <string name="router_line_title">Internet line</string>
+    <string name="router_line_fibre">Fibre</string>
+    <string name="router_line_dsl">DSL</string>
+    <string name="router_line_cable">Cable</string>
+    <string name="router_line_ethernet">Ethernet</string>
+    <string name="router_line_up">Up</string>
+    <string name="router_line_down">Down</string>
+    <string name="router_line_rx">Received light</string>
+    <string name="router_line_tx">Sent light</string>
+    <string name="router_line_snr">Noise margin</string>
+    <string name="router_line_attenuation">Attenuation</string>
+    <string name="router_line_rate">Sync speed</string>
+    <string name="router_dbm">%1$s dBm</string>
+    <string name="router_db_pair">%1$s / %2$s dB</string>
+    <string name="router_rate_pair">%1$s ↓ / %2$s ↑</string>
+
+    <string name="router_wifi_title">Wi-Fi settings</string>
+    <string name="router_radio_off">Off</string>
+    <string name="router_channel">Channel %1$d</string>
+    <string name="router_channel_auto">Auto channel</string>
+    <string name="router_channel_auto_now">Auto (now %1$d)</string>
+    <string name="router_width">%1$d MHz</string>
+    <string name="router_width_auto">Auto width</string>
+    <string name="router_power">%1$d%% power</string>
+    <string name="router_standards">802.11%1$s</string>
+
+    <string name="router_clients_title">Devices</string>
+    <plurals name="router_clients_count">
+        <item quantity="one">%1$d connected</item>
+        <item quantity="other">%1$d connected</item>
+    </plurals>
+    <string name="router_clients_none">The router lists no connected devices.</string>
+    <string name="router_client_cable">Cable</string>
+    <string name="router_client_wifi">Wi-Fi</string>
+    <string name="router_client_unknown_name">Unnamed device</string>
+    <string name="router_kbps">%1$d kbit/s</string>
+    <string name="router_mbps">%1$s Mbit/s</string>
+    <string name="router_gbps">%1$s Gbit/s</string>
+
+    <!-- Health checks -->
+    <string name="router_check_line_down_title">The internet line is down</string>
+    <string name="router_check_line_down_body">The router reports no connection to your provider, so the slowness is not your Wi-Fi. Check the fibre or phone cable, then call your provider.</string>
+    <string name="router_check_optical_range_title">Fibre signal out of range (%1$s dBm)</string>
+    <string name="router_check_optical_range_body">Fibre receivers work best between −27 and −8 dBm. A bent or dirty fibre cable, or a fault on your provider\'s side, causes drops and slowness: ask your provider to check the line.</string>
+    <string name="router_check_optical_marginal_title">Weak fibre signal (%1$s dBm)</string>
+    <string name="router_check_optical_marginal_body">Still working, but close to the −27 dBm limit. Make sure the thin fibre cable isn\'t bent tightly, pinched or dusty at the plug.</string>
+    <string name="router_check_dsl_snr_title">Noisy phone line (%1$s dB margin)</string>
+    <string name="router_check_dsl_snr_body">Below 6 dB the line drops or slows down. Plug the router into the main phone socket with a short cable, put filters on other phones, or ask your provider to check the line.</string>
+    <string name="router_check_5ghz_off_title">5 GHz Wi-Fi is off</string>
+    <string name="router_check_5ghz_off_body">Only 2.4 GHz is on, which is slower and more crowded. Turning 5 GHz on gives devices near the router several times the speed.</string>
+    <string name="router_check_wide_24_title">2.4 GHz uses %1$d MHz channels</string>
+    <string name="router_check_wide_24_body">On 2.4 GHz a 40 MHz channel covers most of the band and clashes with every neighbour. 20 MHz is usually faster in practice.</string>
+    <string name="router_check_narrow_5_title">5 GHz limited to %1$d MHz</string>
+    <string name="router_check_narrow_5_body">A 20 MHz channel gives about a quarter of the speed of 80 MHz. Set the 5 GHz width to 80 MHz or Auto.</string>
+    <string name="router_check_fixed_channel_title">%1$s fixed on channel %2$d</string>
+    <string name="router_check_fixed_channel_body">The router won\'t move away when neighbours crowd that channel. Set it to Auto, or pick the quietest one on the dashboard.</string>
+    <string name="router_check_dfs_title">5 GHz on radar channel %1$d</string>
+    <string name="router_check_dfs_body">Channels 52 to 144 must give way to weather and military radar: when the router detects one it changes channel and devices drop for up to a minute. If you see short drops, try channels 36 to 48.</string>
+    <string name="router_check_power_title">%1$s transmit power at %2$d%%</string>
+    <string name="router_check_power_body">Lower power shortens the range. Raise it to 100%% unless the router is in a small flat surrounded by neighbours.</string>
+    <string name="router_check_legacy_b_title">802.11b is on</string>
+    <string name="router_check_legacy_b_body">Devices from before 2007 slow everyone else down while they talk. Unless you still have one, allow only 802.11g/n/ax.</string>
+    <plurals name="router_check_weak_title">
+        <item quantity="one">%1$d device hears the router weakly</item>
+        <item quantity="other">%1$d devices hear the router weakly</item>
+    </plurals>
+    <string name="router_check_weak_body">%1$s. Below −75 dBm a device gets a fraction of the speed. Move the router somewhere central and high, away from metal and thick walls, or add a mesh point.</string>
+    <plurals name="router_check_close_24_title">
+        <item quantity="one">%1$d device next to the router uses 2.4 GHz</item>
+        <item quantity="other">%1$d devices next to the router use 2.4 GHz</item>
+    </plurals>
+    <string name="router_check_close_24_body">%1$s. With a strong signal they\'d be faster on 5 GHz. Turn on band steering (one name for both bands), or connect them to the 5 GHz network.</string>
+    <string name="router_check_many_title">%1$d devices on Wi-Fi</string>
+    <string name="router_check_many_body">Devices take turns on the air, so each one slows the others a little. Disconnect what you don\'t use, and put TVs, consoles and computers on a cable.</string>
+    <plurals name="router_check_uptime_title">
+        <item quantity="one">Running for %1$d day without a restart</item>
+        <item quantity="other">Running for %1$d days without a restart</item>
+    </plurals>
+    <string name="router_check_uptime_body">Restarting the router now and then clears memory leaks and lets it pick fresh channels.</string>
+    <string name="router_check_all_good_title">Nothing wrong found</string>
+    <string name="router_check_all_good_body">The line and the Wi-Fi settings look fine. If it still feels slow, try the tips below and look for crowded channels on the dashboard.</string>
+
+    <!-- Generic tips -->
+    <string name="router_tips_title">If your Wi-Fi is slow</string>
+    <string name="router_tip_place">Put the router in the open, high and central: not in a cabinet, behind the TV or on the floor.</string>
+    <string name="router_tip_interference">Keep it away from microwaves, baby monitors, cordless phones, fish tanks and mirrors.</string>
+    <string name="router_tip_cable">Use a cable for things that don\'t move: TV, console, computer. It frees the air for phones.</string>
+    <string name="router_tip_band">Close to the router, 5 GHz is much faster; far away or through walls, 2.4 GHz reaches better.</string>
+    <string name="router_tip_mesh">For far rooms, a mesh system beats an extender; an extender halves its own speed.</string>
+    <string name="router_tip_restart">Restart the router now and then, and keep its firmware up to date.</string>
+    <string name="router_tip_speedtest">Test the speed next to the router first: if it\'s slow there too, the problem is the line or the plan, not the Wi-Fi.</string>
+
+    <string name="router_duration_days">%1$dd %2$dh</string>
+    <string name="router_duration_hours">%1$dh %2$dm</string>
+    <string name="router_duration_minutes">%1$dm</string>
+</resources>

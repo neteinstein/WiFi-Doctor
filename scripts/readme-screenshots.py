@@ -35,6 +35,8 @@ SCREENS = [
     ("networks", "network_detail_owned_light"),
     ("mynetworks", "my_networks_light"),
     ("settings", "settings_dark"),
+    ("router", "router_connected_light"),
+    ("router", "router_wrong_password_dark"),
 ]
 
 

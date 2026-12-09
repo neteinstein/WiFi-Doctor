@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only user preferences (theme, auto-scan, the networks marked as yours) are worth backing up; scan results are ephemeral. -->
+<!--
+    Only user preferences (theme, auto-scan, the networks marked as yours) are worth backing up; scan results are ephemeral.
+    The remembered router login (datastore/router_login.preferences_pb) is deliberately left out of both cloud backup and
+    device transfer: it holds credentials, and the Android Keystore key that decrypts it never leaves this phone.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="file" path="datastore/user_preferences.preferences_pb" />

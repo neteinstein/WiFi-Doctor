@@ -36,6 +36,7 @@ feature/networks       Network list (search, filter, sort) and network detail
 feature/devices        Devices on your network: subnet sweep + mDNS/SSDP/NetBIOS/reverse DNS, types guessed from names
 feature/settings       Theme, dynamic colour, auto-scan
 feature/tracker        Signal tracker: walk towards an access point (with Wi-Fi RTT distance) or a Bluetooth LE device
+feature/router         Your router: opt-in login to MEO/Vodafone/NOS routers (clients, Wi-Fi, line) + slow Wi-Fi checks
 core/model             Pure Kotlin domain models (WifiBand, WifiChannels, WifiNetwork, …)
 core/domain            Pure Kotlin repository interfaces + use cases
 core/data              Repository implementations, Android Wi-Fi data sources, mappers, DataStore
@@ -124,11 +125,20 @@ Dependency rules (enforced by module dependencies, keep them that way):
 - **Device discovery** only talks to addresses inside the Wi-Fi subnet (capped at a /24), and the
   reverse DNS server only when it is itself on that subnet. Android hides other devices' MAC
   addresses (targetSdk 30+): never try to read the ARP table or work around that.
+- **Router login** (`feature/router`, `core/data/.../router/`) is opt-in and only talks to the Wi-Fi
+  gateway or a typed address inside the Wi-Fi subnet (`RouterAddressPolicy`), over the Wi-Fi network's
+  own sockets, with the same local network permission. Credentials are never logged (redact them in
+  every `toString`), stay in memory unless the user ticks "Remember", and are then encrypted with an
+  Android Keystore key in the `router_login` DataStore, which stays out of the backup rules. Never retry
+  a rejected password (routers lock out), pin HTTPS certificates on first use and never fall back to HTTP
+  once pinned, and keep what the router answers in memory only. Supported models and protocols are in
+  `docs/router-support.md`; tests use fixture responses, never a real router.
 - Wi-Fi scanning is throttled by Android (4 scans / 2 minutes in the foreground). Only scan while a
   screen is visible (`LifecycleStartEffect` → `onStart/onStop`) and surface throttling gracefully.
 - `INTERNET` is used **only** for the dashboard ping (zero-filled ICMP echo, or a bare TCP connect, to the
-  router and `1.1.1.1`), which the user can pause (persisted in DataStore), and for device discovery on
-  the local subnet while the devices screen is open. No analytics and no other traffic: the privacy policy
+  router and `1.1.1.1`), which the user can pause (persisted in DataStore), for device discovery on
+  the local subnet while the devices screen is open, and for the router login above. No analytics and no
+  other traffic: the privacy policy
   and the Play Data safety form state that nothing is collected. Any new network use or analytics needs a
   policy update first (see "Privacy policy" below).
 - The Play listing lives in `store-listing/` (text, graphics, screenshots, `data-safety.md`). Its

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +81,7 @@ fun DashboardRoute(
     onOpenMyNetworks: () -> Unit,
     onOpenSignalTracker: () -> Unit,
     onOpenDevices: () -> Unit,
+    onOpenRouter: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -115,6 +117,7 @@ fun DashboardRoute(
         onAllowLocalNetwork = requestLocalNetworkAccess,
         onOpenSignalTracker = onOpenSignalTracker,
         onOpenDevices = onOpenDevices,
+        onOpenRouter = onOpenRouter,
     )
 }
 
@@ -145,6 +148,7 @@ internal fun DashboardScreen(
     onAllowLocalNetwork: () -> Unit = {},
     onOpenSignalTracker: () -> Unit = {},
     onOpenDevices: () -> Unit = {},
+    onOpenRouter: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -161,6 +165,7 @@ internal fun DashboardScreen(
         onAllowLocalNetwork = onAllowLocalNetwork,
         onOpenSignalTracker = onOpenSignalTracker,
         onOpenDevices = onOpenDevices,
+        onOpenRouter = onOpenRouter,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -223,6 +228,7 @@ private class DashboardActions(
     val onAllowLocalNetwork: () -> Unit,
     val onOpenSignalTracker: () -> Unit,
     val onOpenDevices: () -> Unit,
+    val onOpenRouter: () -> Unit,
 )
 
 @Composable
@@ -286,6 +292,14 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                     title = stringResource(R.string.dashboard_devices_title),
                     body = stringResource(R.string.dashboard_devices_body),
                     onClick = actions.onOpenDevices,
+                )
+            }
+            EnterAnimation(index = 1) {
+                FeatureTile(
+                    icon = Icons.Rounded.Router,
+                    title = stringResource(R.string.dashboard_router_title),
+                    body = stringResource(R.string.dashboard_router_body),
+                    onClick = actions.onOpenRouter,
                 )
             }
             EnterAnimation(index = 1) {
