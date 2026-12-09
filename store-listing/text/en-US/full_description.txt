@@ -1,0 +1,47 @@
+WiFi Doctor is a Wi-Fi analyzer for Android. It shows which frequencies every network around you occupies on 2.4, 5 and 6 GHz, how busy each channel is, and what to change on your own router to make it faster. It also lists the devices connected to your network, and helps you walk to an access point or a Bluetooth device by following its signal. No account, no ads, and nothing collected.
+
+SPECTRUM DASHBOARD
+• Congestion gauges for 2.4, 5 and 6 GHz
+• An animated chart where every access point is drawn over the frequencies it occupies, from 20 to 320 MHz wide, 80+80 MHz included
+• All bands at once or one at a time, with overlays: your networks, the best channel, the non-overlapping channel guide with DFS ranges, and suggested moves
+• Your connection: band, channel, standard, link speed, signal, and a quieter channel when there is one
+
+MY WI-FI: SUGGESTIONS FOR YOUR OWN ROUTER
+• Tick the networks you control (router, mesh, hotspot); every other network is a neighbor whose settings are fixed
+• A score, and suggestions for your networks only: a quieter channel (planned so your own access points do not collide), a narrower or wider channel, stronger security, enabling a band, or moving the router when the signal is weak
+
+NETWORKS
+• Search, filter by band or by yours, and sort by signal, name or channel
+• A detail page with a signal gauge, channel and frequencies, and the networks that overlap it
+
+PING
+• Round trip, jitter and loss to your router and to the internet, every second, with a chart of the last half minute
+• A pause button that stays paused until you resume
+• Shortcuts to Speedtest and to a bufferbloat test, for a test under load
+
+DEVICES ON YOUR NETWORK
+• Finds the devices on your Wi-Fi and asks them for their names over mDNS (Bonjour), SSDP (UPnP), NetBIOS and reverse DNS through your router
+• Each one with its address, name, a guessed type (phone, TV, printer, speaker, console…), maker, the services it announces and how fast it answers
+
+SIGNAL TRACKER
+• Pick an access point and walk: a radar, the signal in dBm, closer or further, and a history chart
+• With an access point that supports Wi-Fi RTT (802.11mc/az) and a phone that does too, the distance in meters
+• Bluetooth Low Energy devices around you (earbuds, watches, trackers…): pick one and follow its signal. It only listens; it never connects or pairs
+
+DESIGN
+• Material 3, light and dark themes, optional dynamic color, phone and tablet layouts
+• Auto-scan while the app is on screen, within Android's limits, never in the background
+
+PRIVATE BY DESIGN
+• No account, no analytics, no ads, no crash reporting. Nothing about you leaves your phone
+• Scan results, devices and Bluetooth readings stay in memory on your phone; only your settings and the networks you mark as yours are stored
+• The only traffic is the ping (to your router and 1.1.1.1, carrying no data) and, while the devices screen is open, questions to the devices on your own network
+• Open source: github.com/neteinstein/WiFi-Doctor
+
+PERMISSIONS, EXPLAINED
+Precise location: Android only gives Wi-Fi scan results to apps allowed precise location, with the Location setting on. WiFi Doctor never reads your location. Nearby devices: asked only when you use them, to reach devices on your network and your router (Android 17 and later), to measure the distance to an access point, and to list Bluetooth devices.
+
+WHAT ANDROID DOES NOT ALLOW
+Android limits Wi-Fi scans to 4 every 2 minutes, hides other devices' hardware (MAC) addresses, so device makers and types are guessed from their names, and needs Wi-Fi RTT on both sides for a distance in meters.
+
+Questions or feedback? Open an issue on GitHub.

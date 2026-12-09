@@ -1,0 +1,8 @@
+First release of WiFi Doctor:
+• Spectrum dashboard for 2.4, 5 and 6 GHz, with channel congestion and the best channel
+• My Wi-Fi: suggestions for the networks you control
+• Networks list and detail
+• Ping to your router and the internet, with pause
+• Devices on your network
+• Signal tracker for access points (with Wi-Fi RTT distance) and Bluetooth devices
+• Light and dark themes

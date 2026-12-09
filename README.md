@@ -108,4 +108,4 @@ screenshot tests by `scripts/readme-screenshots.py`.
 
 Kotlin, Jetpack Compose, MVVM, Coroutines/Flow, Clean Architecture with one module per feature, Koin,
 Navigation 3, DataStore; `targetSdk` 37, `minSdk` 32. Architecture, commands and conventions:
-[AGENTS.md](AGENTS.md). Pipelines: [CI_CD.md](CI_CD.md).
+[AGENTS.md](AGENTS.md). Pipelines: [CI_CD.md](CI_CD.md). Play Store listing: [store-listing/](store-listing/README.md).
