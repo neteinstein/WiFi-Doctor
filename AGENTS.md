@@ -156,6 +156,8 @@ Dependency rules (enforced by module dependencies, keep them that way):
 - Goldens live in `feature/<name>/src/test/screenshots/` and are reviewed like code: open the PNGs
   you changed before committing.
 - `./gradlew recordRoborazziDebug` re-records, `./gradlew verifyRoborazziDebug` compares (CI runs it).
+  When a screen shown in the README changes, refresh its images with `scripts/readme-screenshots.py`
+  (crops the goldens into `docs/images/`).
   Time-dependent UI must read the clock through `LocalCurrentTimeMillis`, never directly.
 
 ## Lint and formatting
