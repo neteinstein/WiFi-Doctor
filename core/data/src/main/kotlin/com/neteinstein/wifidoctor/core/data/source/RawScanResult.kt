@@ -28,4 +28,6 @@ data class RawConnectionInfo(
     val rssiDbm: Int,
     val linkSpeedMbps: Int,
     val wifiStandard: Int,
+    /** The default gateway (the router) of the Wi-Fi network, from its link properties. */
+    val gatewayAddress: String? = null,
 )

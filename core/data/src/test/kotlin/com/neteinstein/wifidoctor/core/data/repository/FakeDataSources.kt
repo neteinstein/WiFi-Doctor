@@ -11,12 +11,15 @@ class FakeWifiScanDataSource : WifiScanDataSource {
     override val scanResults = MutableStateFlow<List<RawScanResult>>(emptyList())
     override val wifiEnabled = MutableStateFlow(true)
     var permissionGranted = true
+    var locationEnabled = true
     var scanningPossible = true
     var startScanAccepted = true
     var bands = WifiBand.entries.toSet()
     var startScanCalls = 0
 
     override fun hasScanPermission() = permissionGranted
+
+    override fun isLocationEnabled() = locationEnabled
 
     override fun supportedBands() = bands
 

@@ -13,6 +13,7 @@
     <string name="dashboard_wifi_disabled_message">Turn on Wi-Fi to scan for networks around you.</string>
     <string name="dashboard_turn_on_wifi">Turn on</string>
     <string name="dashboard_permission_missing">Scanning permission is missing.</string>
+    <string name="dashboard_location_disabled_message">Turn on Location: Android hides nearby Wi-Fi networks while it is off.</string>
 
     <string name="dashboard_connected_to">Connected to</string>
     <string name="dashboard_current_network">Current network</string>
@@ -68,4 +69,26 @@
     </plurals>
 
     <string name="dashboard_see_all_networks">See all networks</string>
+    <string name="dashboard_latency_title">Ping</string>
+    <string name="dashboard_latency_subtitle">Round trip, measured every second</string>
+    <string name="dashboard_latency_live">Live</string>
+    <string name="dashboard_latency_router">Router</string>
+    <string name="dashboard_latency_internet">Internet</string>
+    <string name="dashboard_latency_router_unknown">Address unknown</string>
+    <string name="dashboard_latency_ms">ms</string>
+    <string name="dashboard_latency_ms_value">%1$d ms</string>
+    <string name="dashboard_latency_details">Jitter %1$s · Loss %2$d%%</string>
+    <string name="dashboard_latency_pending_details">Jitter – · Loss –</string>
+    <string name="dashboard_latency_measuring_short">Measuring</string>
+    <string name="dashboard_latency_router_silent">Some routers ignore ping on purpose</string>
+    <string name="dashboard_latency_excellent">Excellent</string>
+    <string name="dashboard_latency_good">Good</string>
+    <string name="dashboard_latency_fair">Fair</string>
+    <string name="dashboard_latency_poor">Poor</string>
+    <string name="dashboard_latency_no_reply">No reply</string>
+    <string name="dashboard_tests_title">Go further</string>
+    <string name="dashboard_tests_body">A full test measures download and upload speed, and how much your ping grows while the line is busy (bufferbloat), the usual cause of laggy calls and games.</string>
+    <string name="dashboard_speedtest">Speedtest</string>
+    <string name="dashboard_bufferbloat_test">Bufferbloat test</string>
+    <string name="dashboard_opens_externally">opens in another app</string>
 </resources>

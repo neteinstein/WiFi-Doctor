@@ -59,6 +59,7 @@ import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import com.neteinstein.wifidoctor.feature.dashboard.component.BandSelector
 import com.neteinstein.wifidoctor.feature.dashboard.component.ChannelCongestionCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ConnectedNetworkCard
+import com.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.OccupancyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ScanHeroCard
@@ -101,6 +102,8 @@ fun DashboardRoute(
         onToggleLayer = viewModel::toggleLayer,
         onClaimNetwork = viewModel::claimNetwork,
         onOpenMyNetworks = onOpenMyNetworks,
+        onOpenSpeedTest = context::openSpeedTest,
+        onOpenBufferbloatTest = { context.openUrl(BUFFERBLOAT_TEST_URL) },
     )
 }
 
@@ -109,6 +112,7 @@ private val DashboardMessage.textRes: Int
         DashboardMessage.SCAN_THROTTLED -> R.string.dashboard_scan_throttled
         DashboardMessage.WIFI_DISABLED -> R.string.dashboard_wifi_disabled_message
         DashboardMessage.PERMISSION_MISSING -> R.string.dashboard_permission_missing
+        DashboardMessage.LOCATION_DISABLED -> R.string.dashboard_location_disabled_message
     }
 
 @Composable
@@ -124,6 +128,8 @@ internal fun DashboardScreen(
     onToggleLayer: (SpectrumLayer) -> Unit = {},
     onClaimNetwork: (NetworkKey) -> Unit = {},
     onOpenMyNetworks: () -> Unit = {},
+    onOpenSpeedTest: () -> Unit = {},
+    onOpenBufferbloatTest: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -134,6 +140,8 @@ internal fun DashboardScreen(
         onToggleLayer = onToggleLayer,
         onClaimNetwork = onClaimNetwork,
         onOpenMyNetworks = onOpenMyNetworks,
+        onOpenSpeedTest = onOpenSpeedTest,
+        onOpenBufferbloatTest = onOpenBufferbloatTest,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -190,6 +198,8 @@ private class DashboardActions(
     val onToggleLayer: (SpectrumLayer) -> Unit,
     val onClaimNetwork: (NetworkKey) -> Unit,
     val onOpenMyNetworks: () -> Unit,
+    val onOpenSpeedTest: () -> Unit,
+    val onOpenBufferbloatTest: () -> Unit,
 )
 
 @Composable
@@ -222,6 +232,19 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 state.connectedNetwork?.let { ConnectedNetworkCard(network = it, advice = state.channelAdvice) }
+            }
+            AnimatedVisibility(
+                visible = state.latency != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                state.latency?.let {
+                    LatencyCard(
+                        latency = it,
+                        onOpenSpeedTest = actions.onOpenSpeedTest,
+                        onOpenBufferbloatTest = actions.onOpenBufferbloatTest,
+                    )
+                }
             }
             EnterAnimation(index = 1) {
                 MyWifiCard(

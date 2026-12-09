@@ -101,13 +101,18 @@ Dependency rules (enforced by module dependencies, keep them that way):
   (`NavigationSuiteScaffold` switches to a rail).
 - **Predictive back** is enabled (`android:enableOnBackInvokedCallback="true"`); do not intercept Back
   without `BackHandler`/Navigation 3.
-- **Permissions**: `NEARBY_WIFI_DEVICES` with `neverForLocation` on API 33+; fine/coarse location only
-  up to API 32 (`maxSdkVersion`). Request at the point of use with a rationale (`WifiPermissionGate`),
-  and handle "don't ask again" by sending the user to the app settings.
+- **Permissions**: fine + coarse location on every API level, with no `maxSdkVersion`: Android still
+  needs `ACCESS_FINE_LOCATION` for `getScanResults()`/`startScan()` on 13+, and redacts the connected
+  SSID without it, so `NEARBY_WIFI_DEVICES` alone returns no networks. Request at the point of use with
+  a rationale (`WifiPermissionGate`), ask again when only approximate location was granted, send the
+  user to the system Location setting when it is off, and handle "don't ask again" by sending the user
+  to the app settings.
 - Wi-Fi scanning is throttled by Android (4 scans / 2 minutes in the foreground). Only scan while a
   screen is visible (`LifecycleStartEffect` → `onStart/onStop`) and surface throttling gracefully.
-- No `INTERNET` permission, no analytics: the privacy policy (`store-listing/privacy-policy/`) and the
-  Play Data safety form state that nothing is collected. Adding either needs a policy update first.
+- `INTERNET` is used **only** for the dashboard ping (zero-filled ICMP echo, or a bare TCP connect, to the
+  router and `1.1.1.1`). No analytics and no other traffic: the privacy policy
+  (`store-listing/privacy-policy/`) and the Play Data safety form state that nothing is collected.
+  Any new network use or analytics needs a policy update first.
 - Keep the splash screen API, adaptive + themed (monochrome) icon, per-app language config and
   backup rules (`data_extraction_rules.xml`) in place.
 

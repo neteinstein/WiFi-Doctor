@@ -19,4 +19,7 @@ enum class ScanRequestResult {
     THROTTLED,
     WIFI_DISABLED,
     PERMISSION_DENIED,
+
+    /** Android withholds Wi-Fi scan results while system Location is off. */
+    LOCATION_DISABLED,
 }

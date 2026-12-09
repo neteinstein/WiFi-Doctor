@@ -4,6 +4,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
+import com.neteinstein.wifidoctor.core.model.LatencyReport
+import com.neteinstein.wifidoctor.core.model.LatencySnapshot
+import com.neteinstein.wifidoctor.core.model.LatencyTarget
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.OptimizationReport
 import com.neteinstein.wifidoctor.core.model.WifiBand
@@ -23,6 +26,7 @@ class DashboardScreenshotTest : ScreenshotTest() {
         isWifiEnabled: Boolean = true,
         spectrumFilter: WifiBand? = null,
         report: OptimizationReport = SampleNetworks.report(),
+        latency: LatencySnapshot? = SampleNetworks.latency.takeIf { isWifiEnabled },
     ): DashboardUiState {
         val networks = SampleNetworks.all
         val bands = WifiBand.entries.map { BandSummary(calculate(it, networks), isSupported = true) }
@@ -45,6 +49,7 @@ class DashboardScreenshotTest : ScreenshotTest() {
             ),
             report = report,
             claimableConnectedKey = NetworkKey.Ssid("Home").takeUnless { report.hasOwnedNetworks },
+            latency = latency,
         )
     }
 
@@ -100,7 +105,16 @@ class DashboardScreenshotTest : ScreenshotTest() {
     @Test
     fun dashboardNewUser() = snapshotLightAndDark("dashboard_new_user") {
         DashboardScreen(
-            state = state(WifiBand.GHZ_2_4, spectrumFilter = WifiBand.GHZ_2_4, report = OptimizationReport.EMPTY),
+            state = state(
+                WifiBand.GHZ_2_4,
+                spectrumFilter = WifiBand.GHZ_2_4,
+                report = OptimizationReport.EMPTY,
+                // Just opened: the first probes are still in flight.
+                latency = LatencySnapshot(
+                    router = LatencyReport(LatencyTarget.ROUTER, "192.168.1.1"),
+                    internet = LatencyReport(LatencyTarget.INTERNET, "1.1.1.1"),
+                ),
+            ),
             snackbarHostState = remember { SnackbarHostState() },
             onRefresh = {},
             onSelectBand = {},

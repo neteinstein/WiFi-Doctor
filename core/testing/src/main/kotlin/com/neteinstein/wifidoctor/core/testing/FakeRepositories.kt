@@ -1,6 +1,7 @@
 package com.neteinstein.wifidoctor.core.testing
 
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
+import com.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
 import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
@@ -50,4 +51,21 @@ class FakeOwnedNetworksRepository(initial: OwnedNetworks = OwnedNetworks()) : Ow
 
     override suspend fun setOwned(key: NetworkKey, owned: Boolean) =
         ownedNetworks.update { OwnedNetworks(if (owned) it.keys + key else it.keys - key) }
+}
+
+/**
+ * Answers each ping with the next value queued for its host, then keeps repeating the last one;
+ * a host with nothing queued never replies.
+ */
+class FakeLatencyRepository(private val replies: Map<String, List<Float?>> = emptyMap()) : LatencyRepository {
+    val pinged = mutableListOf<String>()
+    private val answered = mutableMapOf<String, Int>()
+
+    override suspend fun ping(host: String, timeoutMillis: Int): Float? {
+        pinged += host
+        val queue = replies[host].orEmpty()
+        val index = answered.getOrElse(host) { 0 }
+        answered[host] = index + 1
+        return if (index < queue.size) queue[index] else queue.lastOrNull()
+    }
 }

@@ -5,24 +5,22 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Trigger a new scan (WifiManager#startScan). -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <!-- Observe the currently connected network. -->
+    <!-- Observe the currently connected network and its router (gateway) address. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!--
+        Only used to ping the router and one public server (1.1.1.1) to measure latency. Android
+        requires it for any socket, even one that never leaves the local network. No data is sent.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
-        Android 13+: scan results only need NEARBY_WIFI_DEVICES because we assert we never derive
-        the user's location from them. Android 12L and lower require location for Wi-Fi scans.
+        WifiManager#getScanResults and #startScan require precise location on every Android
+        version, including 13+ (NEARBY_WIFI_DEVICES does not cover them), and Location must be on.
+        The connected network's name is also hidden without it. The app never reads its location.
+        Coarse is declared too because Android 12+ requires requesting both together.
     -->
-    <uses-permission
-        android:name="android.permission.NEARBY_WIFI_DEVICES"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="33"
-        xmlns:tools="http://schemas.android.com/tools" />
-    <uses-permission
-        android:name="android.permission.ACCESS_FINE_LOCATION"
-        android:maxSdkVersion="32" />
-    <uses-permission
-        android:name="android.permission.ACCESS_COARSE_LOCATION"
-        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <uses-feature
         android:name="android.hardware.wifi"

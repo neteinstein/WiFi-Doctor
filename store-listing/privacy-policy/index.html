@@ -23,27 +23,33 @@
 
 <p><em>Last updated: 9 December 2026</em></p>
 
-<p>WiFi Doctor (&quot;the app&quot;) is an open-source Android app that scans the Wi-Fi networks around you and shows which radio frequencies they occupy. This policy explains what the app does with data. In short: <strong>it collects nothing, and it cannot send anything off your device.</strong></p>
+<p>WiFi Doctor (&quot;the app&quot;) is an open-source Android app that scans the Wi-Fi networks around you and shows which radio frequencies they occupy. This policy explains what the app does with data. In short: <strong>it collects nothing. The only traffic it sends is a ping that carries no data, to measure how fast your connection answers.</strong></p>
 
-<h2>No internet access</h2>
+<h2>Internet access: ping only</h2>
 
-<p>The app does not request Android&#x27;s <code>INTERNET</code> permission, so it has no way to transmit data. It contains no analytics, advertising, crash reporting or other third-party SDKs that collect data.</p>
+<p>The app requests Android&#x27;s <code>INTERNET</code> permission for one purpose. While the dashboard is on screen and you are connected to Wi-Fi, it sends a ping (an ICMP echo request whose payload is all zeros) once a second to your router and to <code>1.1.1.1</code>, a public server run by Cloudflare, and shows how long the replies take. If your phone does not allow pings, it instead opens and immediately closes a connection to port 80 of the same two addresses, without sending anything over it. These packets contain no information about you or your device. Like any connection, they reveal your public IP address to the server they reach.</p>
+
+<p>The app sends nothing else. It contains no analytics, advertising, crash reporting or other third-party SDKs that collect data.</p>
+
+<h2>Speedtest and bufferbloat test</h2>
+
+<p>The dashboard offers two buttons to run a fuller test elsewhere: one opens the Speedtest app by Ookla, or <a href="https://www.speedtest.net">speedtest.net</a> if that app is not installed, and the other opens <a href="https://www.waveform.com/tools/bufferbloat">Waveform&#x27;s bufferbloat test</a> in your browser. WiFi Doctor passes nothing to them. Those tests run in those apps and sites, under their own privacy policies. The app only checks whether the Speedtest app is installed, to decide which of the two to open.</p>
 
 <h2>Wi-Fi scan results</h2>
 
-<p>To draw the spectrum, the app asks Android for the list of nearby access points: network name (SSID), hardware address (BSSID), channel, channel width, signal strength, security type and Wi-Fi standard, plus the same details of the network you are connected to. This information is processed in memory, on your device, to compute channel congestion and recommendations. It is never written to storage and is discarded when the app closes.</p>
+<p>To draw the spectrum, the app asks Android for the list of nearby access points: network name (SSID), hardware address (BSSID), channel, channel width, signal strength, security type and Wi-Fi standard, plus the same details of the network you are connected to. This information is processed in memory, on your device, to compute channel congestion and recommendations. It is never written to storage, except for the networks you mark as yours (see below), and is discarded when the app closes.</p>
 
 <h2>Permissions</h2>
 
 <ul>
-  <li><code>NEARBY_WIFI_DEVICES</code> (Android 13 and later): required by Android to read Wi-Fi scan results. The app declares it with <code>neverForLocation</code>: it does not, and cannot, derive your location from it.</li>
-  <li><code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code> (Android 12L only): on that version, the system only returns Wi-Fi scan results to apps holding the location permission. The app never requests your location from the location services, and these permissions are not requested on newer Android versions.</li>
+  <li><code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>: Android only gives Wi-Fi scan results, and the name of the network you are connected to, to apps allowed precise location, on every Android version, and only while the phone&#x27;s Location setting is on. Nearby networks could in principle reveal where you are, which is why Android asks. The app never requests your location from the location services, and the scan results never leave your device.</li>
+  <li><code>INTERNET</code>: only for the ping described above.</li>
   <li><code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code> and <code>ACCESS_NETWORK_STATE</code>: to read scan results, request a new scan and see which network you are connected to.</li>
 </ul>
 
 <h2>What the app stores</h2>
 
-<p>Only your settings (theme, dynamic colour and automatic scanning), in the app&#x27;s private storage. If you have Android backup enabled, these settings are included in your device backup so they survive a phone change; Android, not the app, handles that backup under your Google account&#x27;s terms.</p>
+<p>Only your settings (theme, dynamic colour and automatic scanning) and the networks you mark as yours (their name, or their hardware address for a hidden network), in the app&#x27;s private storage. If you have Android backup enabled, these are included in your device backup so they survive a phone change; Android, not the app, handles that backup under your Google account&#x27;s terms.</p>
 
 <h2>Children</h2>
 

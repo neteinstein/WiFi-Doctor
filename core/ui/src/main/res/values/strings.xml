@@ -99,8 +99,13 @@
     <string name="core_ui_tip_upgrade_body">Wi-Fi 6 routers are several times faster and cope much better with many devices. Consider upgrading when you can.</string>
 
     <string name="core_ui_permission_title">Let\'s look at the airwaves</string>
-    <string name="core_ui_permission_message_nearby">WiFi Doctor needs the Nearby devices permission to discover the Wi-Fi networks around you. Your location is never derived, stored or shared.</string>
-    <string name="core_ui_permission_message_location">On this Android version, scanning for Wi-Fi networks requires location access, and location services must be turned on. WiFi Doctor never stores or shares your location.</string>
+    <string name="core_ui_permission_message">Android only shares the Wi-Fi networks around you with apps allowed to use precise location, because networks can reveal where you are. WiFi Doctor uses it only to list networks: your location is never read, stored or shared.</string>
+    <string name="core_ui_permission_precise_title">Precise location needed</string>
+    <string name="core_ui_permission_precise_message">You allowed approximate location, but Android only shares Wi-Fi scan results with apps allowed precise location. Choose \u201cPrecise\u201d when asked. WiFi Doctor never reads your location.</string>
+    <string name="core_ui_permission_precise_grant">Allow precise location</string>
+    <string name="core_ui_location_off_title">Turn on Location</string>
+    <string name="core_ui_location_off_message">Android hides the Wi-Fi networks around you while Location is off, even from apps that have permission. Turn it on to scan. WiFi Doctor never reads your location.</string>
+    <string name="core_ui_location_off_action">Open Location settings</string>
     <string name="core_ui_permission_grant">Allow access</string>
     <string name="core_ui_permission_open_settings">Open app settings</string>
     <string name="core_ui_permission_denied">Permission denied. You can grant it from the app settings.</string>

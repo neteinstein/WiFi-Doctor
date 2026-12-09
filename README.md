@@ -23,7 +23,10 @@ how congested each channel is, and what to change on your own router to make it 
 - **Auto-scan** while the app is visible, within Android's scan throttling limits.
 - Material 3 with light and dark themes (optional dynamic colour), animations throughout,
   edge-to-edge, predictive back, adaptive navigation (bar on phones, rail on tablets).
-- Private by design: no internet permission and no data collection
+- **Ping**: live round-trip time, jitter and packet loss to your router and to the internet (1.1.1.1),
+  every second while you are connected, with a sparkline of the last half minute. Shortcuts open
+  Speedtest (the Ookla app when installed) and Waveform's bufferbloat test for a full test under load.
+- Private by design: no data collection; the only traffic is that ping
   ([privacy policy](store-listing/privacy-policy/index.html)).
 
 ## Tech stack

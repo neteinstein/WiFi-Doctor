@@ -71,6 +71,10 @@ class DefaultWifiScanRepositoryTest {
         assertEquals(ScanRequestResult.PERMISSION_DENIED, repository.requestScan())
 
         dataSource.permissionGranted = true
+        dataSource.locationEnabled = false
+        assertEquals(ScanRequestResult.LOCATION_DISABLED, repository.requestScan())
+
+        dataSource.locationEnabled = true
         dataSource.scanningPossible = false
         assertEquals(ScanRequestResult.WIFI_DISABLED, repository.requestScan())
 
