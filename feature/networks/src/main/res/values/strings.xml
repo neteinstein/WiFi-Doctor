@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="networks_title">Networks</string>
+    <string name="networks_search_hint">Search by name, BSSID or channel</string>
+    <string name="networks_clear_search">Clear search</string>
+    <string name="networks_filter_all">All · %1$d</string>
+    <string name="networks_filter_band">%1$s · %2$d</string>
+    <string name="networks_sort">Sort</string>
+    <string name="networks_sort_signal">Signal strength</string>
+    <string name="networks_sort_name">Name</string>
+    <string name="networks_sort_channel">Channel</string>
+    <string name="networks_empty_title">No networks yet</string>
+    <string name="networks_empty_message">Pull down to scan the airwaves around you.</string>
+    <string name="networks_no_match_title">No matches</string>
+    <string name="networks_no_match_message">Try another search or band filter.</string>
+    <string name="networks_width">%1$d MHz</string>
+    <string name="networks_scan_throttled">Android limits how often apps can scan. Showing the latest results.</string>
+
+    <string name="network_detail_back">Back</string>
+    <string name="network_detail_not_found_title">Network out of range</string>
+    <string name="network_detail_not_found_message">This access point is no longer visible. Showing the last known information.</string>
+    <string name="network_detail_band">Band</string>
+    <string name="network_detail_channel">Channel</string>
+    <string name="network_detail_width">Channel width</string>
+    <string name="network_detail_frequency">Primary frequency</string>
+    <string name="network_detail_occupied">Occupied spectrum</string>
+    <string name="network_detail_security">Security</string>
+    <string name="network_detail_standard">Standard</string>
+    <string name="network_detail_spectrum_title">Where it sits on the band</string>
+    <string name="network_detail_spectrum_subtitle">Highlighted against every other network on %1$s</string>
+    <string name="network_detail_overlap_title">Interference</string>
+    <plurals name="network_detail_overlap_subtitle">
+        <item quantity="one">%1$d network shares this spectrum</item>
+        <item quantity="other">%1$d networks share this spectrum</item>
+    </plurals>
+    <string name="network_detail_no_overlap">No other network shares this spectrum. Clean air!</string>
+</resources>

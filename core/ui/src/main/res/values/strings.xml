@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_band_2_4">2.4 GHz</string>
+    <string name="core_ui_band_5">5 GHz</string>
+    <string name="core_ui_band_6">6 GHz</string>
+
+    <string name="core_ui_congestion_none">Empty</string>
+    <string name="core_ui_congestion_low">Quiet</string>
+    <string name="core_ui_congestion_moderate">Moderate</string>
+    <string name="core_ui_congestion_high">Busy</string>
+    <string name="core_ui_congestion_severe">Congested</string>
+
+    <string name="core_ui_signal_excellent">Excellent</string>
+    <string name="core_ui_signal_good">Good</string>
+    <string name="core_ui_signal_fair">Fair</string>
+    <string name="core_ui_signal_weak">Weak</string>
+    <string name="core_ui_signal_unusable">Unusable</string>
+
+    <string name="core_ui_security_open">Open</string>
+    <string name="core_ui_security_owe">Enhanced Open</string>
+    <string name="core_ui_security_wep">WEP</string>
+    <string name="core_ui_security_wpa">WPA</string>
+    <string name="core_ui_security_wpa2">WPA2</string>
+    <string name="core_ui_security_wpa3">WPA3</string>
+    <string name="core_ui_security_enterprise">Enterprise</string>
+
+    <string name="core_ui_standard_generation">Wi-Fi %1$d</string>
+    <string name="core_ui_standard_6e">Wi-Fi 6E</string>
+    <string name="core_ui_standard_legacy">Legacy</string>
+    <string name="core_ui_standard_unknown">Unknown</string>
+
+    <string name="core_ui_hidden_network">Hidden network</string>
+    <string name="core_ui_dbm">%1$d dBm</string>
+    <string name="core_ui_mhz">%1$d MHz</string>
+    <string name="core_ui_frequency_range">%1$d – %2$d MHz</string>
+    <string name="core_ui_channel">Ch %1$d</string>
+    <string name="core_ui_channel_long">Channel %1$d</string>
+
+    <string name="core_ui_updated_just_now">Updated just now</string>
+    <plurals name="core_ui_updated_seconds_ago">
+        <item quantity="one">Updated %1$d second ago</item>
+        <item quantity="other">Updated %1$d seconds ago</item>
+    </plurals>
+    <plurals name="core_ui_updated_minutes_ago">
+        <item quantity="one">Updated %1$d minute ago</item>
+        <item quantity="other">Updated %1$d minutes ago</item>
+    </plurals>
+
+    <plurals name="core_ui_spectrum_description">
+        <item quantity="one">Spectrum chart showing %1$d network on the %2$s band</item>
+        <item quantity="other">Spectrum chart showing %1$d networks on the %2$s band</item>
+    </plurals>
+    <string name="core_ui_spectrum_empty">No networks on this band</string>
+
+    <string name="core_ui_permission_title">Let\'s look at the airwaves</string>
+    <string name="core_ui_permission_message_nearby">WiFi Doctor needs the Nearby devices permission to discover the Wi-Fi networks around you. Your location is never derived, stored or shared.</string>
+    <string name="core_ui_permission_message_location">On this Android version, scanning for Wi-Fi networks requires location access, and location services must be turned on. WiFi Doctor never stores or shares your location.</string>
+    <string name="core_ui_permission_grant">Allow access</string>
+    <string name="core_ui_permission_open_settings">Open app settings</string>
+    <string name="core_ui_permission_denied">Permission denied. You can grant it from the app settings.</string>
+    <string name="core_ui_permission_point_scan">See every network around you</string>
+    <string name="core_ui_permission_point_spectrum">Find out which frequencies are crowded</string>
+    <string name="core_ui_permission_point_channel">Pick the cleanest channel for your router</string>
+</resources>

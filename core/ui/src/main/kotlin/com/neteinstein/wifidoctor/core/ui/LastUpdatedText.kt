@@ -1,0 +1,37 @@
+@file:ExcludeFromCoverage
+
+package com.neteinstein.wifidoctor.core.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.neteinstein.wifidoctor.core.model.ExcludeFromCoverage
+import kotlinx.coroutines.delay
+
+private const val TICK_MILLIS = 1_000L
+private const val SECONDS_PER_MINUTE = 60
+private const val JUST_NOW_SECONDS = 5
+
+/** "Updated 12 seconds ago", refreshed every second while visible. */
+@Composable
+fun rememberLastUpdatedLabel(lastUpdatedMillis: Long?): String? {
+    if (lastUpdatedMillis == null) return null
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lastUpdatedMillis) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(TICK_MILLIS)
+        }
+    }
+    val seconds = ((now - lastUpdatedMillis) / TICK_MILLIS).toInt().coerceAtLeast(0)
+    return when {
+        seconds < JUST_NOW_SECONDS -> stringResource(R.string.core_ui_updated_just_now)
+        seconds < SECONDS_PER_MINUTE -> pluralStringResource(R.plurals.core_ui_updated_seconds_ago, seconds, seconds)
+        else -> (seconds / SECONDS_PER_MINUTE).let { pluralStringResource(R.plurals.core_ui_updated_minutes_ago, it, it) }
+    }
+}
