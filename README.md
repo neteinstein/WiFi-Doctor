@@ -13,7 +13,11 @@
 ![Wi-Fi 2.4 · 5 · 6 GHz](https://img.shields.io/badge/Wi--Fi-2.4%20%C2%B7%205%20%C2%B7%206%20GHz-006A60)
 ![No data collected](https://img.shields.io/badge/no%20data-collected-14B8A6)
 
-<img src="docs/images/dashboard_tablet_light.webp" width="860" alt="WiFi Doctor on a tablet: networks nearby, the connected network, the live ping to the router and the internet, and the 5 GHz spectrum with each access point drawn over the channels it occupies">
+<a href="https://github.com/neteinstein/WiFi-Doctor/raw/main/docs/video/wifi-doctor.mp4">
+  <img src="docs/video/wifi-doctor.webp" width="860" alt="WiFi Doctor in 21 seconds: in the spectrum chart, Home, Vodafone-7F21 and MEO-WiFi pile up on channel 6; the dashboard with 13 networks nearby; tapping Move Home to channel 1 opens My Wi-Fi, and the chart previews the move as a dashed ghost hill on channel 1; the devices on your network appear one by one; the signal tracker following the router and a pair of earbuds; no account, no ads, nothing collected">
+</a>
+
+<sub>▶ <a href="https://github.com/neteinstein/WiFi-Doctor/raw/main/docs/video/wifi-doctor.mp4">Watch with sound</a> · 21 seconds · made with <a href="https://github.com/latent-spaces/brag">/brag</a></sub>
 
 </div>
 
@@ -24,6 +28,10 @@ on **2.4, 5 and 6 GHz**, how busy each channel is, and what to change on **your 
 it faster. It also lists the **devices connected to your network**, and helps you **walk to an access
 point or a Bluetooth device** by following its signal. The look is Material 3: soft aurora
 backgrounds, frosted cards, animated gauges and charts, and a light and a dark theme.
+
+<p align="center">
+  <img src="docs/images/dashboard_tablet_light.webp" width="860" alt="WiFi Doctor on a tablet: networks nearby, the connected network, the live ping to the router and the internet, and the 5 GHz spectrum with each access point drawn over the channels it occupies">
+</p>
 
 <p>
   <img src="docs/images/dashboard_light.webp" width="250" alt="Dashboard (light): networks nearby, the connected network, ping, My Wi-Fi score and the feature tiles">
@@ -104,7 +112,8 @@ installs one).
 
 Releases are built and published by CI on every push to `main` (GitHub Releases, and the Play
 Console once configured); see [CI_CD.md](CI_CD.md). The images in this README are cropped from the
-screenshot tests by `scripts/readme-screenshots.py`.
+screenshot tests by `scripts/readme-screenshots.py`. The launch video is drawn from the same tests' dark
+goldens; its scenes, music and render scripts are in [`docs/video/source`](docs/video/source).
 
 Kotlin, Jetpack Compose, MVVM, Coroutines/Flow, Clean Architecture with one module per feature, Koin,
 Navigation 3, DataStore; `targetSdk` 37, `minSdk` 32. Architecture, commands and conventions:
