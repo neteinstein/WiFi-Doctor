@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: WiFi Doctor</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1a1c1e; --muted: #43474e; --bg: #fbfcfd; --accent: #006a60; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e1e3e4; --muted: #bfc8c6; --bg: #0e1416; --accent: #53dbc9; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.8rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; color: var(--accent); }
+  p, li { color: var(--muted); }
+  code { font-size: 0.9em; overflow-wrap: anywhere; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy: WiFi Doctor</h1>
+
+<p><em>Last updated: 9 December 2026</em></p>
+
+<p>WiFi Doctor (&quot;the app&quot;) is an open-source Android app that scans the Wi-Fi networks around you and shows which radio frequencies they occupy. This policy explains what the app does with data. In short: <strong>it collects nothing, and it cannot send anything off your device.</strong></p>
+
+<h2>No internet access</h2>
+
+<p>The app does not request Android&#x27;s <code>INTERNET</code> permission, so it has no way to transmit data. It contains no analytics, advertising, crash reporting or other third-party SDKs that collect data.</p>
+
+<h2>Wi-Fi scan results</h2>
+
+<p>To draw the spectrum, the app asks Android for the list of nearby access points: network name (SSID), hardware address (BSSID), channel, channel width, signal strength, security type and Wi-Fi standard, plus the same details of the network you are connected to. This information is processed in memory, on your device, to compute channel congestion and recommendations. It is never written to storage and is discarded when the app closes.</p>
+
+<h2>Permissions</h2>
+
+<ul>
+  <li><code>NEARBY_WIFI_DEVICES</code> (Android 13 and later): required by Android to read Wi-Fi scan results. The app declares it with <code>neverForLocation</code>: it does not, and cannot, derive your location from it.</li>
+  <li><code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code> (Android 12L only): on that version, the system only returns Wi-Fi scan results to apps holding the location permission. The app never requests your location from the location services, and these permissions are not requested on newer Android versions.</li>
+  <li><code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code> and <code>ACCESS_NETWORK_STATE</code>: to read scan results, request a new scan and see which network you are connected to.</li>
+</ul>
+
+<h2>What the app stores</h2>
+
+<p>Only your settings (theme, dynamic colour and automatic scanning), in the app&#x27;s private storage. If you have Android backup enabled, these settings are included in your device backup so they survive a phone change; Android, not the app, handles that backup under your Google account&#x27;s terms.</p>
+
+<h2>Children</h2>
+
+<p>The app is not directed at children and collects no personal information from anyone.</p>
+
+<h2>Changes</h2>
+
+<p>If this policy changes, the new version will be published at this address with a new date. The history of the policy is public in the app&#x27;s <a href="https://github.com/neteinstein/WiFi-Doctor">source repository</a>.</p>
+
+<h2>Contact</h2>
+
+<p>Questions: open an issue at <a href="https://github.com/neteinstein/WiFi-Doctor/issues">github.com/neteinstein/WiFi-Doctor/issues</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,228 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    types: [ opened, synchronize, reopened ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # 21: the build targets JVM 21 (build-logic/…/KotlinAndroid.kt) and AGP 9 requires 17+.
+  JAVA_VERSION: '21'
+  JAVA_DISTRIBUTION: 'temurin'
+
+jobs:
+  # ─── Lint ───────────────────────────────────────────────────────────────────
+  lint:
+    name: ktlint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Every module, Kotlin scripts included, with the Compose rules (io.nlopez.compose.rules).
+      - name: Run ktlint
+        run: ./gradlew ktlintCheck --console=plain --no-daemon --stacktrace
+
+      # :app has lint.checkDependencies = true, so this one task lints every core and feature module.
+      - name: Run Android Lint
+        run: ./gradlew :app:lintDebug --no-daemon --stacktrace
+
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-reports
+          path: |
+            **/build/reports/ktlint/
+            app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+
+  # ─── Compile ────────────────────────────────────────────────────────────────
+  compile:
+    name: Compile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Compile debug
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  # ─── Minified Release ───────────────────────────────────────────────────────
+  # `assembleDebug` above never runs R8, so a broken keep rule in app/proguard-rules.pro (or a
+  # module's consumer-rules.pro) is invisible to it and would only surface in release.yml, after the
+  # merge to main. This job builds the same minified/obfuscated/resource-shrunk output the release
+  # workflow does and asserts on R8's mapping file that obfuscation happened, that the manifest
+  # components survived it and that every navigation route kept the serializer the back stack is
+  # restored with. No signing secrets are needed: app/build.gradle.kts falls back to debug signing
+  # when KEYSTORE_FILE is unset, and shrinking is identical either way.
+  minified-release:
+    name: Minified Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build minified release APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Verify obfuscation
+        run: ./scripts/verify-obfuscation.sh
+
+      # The mapping file is the only way to read a stack trace from these builds, and it is what a
+      # reviewer needs to inspect what R8 renamed or removed on this PR.
+      - name: Upload R8 mapping files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r8-mapping-files
+          path: app/build/outputs/mapping/release/
+          # Not "error": this step runs with always(), so a build that failed before R8 ran has
+          # nothing to upload and should report the build failure, not an artifact one.
+          if-no-files-found: warn
+
+  # ─── Unit Tests ─────────────────────────────────────────────────────────────
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Android modules run `testDebugUnitTest`; the pure Kotlin :core:model and :core:domain run `test`.
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest :core:model:test :core:domain:test --no-daemon --stacktrace
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-results
+          path: '**/build/test-results/**/*.xml'
+          if-no-files-found: warn
+
+      - name: Publish unit test results
+        if: always()
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: '**/build/test-results/**/*.xml'
+          comment_title: '🧪 Unit Test Results'
+
+  # ─── Code Coverage ──────────────────────────────────────────────────────────
+  coverage:
+    name: Code Coverage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Kover, aggregated at the root over every module. The test tasks run explicitly rather than
+      # relying on the report tasks' own dependencies (AGP 9.x can leave Kover's report tasks without
+      # a real dependency on them, Kotlin/kotlinx-kover#785). koverVerify enforces the threshold set
+      # in build-logic/convention/src/main/kotlin/CoverageConventionPlugin.kt.
+      - name: Run tests with coverage
+        run: ./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverXmlReport :koverHtmlReport :koverVerify --no-daemon --stacktrace
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports
+          path: build/reports/kover/
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          files: 'build/reports/kover/report.xml'
+          # Optional: set CODECOV_TOKEN once the repository is added on codecov.io.
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+          verbose: true
