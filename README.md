@@ -88,7 +88,7 @@ WiFi Doctor works within Android's privacy rules. What they rule out, and what s
   it, the router ping is skipped and the device list stays empty; the internet ping still runs.
 
 In English. No account and no server: nothing is collected, and the only traffic is the ping and the device discovery, which never
-leaves your network ([privacy policy](store-listing/privacy-policy/index.html)).
+leaves your network ([privacy policy](https://www.pedrovicente.pt/privacy/wifi-doctor)).
 
 ## Build
 

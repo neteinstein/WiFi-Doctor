@@ -1,7 +1,7 @@
 # Data safety cheat-sheet (Play Console → App content → Data safety)
 
 This is a starting point for the **Data safety** questionnaire, derived from the
-[privacy policy](privacy-policy/index.html) and the app's actual code. It is **not legal advice**:
+[privacy policy](https://www.pedrovicente.pt/privacy/wifi-doctor) (copy: [`privacy-policy/en-US.md`](privacy-policy/en-US.md)) and the app's actual code. It is **not legal advice**:
 always complete the live questionnaire in Play Console yourself; wording and categories change
 over time.
 

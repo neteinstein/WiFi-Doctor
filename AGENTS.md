@@ -129,14 +129,34 @@ Dependency rules (enforced by module dependencies, keep them that way):
 - `INTERNET` is used **only** for the dashboard ping (zero-filled ICMP echo, or a bare TCP connect, to the
   router and `1.1.1.1`), which the user can pause (persisted in DataStore), and for device discovery on
   the local subnet while the devices screen is open. No analytics and no other traffic: the privacy policy
-  (`store-listing/privacy-policy/`) and the Play Data safety form state that nothing is collected.
-  Any new network use or analytics needs a policy update first.
+  and the Play Data safety form state that nothing is collected. Any new network use or analytics needs a
+  policy update first (see "Privacy policy" below).
 - The Play listing lives in `store-listing/` (text, graphics, screenshots, `data-safety.md`). Its
   text must not claim anything the privacy policy contradicts: change both, and the Data safety
   answers, in the same PR. When a screen in the listing changes, re-record the goldens and run
   `store-listing/scripts/store_assets/build.sh` (it also runs `store-listing/scripts/check_listing.py`).
 - Keep the splash screen API, adaptive + themed (monochrome) icon, per-app language config and
   backup rules (`data_extraction_rules.xml`) in place.
+
+## Privacy policy
+
+The privacy policy is published on pedrovicente.pt, with the author's other apps:
+**https://www.pedrovicente.pt/privacy/wifi-doctor**. Its source is
+`src/content/pages/privacy/wifi-doctor.mdx` in
+[neteinstein/neteinstein.org](https://github.com/neteinstein/neteinstein.org) (follow that repo's
+CLAUDE.md); `store-listing/privacy-policy/en-US.md` here is a copy. The Play Console and the store
+listing link to that URL. There is no GitHub Pages copy: do not add one.
+
+- **Whenever a change alters anything the policy describes, update the policy on pedrovicente.pt in
+  the same piece of work.** That includes a permission added or removed (manifest or a library's),
+  any new network traffic or destination, data stored or backed up, a new SDK, and a feature that
+  reads, keeps or sends data. Open a PR in neteinstein/neteinstein.org that edits `wifi-doctor.mdx`
+  and bumps its *Last updated* date, update `store-listing/privacy-policy/en-US.md` here to match,
+  and link the two PRs. Do not merge an app change that the published policy contradicts.
+- Keep the Play Data safety answers in `CI_CD.md` in line with the policy, and tell the user when
+  the Play Console form needs to change too.
+- Never move or rename the policy URL: the Play Console links to it. If it ever must change, ask the
+  user first (neteinstein.org's CLAUDE.md, "Privacy policy URLs").
 
 ## Testing and coverage
 

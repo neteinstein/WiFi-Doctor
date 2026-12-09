@@ -21,7 +21,7 @@ store-listing/
 │   └── tenInchTablet/                same 8 moments, 2560x1440 "large screen" layout
 ├── scripts/store_assets/build.sh     regenerates everything under graphics/ + screenshots/ (needs Playwright)
 ├── scripts/check_listing.py          checks every text length and image size against Play's limits
-├── privacy-policy/                   the privacy policy, published on GitHub Pages (see below)
+├── privacy-policy/en-US.md           copy of the published privacy policy (see below)
 ├── data-safety.md                    cheat-sheet for the Data safety questionnaire
 └── testing-instructions.md           App access instructions + internal-track QA checklist
 ```
@@ -43,7 +43,7 @@ Paste each file's contents verbatim into the matching field. The store title is
 stays "WiFi Doctor" (`app_name`), and Play allows the two to differ. The listing is US English
 (analyzer, neighbor, color, meters), unlike the app's British spelling in the README.
 
-The text sticks to what the app does and what the [privacy policy](privacy-policy/index.html) says:
+The text sticks to what the app does and what the [privacy policy](https://www.pedrovicente.pt/privacy/wifi-doctor) says:
 no claim of collecting nothing that the policy does not also make, no feature the README does not
 list, no emoji or keyword lists. When a feature or the policy changes, update
 `full_description.txt` in the same PR.
@@ -120,17 +120,17 @@ fine), paste the link, and add it under `video/` with a `video/README.md`, as SM
 
 ## Privacy policy
 
-`privacy-policy/index.html` is the policy; `privacy-policy/landing.html` is the site root.
-`.github/workflows/privacy-policy.yml` publishes them on GitHub Pages on every push to `main` that
-changes this folder:
-
-- Policy: https://neteinstein.github.io/WiFi-Doctor/privacy-policy/
-- Site root: https://neteinstein.github.io/WiFi-Doctor/
+The policy is published on the author's site, with the other apps' policies:
+**https://www.pedrovicente.pt/privacy/wifi-doctor** (source:
+`src/content/pages/privacy/wifi-doctor.mdx` in
+[neteinstein/neteinstein.org](https://github.com/neteinstein/neteinstein.org)).
+`privacy-policy/en-US.md` is a copy kept identical to it; there is no GitHub Pages copy (see
+"Privacy policy" in `AGENTS.md`).
 
 Paste the policy URL into **App content → Privacy policy** and **Store settings → Store listing
 contact details → Privacy policy**. It is load-bearing: the store text and
 [`data-safety.md`](data-safety.md) must not contradict it, and any new network use or data
-handling updates it first (see `AGENTS.md`).
+handling updates the published page and `privacy-policy/en-US.md` first (see `AGENTS.md`).
 
 ## Suggested Play Console fields not covered by a file
 
@@ -141,7 +141,7 @@ handling updates it first (see `AGENTS.md`).
   address you are happy to publish (a group or alias rather than a personal inbox), and add it to
   the privacy policy's Contact section in the same change if you want it there too.
 - **Website:** `https://github.com/neteinstein/WiFi-Doctor`
-- **Privacy policy URL:** `https://neteinstein.github.io/WiFi-Doctor/privacy-policy/`
+- **Privacy policy URL:** `https://www.pedrovicente.pt/privacy/wifi-doctor`
 - **Ads:** No, the app contains no ads.
 - **App access:** All functionality is available without special access (see
   [`testing-instructions.md`](testing-instructions.md)).

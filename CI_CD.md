@@ -12,7 +12,6 @@ project deviates from it, the last section says why.
 | PR Checks | `.github/workflows/pr.yml` | Pull requests into `main` or `develop` (opened, synchronised, reopened) |
 | Release | `.github/workflows/release.yml` | Pushes to `main`; manual run |
 | PR title | `.github/workflows/pr-title.yml` | Pull requests (opened, edited, updated) |
-| Privacy policy | `.github/workflows/privacy-policy.yml` | Pushes to `main` that change `store-listing/privacy-policy/`; manual run |
 | Dependabot | `.github/dependabot.yml` | Weekly `gradle` and `github-actions` update PRs |
 
 All workflows use Temurin JDK 21, `actions/setup-java` with the Gradle cache, `gradle/actions/setup-gradle`,
@@ -69,11 +68,12 @@ On every push to `main`:
 
 ### Privacy policy
 
-Publishes `store-listing/privacy-policy/` on GitHub Pages: the site root links to the policy, and the
-policy itself is at https://neteinstein.github.io/WiFi-Doctor/privacy-policy/. Google Play requires a
-privacy policy for apps that request location; that URL goes into the Play
-Console. One-time setup: *Settings → Pages → Build and deployment → Source* = **GitHub Actions**.
-Until that is set, the deploy job fails.
+No workflow: the policy is published on the author's site with the other apps' policies, at
+https://www.pedrovicente.pt/privacy/wifi-doctor (the page `src/content/pages/privacy/wifi-doctor.mdx`
+in [neteinstein/neteinstein.org](https://github.com/neteinstein/neteinstein.org), deployed by that
+repository). Google Play requires a privacy policy for apps that request location; that URL goes into
+the Play Console (*App content → Privacy policy*) and the store listing.
+`store-listing/privacy-policy/en-US.md` is a copy kept in sync with it.
 
 ### PR title
 
