@@ -4,23 +4,35 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.neteinstein.wifidoctor.core.data.discovery.AndroidLanDiscoveryDataSource
+import com.neteinstein.wifidoctor.core.data.discovery.DefaultNetworkDevicesRepository
+import com.neteinstein.wifidoctor.core.data.discovery.LanDiscoveryDataSource
 import com.neteinstein.wifidoctor.core.data.mapper.ConnectionInfoMapper
 import com.neteinstein.wifidoctor.core.data.mapper.ScanResultMapper
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreOwnedNetworksRepository
+import com.neteinstein.wifidoctor.core.data.repository.DefaultBluetoothRepository
+import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiRangingRepository
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultConnectionRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultLatencyRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiScanRepository
+import com.neteinstein.wifidoctor.core.data.source.AndroidBluetoothDataSource
 import com.neteinstein.wifidoctor.core.data.source.AndroidConnectionDataSource
 import com.neteinstein.wifidoctor.core.data.source.AndroidPingDataSource
+import com.neteinstein.wifidoctor.core.data.source.AndroidWifiRangingDataSource
 import com.neteinstein.wifidoctor.core.data.source.AndroidWifiScanDataSource
+import com.neteinstein.wifidoctor.core.data.source.BluetoothDataSource
 import com.neteinstein.wifidoctor.core.data.source.ConnectionDataSource
 import com.neteinstein.wifidoctor.core.data.source.PingDataSource
+import com.neteinstein.wifidoctor.core.data.source.WifiRangingDataSource
 import com.neteinstein.wifidoctor.core.data.source.WifiScanDataSource
+import com.neteinstein.wifidoctor.core.domain.repository.BluetoothRepository
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
 import com.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
+import com.neteinstein.wifidoctor.core.domain.repository.NetworkDevicesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
+import com.neteinstein.wifidoctor.core.domain.repository.WifiRangingRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
 import com.neteinstein.wifidoctor.core.domain.time.TimeProvider
 import kotlinx.coroutines.CoroutineDispatcher
@@ -64,4 +76,11 @@ val dataModule = module {
     single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get()) }
     single<OwnedNetworksRepository> { DataStoreOwnedNetworksRepository(get()) }
     single<LatencyRepository> { DefaultLatencyRepository(get(), get(IoDispatcher)) }
+    single<LanDiscoveryDataSource> { AndroidLanDiscoveryDataSource(androidContext(), get(IoDispatcher)) }
+    single<NetworkDevicesRepository> { DefaultNetworkDevicesRepository(get(), get(IoDispatcher)) }
+
+    single<BluetoothDataSource> { AndroidBluetoothDataSource(androidContext()) }
+    single<BluetoothRepository> { DefaultBluetoothRepository(get(), get()) }
+    single<WifiRangingDataSource> { AndroidWifiRangingDataSource(androidContext(), get(IoDispatcher)) }
+    single<WifiRangingRepository> { DefaultWifiRangingRepository(get(), get()) }
 }

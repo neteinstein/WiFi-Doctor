@@ -9,8 +9,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,10 +33,13 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.WifiFind
 import androidx.compose.material.icons.rounded.WifiOff
@@ -49,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,21 +78,28 @@ import com.neteinstein.wifidoctor.core.designsystem.component.SectionHeader
 import com.neteinstein.wifidoctor.core.designsystem.component.SignalBars
 import com.neteinstein.wifidoctor.core.designsystem.component.WifiDoctorCard
 import com.neteinstein.wifidoctor.core.designsystem.theme.WifiDoctorTheme
+import com.neteinstein.wifidoctor.core.model.BluetoothStatus
 import com.neteinstein.wifidoctor.core.model.Proximity
+import com.neteinstein.wifidoctor.core.model.RangeMeasurement
+import com.neteinstein.wifidoctor.core.model.RangingState
+import com.neteinstein.wifidoctor.core.model.SignalSeries
 import com.neteinstein.wifidoctor.core.model.SignalStrength
 import com.neteinstein.wifidoctor.core.model.SignalTrack
 import com.neteinstein.wifidoctor.core.model.SignalTrend
 import com.neteinstein.wifidoctor.core.model.TrackingMode
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.ui.color
+import com.neteinstein.wifidoctor.core.ui.component.rememberBluetoothScanPermissionRequest
+import com.neteinstein.wifidoctor.core.ui.component.rememberWifiRangingPermissionRequest
 import com.neteinstein.wifidoctor.core.ui.displayName
 import com.neteinstein.wifidoctor.core.ui.labelRes
 import com.neteinstein.wifidoctor.feature.tracker.component.ProximityRadar
 import com.neteinstein.wifidoctor.feature.tracker.component.SignalHistoryChart
+import kotlin.math.roundToInt
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private val CONTENT_MAX_WIDTH = 720.dp
+internal val CONTENT_MAX_WIDTH = 720.dp
 
 @Composable
 fun SignalTrackerRoute(
@@ -105,19 +118,45 @@ fun SignalTrackerRoute(
     val developerOptionsEnabled = remember(context) {
         Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
     }
+    val requestBluetooth = rememberBluetoothScanPermissionRequest(onResult = viewModel::onPermissionResult)
+    val requestRanging = rememberWifiRangingPermissionRequest(onResult = viewModel::onPermissionResult)
     SignalTrackerScreen(
         state = state,
         onBack = onBack,
         modifier = modifier,
-        onSelectAccessPoint = viewModel::selectAccessPoint,
-        onChangeAccessPoint = viewModel::changeAccessPoint,
-        onOpenDeveloperOptions = if (developerOptionsEnabled) context::openDeveloperOptions else null,
+        actions = SignalTrackerActions(
+            onSelectTab = viewModel::selectTab,
+            onSelectAccessPoint = viewModel::selectAccessPoint,
+            onSelectBluetoothDevice = viewModel::selectBluetoothDevice,
+            onChangeTarget = viewModel::changeTarget,
+            onOpenDeveloperOptions = if (developerOptionsEnabled) context::openDeveloperOptions else null,
+            onAllowBluetooth = requestBluetooth,
+            onOpenBluetoothSettings = context::openBluetoothSettings,
+            onAllowRanging = requestRanging,
+        ),
     )
 }
 
-private fun Context.openDeveloperOptions() {
+/** Everything the tracker screens can ask for, so they stay stateless and previewable. */
+@Immutable
+internal data class SignalTrackerActions(
+    val onSelectTab: (TrackerTab) -> Unit = {},
+    val onSelectAccessPoint: (String) -> Unit = {},
+    val onSelectBluetoothDevice: (String) -> Unit = {},
+    val onChangeTarget: () -> Unit = {},
+    val onOpenDeveloperOptions: (() -> Unit)? = null,
+    val onAllowBluetooth: () -> Unit = {},
+    val onOpenBluetoothSettings: () -> Unit = {},
+    val onAllowRanging: () -> Unit = {},
+)
+
+private fun Context.openDeveloperOptions() = openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+
+private fun Context.openBluetoothSettings() = openSettings(Settings.ACTION_BLUETOOTH_SETTINGS)
+
+private fun Context.openSettings(action: String) {
     try {
-        startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: ActivityNotFoundException) {
         // The card already explains where the setting lives.
     }
@@ -129,9 +168,7 @@ internal fun SignalTrackerScreen(
     state: SignalTrackerUiState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onSelectAccessPoint: (String) -> Unit = {},
-    onChangeAccessPoint: () -> Unit = {},
-    onOpenDeveloperOptions: (() -> Unit)? = null,
+    actions: SignalTrackerActions = SignalTrackerActions(),
 ) {
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -147,8 +184,8 @@ internal fun SignalTrackerScreen(
                         }
                     },
                     actions = {
-                        AnimatedVisibility(visible = state is SignalTrackerUiState.Tracking) {
-                            IconButton(onClick = onChangeAccessPoint) {
+                        AnimatedVisibility(visible = state !is SignalTrackerUiState.Picking) {
+                            IconButton(onClick = actions.onChangeTarget) {
                                 Icon(Icons.Rounded.SwapHoriz, contentDescription = stringResource(R.string.tracker_change))
                             }
                         }
@@ -160,8 +197,9 @@ internal fun SignalTrackerScreen(
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 AnimatedContent(targetState = state, contentKey = { it::class }, label = "trackerState") { target ->
                     when (target) {
-                        is SignalTrackerUiState.Picking -> PickerContent(target, onSelectAccessPoint)
-                        is SignalTrackerUiState.Tracking -> TrackingContent(target, onOpenDeveloperOptions)
+                        is SignalTrackerUiState.Picking -> PickerContent(target, actions)
+                        is SignalTrackerUiState.Tracking -> TrackingContent(target, actions)
+                        is SignalTrackerUiState.TrackingBluetooth -> BluetoothTrackingContent(target)
                     }
                 }
             }
@@ -170,72 +208,86 @@ internal fun SignalTrackerScreen(
 }
 
 @Composable
-private fun PickerContent(state: SignalTrackerUiState.Picking, onSelect: (String) -> Unit) {
-    LazyColumn(
-        modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item(key = "intro") {
-            Column(Modifier.padding(bottom = 4.dp)) {
-                Text(stringResource(R.string.tracker_pick_title), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    text = stringResource(R.string.tracker_pick_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+private fun TrackingContent(state: SignalTrackerUiState.Tracking, actions: SignalTrackerActions) {
+    val track = state.track
+    TrackingColumn {
+        AnimatedVisibility(visible = !state.isWifiEnabled) { WarningCard(Icons.Rounded.WifiOff, stringResource(R.string.tracker_wifi_off)) }
+        AnimatedVisibility(visible = state.isWifiEnabled && !track.isInRange) {
+            WarningCard(Icons.Rounded.WifiFind, stringResource(R.string.tracker_out_of_range))
         }
-        if (state.networks.isEmpty()) {
-            item(key = "empty") {
-                if (state.isLoading) {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                } else {
-                    EmptyState(
-                        icon = Icons.Rounded.WifiFind,
-                        title = stringResource(R.string.tracker_pick_empty_title),
-                        message = stringResource(R.string.tracker_pick_empty_message),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
-        items(state.networks, key = { it.bssid }) { network ->
-            AccessPointRow(
-                network = network,
-                isConnected = network.bssid.equals(state.connectedBssid, ignoreCase = true),
-                onClick = { onSelect(network.bssid) },
-                modifier = Modifier.animateItem(),
+        EnterAnimation(index = 0) {
+            TrackerHero(
+                series = track,
+                title = track.ssid ?: track.network?.displayName() ?: track.bssid,
+                subtitle = track.bssid,
+                pills = {
+                    track.band?.let { Pill(text = stringResource(it.labelRes), color = it.color()) }
+                    track.channel?.let {
+                        Pill(text = stringResource(R.string.tracker_channel, it), color = MaterialTheme.colorScheme.tertiary)
+                    }
+                },
+                extra = { (state.ranging as? RangingState.Measuring)?.let { DistanceReadout(it.latest) } },
             )
         }
+        AnimatedVisibility(visible = state.ranging == RangingState.NeedsPermission) {
+            ActionCard(
+                icon = Icons.Rounded.Straighten,
+                title = stringResource(R.string.tracker_rtt_title),
+                body = stringResource(R.string.tracker_rtt_body),
+                action = stringResource(R.string.tracker_rtt_allow),
+                onAction = actions.onAllowRanging,
+            )
+        }
+        EnterAnimation(index = 1) { StatsRow(track) }
+        EnterAnimation(index = 2) { HistoryCard(track) }
+        AnimatedVisibility(visible = state.mode != null) {
+            state.mode?.let { ModeCard(it, actions.onOpenDeveloperOptions) }
+        }
+        EnterAnimation(index = 3) { TipsCard() }
     }
 }
 
 @Composable
-private fun AccessPointRow(network: WifiNetwork, isConnected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val strength = network.signalStrength
-    WifiDoctorCard(modifier = modifier.fillMaxWidth(), onClick = onClick, contentPadding = 16.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SignalBars(bars = strength.bars, color = strength.color(), size = 24.dp)
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(network.displayName(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    text = network.bssid,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Pill(text = stringResource(network.band.labelRes), color = network.band.color())
-                if (isConnected) Pill(text = stringResource(R.string.tracker_pick_connected), color = MaterialTheme.colorScheme.primary)
+private fun BluetoothTrackingContent(state: SignalTrackerUiState.TrackingBluetooth) {
+    val track = state.track
+    val ready = state.bluetoothStatus == BluetoothStatus.READY
+    TrackingColumn {
+        AnimatedVisibility(visible = !ready) {
+            WarningCard(Icons.Rounded.BluetoothDisabled, stringResource(R.string.tracker_bt_unavailable))
+        }
+        AnimatedVisibility(visible = ready && !track.isInRange) {
+            WarningCard(Icons.AutoMirrored.Rounded.BluetoothSearching, stringResource(R.string.tracker_bt_out_of_range))
+        }
+        EnterAnimation(index = 0) {
+            TrackerHero(
+                series = track,
+                title = track.device?.title() ?: track.address,
+                subtitle = track.address,
+                pills = {
+                    Pill(text = stringResource(R.string.tracker_tab_bluetooth), color = MaterialTheme.colorScheme.primary)
+                    track.device?.manufacturer?.let { Pill(text = it, color = MaterialTheme.colorScheme.tertiary) }
+                },
+            )
+        }
+        EnterAnimation(index = 1) { StatsRow(track) }
+        EnterAnimation(index = 2) { HistoryCard(track) }
+        EnterAnimation(index = 3) {
+            WifiDoctorCard(contentPadding = 16.dp) {
+                Row {
+                    Icon(Icons.Rounded.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(R.string.tracker_mode_bluetooth), style = MaterialTheme.typography.bodyMedium)
+                }
+                Spacer(Modifier.height(12.dp))
+                Note(stringResource(R.string.tracker_bt_address_note))
             }
         }
+        EnterAnimation(index = 4) { TipsCard() }
     }
 }
 
 @Composable
-private fun TrackingContent(state: SignalTrackerUiState.Tracking, onOpenDeveloperOptions: (() -> Unit)?) {
-    val track = state.track
+private fun TrackingColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .widthIn(max = CONTENT_MAX_WIDTH)
@@ -243,29 +295,54 @@ private fun TrackingContent(state: SignalTrackerUiState.Tracking, onOpenDevelope
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        AnimatedVisibility(visible = !state.isWifiEnabled) { WarningCard(Icons.Rounded.WifiOff, stringResource(R.string.tracker_wifi_off)) }
-        AnimatedVisibility(visible = state.isWifiEnabled && !track.isInRange) {
-            WarningCard(Icons.Rounded.WifiFind, stringResource(R.string.tracker_out_of_range))
-        }
-        EnterAnimation(index = 0) { TrackerHero(track) }
-        EnterAnimation(index = 1) { StatsRow(track) }
-        EnterAnimation(index = 2) {
-            WifiDoctorCard(contentPadding = 16.dp) {
-                SectionHeader(
-                    title = stringResource(R.string.tracker_history_title),
-                    subtitle = stringResource(R.string.tracker_history_subtitle),
-                )
-                Spacer(Modifier.height(12.dp))
-                SignalHistoryChart(readings = track.readings, peakDbm = track.peakDbm, modifier = Modifier.fillMaxWidth().height(160.dp))
-            }
-        }
-        AnimatedVisibility(visible = state.mode != null) {
-            state.mode?.let { ModeCard(it, onOpenDeveloperOptions) }
-        }
-        EnterAnimation(index = 3) { TipsCard() }
+        content = content,
+    )
+}
+
+@Composable
+private fun HistoryCard(series: SignalSeries) {
+    WifiDoctorCard(contentPadding = 16.dp) {
+        SectionHeader(
+            title = stringResource(R.string.tracker_history_title),
+            subtitle = stringResource(R.string.tracker_history_subtitle),
+        )
+        Spacer(Modifier.height(12.dp))
+        SignalHistoryChart(readings = series.readings, peakDbm = series.peakDbm, modifier = Modifier.fillMaxWidth().height(160.dp))
     }
 }
+
+/** The Wi-Fi RTT distance, under the proximity label: metres are what people actually want. */
+@Composable
+private fun DistanceReadout(measurement: RangeMeasurement?) {
+    AnimatedContent(targetState = measurement == null, label = "distance") { measuring ->
+        Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (measuring || measurement == null) {
+                Text(
+                    stringResource(R.string.tracker_distance_measuring),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                val meters = measurement.distanceMeters
+                Text(
+                    text = if (meters < WHOLE_METERS_FROM) {
+                        stringResource(R.string.tracker_distance, meters)
+                    } else {
+                        stringResource(R.string.tracker_distance_whole, meters.roundToInt())
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.tracker_distance_error, measurement.errorMeters),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+private const val WHOLE_METERS_FROM = 10.0
 
 @Composable
 private fun WarningCard(icon: ImageVector, text: String) {
@@ -279,29 +356,33 @@ private fun WarningCard(icon: ImageVector, text: String) {
 }
 
 @Composable
-private fun TrackerHero(track: SignalTrack) {
-    val current = track.currentDbm
-    val color = current?.let { SignalStrength.fromRssi(it).color() } ?: MaterialTheme.colorScheme.onSurfaceVariant
+private fun TrackerHero(
+    series: SignalSeries,
+    title: String,
+    subtitle: String,
+    pills: @Composable RowScope.() -> Unit,
+    extra: @Composable () -> Unit = {},
+) {
+    val current = series.currentDbm
+    val proximity = series.proximity
+    val color = proximity?.color() ?: MaterialTheme.colorScheme.onSurfaceVariant
     WifiDoctorCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = track.ssid ?: track.network?.displayName() ?: track.bssid,
+                text = title,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = track.bssid,
+                text = subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                track.band?.let { Pill(text = stringResource(it.labelRes), color = it.color()) }
-                track.channel?.let { Pill(text = stringResource(R.string.tracker_channel, it), color = MaterialTheme.colorScheme.tertiary) }
-            }
-            ProximityRadar(proximity = track.proximity, color = color, modifier = Modifier.padding(vertical = 8.dp).size(240.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = pills)
+            ProximityRadar(proximity = proximity, color = color, modifier = Modifier.padding(vertical = 8.dp).size(240.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (current != null) {
                         AnimatedCounter(value = current, style = MaterialTheme.typography.displayMedium, color = color)
@@ -315,18 +396,28 @@ private fun TrackerHero(track: SignalTrack) {
                     )
                 }
             }
-            AnimatedContent(targetState = track.proximity, label = "proximity") { proximity ->
+            AnimatedContent(targetState = proximity, label = "proximity") { proximity ->
                 Text(
                     text = stringResource(proximity?.labelRes ?: R.string.tracker_waiting),
                     style = MaterialTheme.typography.titleLarge,
                     color = color,
                 )
             }
+            extra()
             Spacer(Modifier.height(8.dp))
-            AnimatedContent(targetState = track.trend, label = "trend") { trend -> TrendPill(trend) }
+            AnimatedContent(targetState = series.trend, label = "trend") { trend -> TrendPill(trend) }
         }
     }
 }
+
+/** Colours follow how near it is, so Wi-Fi and Bluetooth (weaker radios) read the same way. */
+@Composable
+private fun Proximity.color() = when (this) {
+    Proximity.RIGHT_HERE, Proximity.VERY_CLOSE -> SignalStrength.EXCELLENT
+    Proximity.CLOSE -> SignalStrength.GOOD
+    Proximity.SAME_AREA -> SignalStrength.FAIR
+    Proximity.FAR, Proximity.VERY_FAR -> SignalStrength.WEAK
+}.color()
 
 @Composable
 private fun TrendPill(trend: SignalTrend) {
@@ -352,7 +443,7 @@ private fun TrendPill(trend: SignalTrend) {
 }
 
 @Composable
-private fun StatsRow(track: SignalTrack) {
+private fun StatsRow(track: SignalSeries) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Stat(
             stringResource(R.string.tracker_now),

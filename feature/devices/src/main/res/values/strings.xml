@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="devices_title">Devices on your network</string>
+    <string name="devices_back">Back</string>
+    <string name="devices_rescan">Scan again</string>
+
+    <plurals name="devices_found">
+        <item quantity="one">device found</item>
+        <item quantity="other">devices found</item>
+    </plurals>
+    <string name="devices_subnet">On %1$s</string>
+    <string name="devices_progress">Checking %1$d of %2$d addresses…</string>
+    <string name="devices_done">Checked all %1$d addresses on this network.</string>
+
+    <string name="devices_not_on_wifi_title">Not on Wi-Fi</string>
+    <string name="devices_not_on_wifi_message">Connect to a Wi-Fi network to see the other devices on it.</string>
+    <string name="devices_access_title">Allow access to your network</string>
+    <string name="devices_access_body">Android asks before apps contact the devices on your Wi-Fi. WiFi Doctor only uses this to see what is connected: nothing leaves your network or is stored.</string>
+    <string name="devices_allow">Allow</string>
+
+    <string name="devices_this_phone">This phone</string>
+    <string name="devices_router">Router</string>
+    <string name="devices_maker_device">%1$s device</string>
+    <string name="devices_latency">%1$d ms</string>
+
+    <string name="devices_detail_type">Type</string>
+    <string name="devices_detail_maker">Maker</string>
+    <string name="devices_detail_model">Model</string>
+    <string name="devices_detail_hostname">Host name</string>
+    <string name="devices_detail_found_by">Found by</string>
+    <string name="devices_detail_services">Services</string>
+
+    <string name="devices_type_router">Router</string>
+    <string name="devices_type_phone">Phone</string>
+    <string name="devices_type_tablet">Tablet</string>
+    <string name="devices_type_computer">Computer</string>
+    <string name="devices_type_tv">TV</string>
+    <string name="devices_type_streaming">Streaming device</string>
+    <string name="devices_type_speaker">Speaker</string>
+    <string name="devices_type_printer">Printer</string>
+    <string name="devices_type_camera">Camera</string>
+    <string name="devices_type_game_console">Game console</string>
+    <string name="devices_type_smart_home">Smart home device</string>
+    <string name="devices_type_storage">Network storage</string>
+    <string name="devices_type_unknown">Unknown device</string>
+
+    <string name="devices_source_ping">Ping</string>
+    <string name="devices_source_mdns">Bonjour</string>
+    <string name="devices_source_ssdp">UPnP</string>
+    <string name="devices_source_netbios">NetBIOS</string>
+    <string name="devices_source_dns">Router\'s DNS</string>
+
+    <string name="devices_about_title">Why some details are missing</string>
+    <string name="devices_about_mac">Android does not let apps read other devices\' hardware (MAC) addresses, so makers and types are guessed from the names and services devices announce.</string>
+    <string name="devices_about_missing">Devices that are asleep, ignore pings or sit on a guest network may not show up.</string>
+    <string name="devices_about_private">Everything stays on your phone: the app only talks to devices on this network, and keeps nothing once you leave this screen.</string>
+    <string name="devices_about_tracker">To walk to a device, use the signal tracker: it finds access points and Bluetooth devices by their signal.</string>
+    <string name="devices_open_tracker">Signal tracker</string>
+</resources>

@@ -27,6 +27,7 @@ class ScanResultMapper {
             security = SecurityParser.parse(raw.capabilities),
             standard = WifiConstants.wifiStandard(raw.wifiStandard),
             lastSeenMillis = nowMillis - raw.ageMillis,
+            supportsRtt = raw.supportsRtt,
         )
     }
 

@@ -18,6 +18,8 @@ data class RawScanResult(
     val wifiStandard: Int,
     /** How long ago the access point was last seen, in milliseconds. */
     val ageMillis: Long,
+    /** Whether it answers Wi-Fi RTT ranging requests (IEEE 802.11mc or 802.11az). */
+    val supportsRtt: Boolean = false,
 )
 
 /** Framework independent snapshot of a [android.net.wifi.WifiInfo]. */

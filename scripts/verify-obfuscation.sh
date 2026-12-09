@@ -29,6 +29,7 @@ readonly SERIALIZABLE_ROUTES=(
     "com.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute"
     "com.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute"
     "com.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute\$Companion"
+    "com.neteinstein.wifidoctor.feature.devices.navigation.DevicesRoute"
 )
 
 failures=0

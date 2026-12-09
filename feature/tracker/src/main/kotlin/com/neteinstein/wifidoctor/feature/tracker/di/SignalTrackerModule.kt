@@ -13,6 +13,10 @@ val signalTrackerModule = module {
             trackSignal = get(),
             observeTrackerScans = get(),
             requestScan = get(),
+            observeRanging = get(),
+            getBluetoothStatus = get(),
+            observeBluetoothDevices = get(),
+            trackBluetoothDevice = get(),
         )
     }
 }

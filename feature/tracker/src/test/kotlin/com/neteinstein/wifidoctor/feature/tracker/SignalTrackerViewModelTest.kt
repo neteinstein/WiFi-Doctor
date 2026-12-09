@@ -1,13 +1,23 @@
 package com.neteinstein.wifidoctor.feature.tracker
 
 import com.neteinstein.wifidoctor.core.domain.time.TimeProvider
+import com.neteinstein.wifidoctor.core.domain.usecase.GetBluetoothStatusUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveBluetoothDevicesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveRangingUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveTrackerScansUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.TrackBluetoothDeviceUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.TrackSignalUseCase
+import com.neteinstein.wifidoctor.core.model.BluetoothSighting
+import com.neteinstein.wifidoctor.core.model.BluetoothStatus
+import com.neteinstein.wifidoctor.core.model.RangeMeasurement
+import com.neteinstein.wifidoctor.core.model.RangingState
 import com.neteinstein.wifidoctor.core.model.TrackingMode
+import com.neteinstein.wifidoctor.core.testing.FakeBluetoothRepository
 import com.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
+import com.neteinstein.wifidoctor.core.testing.FakeWifiRangingRepository
 import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
 import com.neteinstein.wifidoctor.core.testing.MainDispatcherRule
 import com.neteinstein.wifidoctor.core.testing.collectInBackground
@@ -33,6 +43,8 @@ class SignalTrackerViewModelTest {
 
     private val scanRepository = FakeWifiScanRepository()
     private val connectionRepository = FakeConnectionRepository()
+    private val rangingRepository = FakeWifiRangingRepository(permission = false, measurements = listOf(RangeMeasurement(4.2, 0.5, 0)))
+    private val bluetoothRepository = FakeBluetoothRepository(status = BluetoothStatus.NEEDS_PERMISSION)
     private val weak = testNetwork(bssid = "aa", ssid = "Far", rssiDbm = -80, lastSeenMillis = 10)
     private val strong = testNetwork(bssid = "bb", ssid = "Near", rssiDbm = -45, lastSeenMillis = 10)
     private val connected = testNetwork(bssid = "cc", ssid = "Mine", rssiDbm = -60, lastSeenMillis = 10)
@@ -44,6 +56,10 @@ class SignalTrackerViewModelTest {
         trackSignal = TrackSignalUseCase(scanRepository, connectionRepository, TimeProvider { currentTime }),
         observeTrackerScans = ObserveTrackerScansUseCase(scanRepository, connectionRepository),
         requestScan = RequestScanUseCase(scanRepository),
+        observeRanging = ObserveRangingUseCase(rangingRepository),
+        getBluetoothStatus = GetBluetoothStatusUseCase(bluetoothRepository),
+        observeBluetoothDevices = ObserveBluetoothDevicesUseCase(bluetoothRepository, TimeProvider { currentTime }),
+        trackBluetoothDevice = TrackBluetoothDeviceUseCase(bluetoothRepository, TimeProvider { currentTime }),
     ).also { collectInBackground(it.uiState) }
 
     @Test
@@ -86,7 +102,7 @@ class SignalTrackerViewModelTest {
         advanceTimeBy(TrackingMode.THROTTLED_SCANS.scanIntervalMillis!! * 4)
         assertEquals(requests + 1, scanRepository.scanRequests)
 
-        viewModel.changeAccessPoint()
+        viewModel.changeTarget()
         assertIs<SignalTrackerUiState.Picking>(viewModel.uiState.value)
     }
 
@@ -107,5 +123,75 @@ class SignalTrackerViewModelTest {
         scanRepository.scanState.value = scanRepository.scanState.value.copy(isWifiEnabled = false)
 
         assertFalse(assertIs<SignalTrackerUiState.Tracking>(viewModel.uiState.value).isWifiEnabled)
+    }
+
+    @Test
+    fun `an access point that can measure distances shows them once Nearby devices is allowed`() = runTest {
+        scanRepository.emitNetworks(listOf(strong.copy(supportsRtt = true)))
+        val viewModel = viewModel(bssid = "bb")
+        runCurrent()
+        assertEquals(RangingState.NeedsPermission, assertIs<SignalTrackerUiState.Tracking>(viewModel.uiState.value).ranging)
+
+        rangingRepository.permission = true
+        viewModel.onPermissionResult()
+        runCurrent()
+        val ranging = assertIs<RangingState.Measuring>(assertIs<SignalTrackerUiState.Tracking>(viewModel.uiState.value).ranging)
+        assertEquals(4.2, ranging.latest?.distanceMeters)
+        // It keeps measuring even when a later scan misses the access point.
+        scanRepository.emitNetworks(emptyList())
+        advanceTimeBy(1_001)
+        assertIs<RangingState.Measuring>(assertIs<SignalTrackerUiState.Tracking>(viewModel.uiState.value).ranging)
+    }
+
+    @Test
+    fun `access points that cannot measure distances are never ranged`() = runTest {
+        scanRepository.emitNetworks(listOf(strong))
+        rangingRepository.permission = true
+        val viewModel = viewModel(bssid = "bb")
+        runCurrent()
+
+        assertEquals(RangingState.Unsupported, assertIs<SignalTrackerUiState.Tracking>(viewModel.uiState.value).ranging)
+        assertEquals(emptyList(), rangingRepository.ranged)
+    }
+
+    @Test
+    fun `the Bluetooth tab asks for permission, then lists and tracks devices`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onStart()
+        viewModel.selectTab(TrackerTab.BLUETOOTH)
+        runCurrent()
+        with(assertIs<SignalTrackerUiState.Picking>(viewModel.uiState.value)) {
+            assertEquals(TrackerTab.BLUETOOTH, tab)
+            assertEquals(BluetoothStatus.NEEDS_PERMISSION, bluetoothStatus)
+            assertFalse(isLoading)
+        }
+
+        bluetoothRepository.status = BluetoothStatus.READY
+        viewModel.onPermissionResult()
+        runCurrent()
+        assertEquals(true, assertIs<SignalTrackerUiState.Picking>(viewModel.uiState.value).isLoading)
+        bluetoothRepository.sightings.emit(BluetoothSighting("AA:01", "Buds", -60, currentTime, "Samsung"))
+        advanceTimeBy(1_001)
+        assertEquals(listOf("Buds"), assertIs<SignalTrackerUiState.Picking>(viewModel.uiState.value).bluetoothDevices.map { it.name })
+
+        viewModel.selectBluetoothDevice("AA:01")
+        runCurrent()
+        bluetoothRepository.sightings.emit(BluetoothSighting("AA:01", null, -58, currentTime))
+        advanceTimeBy(1_001)
+        with(assertIs<SignalTrackerUiState.TrackingBluetooth>(viewModel.uiState.value)) {
+            assertEquals(listOf(-58), track.readings.map { it.rssiDbm })
+            assertEquals(BluetoothStatus.READY, bluetoothStatus)
+        }
+
+        // Bluetooth switched off while away from the screen.
+        bluetoothRepository.status = BluetoothStatus.OFF
+        viewModel.onStop()
+        viewModel.onStart()
+        runCurrent()
+        with(assertIs<SignalTrackerUiState.TrackingBluetooth>(viewModel.uiState.value)) {
+            assertEquals(BluetoothStatus.OFF, bluetoothStatus)
+            assertFalse(track.isInRange)
+        }
+        assertEquals(1, scanRepository.scanRequests, "Bluetooth needs no Wi-Fi scans")
     }
 }

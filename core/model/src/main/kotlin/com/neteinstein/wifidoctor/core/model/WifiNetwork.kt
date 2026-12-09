@@ -17,6 +17,8 @@ data class WifiNetwork(
     val security: WifiSecurity,
     val standard: WifiStandard,
     val lastSeenMillis: Long,
+    /** Whether it can measure its distance to the phone (Wi-Fi RTT, IEEE 802.11mc or 802.11az). */
+    val supportsRtt: Boolean = false,
 ) {
     val isHidden: Boolean get() = ssid.isBlank()
 

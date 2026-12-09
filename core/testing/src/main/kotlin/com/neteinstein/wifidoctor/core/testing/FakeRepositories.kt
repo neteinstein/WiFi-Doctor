@@ -1,19 +1,31 @@
 package com.neteinstein.wifidoctor.core.testing
 
+import com.neteinstein.wifidoctor.core.domain.repository.BluetoothRepository
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
 import com.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
+import com.neteinstein.wifidoctor.core.domain.repository.NetworkDevicesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
+import com.neteinstein.wifidoctor.core.domain.repository.WifiRangingRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
+import com.neteinstein.wifidoctor.core.model.BluetoothSighting
+import com.neteinstein.wifidoctor.core.model.BluetoothStatus
 import com.neteinstein.wifidoctor.core.model.ConnectedNetwork
+import com.neteinstein.wifidoctor.core.model.DiscoveryEvent
+import com.neteinstein.wifidoctor.core.model.LocalSubnet
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.OwnedNetworks
+import com.neteinstein.wifidoctor.core.model.RangeMeasurement
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.ThemeMode
 import com.neteinstein.wifidoctor.core.model.UserPreferences
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.model.WifiScanState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 
 class FakeWifiScanRepository(initialState: WifiScanState = WifiScanState()) : WifiScanRepository {
@@ -76,4 +88,51 @@ class FakeLatencyRepository(private val replies: Map<String, List<Float?>> = emp
     }
 
     override fun hasLocalNetworkAccess(): Boolean = localNetworkAccess
+}
+
+/** Reports [events] for any subnet, then completes. */
+class FakeNetworkDevicesRepository(
+    var subnet: LocalSubnet? = LocalSubnet(ownAddress = "192.168.1.23", prefixLength = 24, gatewayAddress = "192.168.1.1"),
+    var events: List<DiscoveryEvent> = emptyList(),
+) : NetworkDevicesRepository {
+    var localNetworkAccess = true
+    var discoveries = 0
+        private set
+
+    override suspend fun localSubnet(): LocalSubnet? = subnet
+
+    override fun hasLocalNetworkAccess(): Boolean = localNetworkAccess
+
+    override fun discover(subnet: LocalSubnet): Flow<DiscoveryEvent> = flow {
+        discoveries++
+        events.forEach { emit(it) }
+    }
+}
+
+/** Replays whatever is sent to [sightings] while collected; [collectors] counts the active scans. */
+class FakeBluetoothRepository(var status: BluetoothStatus = BluetoothStatus.READY) : BluetoothRepository {
+    val sightings = MutableSharedFlow<BluetoothSighting>(extraBufferCapacity = 64)
+    val collectors: StateFlow<Int> get() = sightings.subscriptionCount
+
+    override fun status(): BluetoothStatus = status
+
+    override fun sightings(): Flow<BluetoothSighting> = sightings
+}
+
+/** Answers each ranging request with the next queued measurement, then keeps repeating the last one. */
+class FakeWifiRangingRepository(
+    var available: Boolean = true,
+    var permission: Boolean = true,
+    private val measurements: List<RangeMeasurement?> = emptyList(),
+) : WifiRangingRepository {
+    val ranged = mutableListOf<String>()
+
+    override fun isRangingAvailable(): Boolean = available
+
+    override fun hasRangingPermission(): Boolean = permission
+
+    override suspend fun range(bssid: String): RangeMeasurement? {
+        ranged += bssid
+        return measurements.getOrElse(ranged.size - 1) { measurements.lastOrNull() }
+    }
 }

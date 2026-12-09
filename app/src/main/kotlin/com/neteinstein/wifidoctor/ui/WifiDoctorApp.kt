@@ -32,6 +32,8 @@ import com.neteinstein.wifidoctor.core.ui.LocalSharedTransitionScope
 import com.neteinstein.wifidoctor.core.ui.component.WifiPermissionGate
 import com.neteinstein.wifidoctor.feature.dashboard.DashboardRoute as DashboardScreenRoute
 import com.neteinstein.wifidoctor.feature.dashboard.navigation.DashboardRoute
+import com.neteinstein.wifidoctor.feature.devices.DevicesRoute as DevicesScreenRoute
+import com.neteinstein.wifidoctor.feature.devices.navigation.DevicesRoute
 import com.neteinstein.wifidoctor.feature.mynetworks.MyNetworksRoute as MyNetworksScreenRoute
 import com.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute
 import com.neteinstein.wifidoctor.feature.networks.detail.NetworkDetailRoute as NetworkDetailScreenRoute
@@ -90,6 +92,7 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                         onOpenNetworks = { navigator.navigateTo(TopLevelDestination.NETWORKS) },
                                         onOpenMyNetworks = { navigator.navigateTo(TopLevelDestination.MY_NETWORKS) },
                                         onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
+                                        onOpenDevices = { navigator.navigate(DevicesRoute) },
                                     )
                                 }
                             }
@@ -115,6 +118,15 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                 WifiPermissionGate {
                                     SignalTrackerScreenRoute(bssid = key.bssid, onBack = { navigator.goBack() })
                                 }
+                            }
+                        }
+                        entry<DevicesRoute> {
+                            AnimatedScope {
+                                // Finding devices needs no location: only the local network permission, asked on the screen.
+                                DevicesScreenRoute(
+                                    onBack = { navigator.goBack() },
+                                    onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
+                                )
                             }
                         }
                         entry<MyNetworksRoute> {

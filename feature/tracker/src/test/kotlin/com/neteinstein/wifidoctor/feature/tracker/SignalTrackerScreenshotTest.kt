@@ -1,5 +1,10 @@
 package com.neteinstein.wifidoctor.feature.tracker
 
+import com.neteinstein.wifidoctor.core.model.BluetoothStatus
+import com.neteinstein.wifidoctor.core.model.BluetoothTrack
+import com.neteinstein.wifidoctor.core.model.NearbyBluetoothDevice
+import com.neteinstein.wifidoctor.core.model.RangeMeasurement
+import com.neteinstein.wifidoctor.core.model.RangingState
 import com.neteinstein.wifidoctor.core.model.SignalReading
 import com.neteinstein.wifidoctor.core.model.SignalTrack
 import com.neteinstein.wifidoctor.core.model.TrackingMode
@@ -37,9 +42,10 @@ class SignalTrackerScreenshotTest : ScreenshotTest() {
             state = SignalTrackerUiState.Tracking(
                 track = SignalTrack(bssid = network.bssid, network = network, readings = samples, peakDbm = samples.maxOf { it.rssiDbm }),
                 mode = TrackingMode.THROTTLED_SCANS,
+                ranging = RangingState.NeedsPermission,
             ),
             onBack = {},
-            onOpenDeveloperOptions = {},
+            actions = SignalTrackerActions(onOpenDeveloperOptions = {}),
         )
     }
 
@@ -62,6 +68,51 @@ class SignalTrackerScreenshotTest : ScreenshotTest() {
                     peakDbm = samples.maxOf { it.rssiDbm },
                 ),
                 mode = TrackingMode.CONNECTED,
+                ranging = RangingState.Measuring(
+                    RangeMeasurement(distanceMeters = 6.4, errorMeters = 0.8, timeMillis = SCREENSHOT_NOW_MILLIS),
+                ),
+            ),
+            onBack = {},
+        )
+    }
+
+    private val bluetoothDevices = listOf(
+        NearbyBluetoothDevice("F4:7B:09:3A:11:C2", "Ana's Buds2 Pro", "Samsung", rssiDbm = -58, lastSeenMillis = SCREENSHOT_NOW_MILLIS),
+        NearbyBluetoothDevice("5C:E9:1E:40:8D:07", "Living Room speaker", "Bose", rssiDbm = -66, lastSeenMillis = SCREENSHOT_NOW_MILLIS),
+        NearbyBluetoothDevice("7A:12:C4:9F:03:5B", null, "Apple", rssiDbm = -71, lastSeenMillis = SCREENSHOT_NOW_MILLIS),
+        NearbyBluetoothDevice("D0:03:DF:77:21:9A", "Forerunner 265", "Garmin", rssiDbm = -79, lastSeenMillis = SCREENSHOT_NOW_MILLIS),
+        NearbyBluetoothDevice("3E:88:51:0B:6C:E4", null, null, rssiDbm = -88, lastSeenMillis = SCREENSHOT_NOW_MILLIS),
+    )
+
+    @Test
+    fun bluetoothPicker() = snapshotLightAndDark("tracker_bluetooth_picker") {
+        SignalTrackerScreen(
+            state = SignalTrackerUiState.Picking(tab = TrackerTab.BLUETOOTH, bluetoothDevices = bluetoothDevices, isLoading = false),
+            onBack = {},
+        )
+    }
+
+    @Test
+    fun bluetoothPermission() = snapshotLightAndDark("tracker_bluetooth_permission") {
+        SignalTrackerScreen(
+            state = SignalTrackerUiState.Picking(
+                tab = TrackerTab.BLUETOOTH,
+                bluetoothStatus = BluetoothStatus.NEEDS_PERMISSION,
+                isLoading = false,
+            ),
+            onBack = {},
+        )
+    }
+
+    /** Looking for lost earbuds: Bluetooth gives a reading every second. */
+    @Test
+    fun bluetoothTracking() = snapshotLightAndDark("tracker_bluetooth") {
+        val device = bluetoothDevices.first()
+        val walk = (0 until 40).map { second -> -84 + second * 2 / 3 + listOf(0, 3, -2, 1, -3, 2)[second % 6] }
+        val samples = readings(*walk.toIntArray(), everyMillis = 1_000)
+        SignalTrackerScreen(
+            state = SignalTrackerUiState.TrackingBluetooth(
+                track = BluetoothTrack(device.address, device, readings = samples, peakDbm = samples.maxOf { it.rssiDbm }),
             ),
             onBack = {},
         )

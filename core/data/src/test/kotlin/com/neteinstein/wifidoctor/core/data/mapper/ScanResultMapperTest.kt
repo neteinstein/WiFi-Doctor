@@ -48,6 +48,12 @@ class ScanResultMapperTest {
         assertEquals(WifiSecurity.WPA3, network.security)
         assertEquals(WifiStandard.WIFI_6, network.standard)
         assertEquals(8_500, network.lastSeenMillis)
+        assertEquals(false, network.supportsRtt)
+    }
+
+    @Test
+    fun `keeps whether the access point can measure distances`() {
+        assertEquals(true, mapper.map(raw().copy(supportsRtt = true), nowMillis = 0)?.supportsRtt)
     }
 
     @Test

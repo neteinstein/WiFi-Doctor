@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -60,11 +62,11 @@ import com.neteinstein.wifidoctor.core.ui.component.rememberLocalNetworkAccessRe
 import com.neteinstein.wifidoctor.feature.dashboard.component.BandSelector
 import com.neteinstein.wifidoctor.feature.dashboard.component.ChannelCongestionCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ConnectedNetworkCard
+import com.neteinstein.wifidoctor.feature.dashboard.component.FeatureTile
 import com.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.OccupancyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ScanHeroCard
-import com.neteinstein.wifidoctor.feature.dashboard.component.SignalTrackerTile
 import com.neteinstein.wifidoctor.feature.dashboard.component.SpectrumCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.WifiDisabledBanner
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,6 +79,7 @@ fun DashboardRoute(
     onOpenNetworks: () -> Unit,
     onOpenMyNetworks: () -> Unit,
     onOpenSignalTracker: () -> Unit,
+    onOpenDevices: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -111,6 +114,7 @@ fun DashboardRoute(
         onPingPausedChange = viewModel::setPingPaused,
         onAllowLocalNetwork = requestLocalNetworkAccess,
         onOpenSignalTracker = onOpenSignalTracker,
+        onOpenDevices = onOpenDevices,
     )
 }
 
@@ -140,6 +144,7 @@ internal fun DashboardScreen(
     onPingPausedChange: (Boolean) -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
     onOpenSignalTracker: () -> Unit = {},
+    onOpenDevices: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -155,6 +160,7 @@ internal fun DashboardScreen(
         onPingPausedChange = onPingPausedChange,
         onAllowLocalNetwork = onAllowLocalNetwork,
         onOpenSignalTracker = onOpenSignalTracker,
+        onOpenDevices = onOpenDevices,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -216,6 +222,7 @@ private class DashboardActions(
     val onPingPausedChange: (Boolean) -> Unit,
     val onAllowLocalNetwork: () -> Unit,
     val onOpenSignalTracker: () -> Unit,
+    val onOpenDevices: () -> Unit,
 )
 
 @Composable
@@ -273,7 +280,22 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                     onOpen = actions.onOpenMyNetworks,
                 )
             }
-            EnterAnimation(index = 1) { SignalTrackerTile(onClick = actions.onOpenSignalTracker) }
+            EnterAnimation(index = 1) {
+                FeatureTile(
+                    icon = Icons.Rounded.Devices,
+                    title = stringResource(R.string.dashboard_devices_title),
+                    body = stringResource(R.string.dashboard_devices_body),
+                    onClick = actions.onOpenDevices,
+                )
+            }
+            EnterAnimation(index = 1) {
+                FeatureTile(
+                    icon = Icons.Rounded.MyLocation,
+                    title = stringResource(R.string.dashboard_tracker_title),
+                    body = stringResource(R.string.dashboard_tracker_body),
+                    onClick = actions.onOpenSignalTracker,
+                )
+            }
             EnterAnimation(index = 2) {
                 BandSelector(bands = state.bands, selectedBand = state.selectedBand, onSelectBand = actions.onSelectBand)
             }

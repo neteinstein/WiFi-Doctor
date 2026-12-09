@@ -8,14 +8,16 @@
     <!-- Observe the currently connected network and its router (gateway) address. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!--
-        Only used to ping the router and one public server (1.1.1.1) to measure latency. Android
-        requires it for any socket, even one that never leaves the local network. No data is sent.
+        Used to ping the router and one public server (1.1.1.1) to measure latency, and, on the
+        "Devices on your network" screen, to find the devices on the Wi-Fi network (connection
+        probes, mDNS, SSDP, NetBIOS and reverse DNS, all to local addresses only). Android requires
+        it for any socket, even one that never leaves the local network. No user data is sent.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!--
         Android 17+ blocks traffic to devices on the local network, the router included, for apps
-        targeting API 37 until the user allows this. Only the router ping needs it; it is asked for
-        from the ping card, when the user can see why.
+        targeting API 37 until the user allows this. The router ping and the device list need it;
+        each asks for it where it is used (the ping card, the devices screen), so the user sees why.
     -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -28,7 +30,24 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!--
+        Nearby devices (one Android prompt, asked from the signal tracker when the user taps the
+        button that needs it): NEARBY_WIFI_DEVICES measures the distance to access points that
+        support Wi-Fi RTT, BLUETOOTH_SCAN listens to Bluetooth Low Energy advertisements to find
+        Bluetooth devices. Neither is used to work out where the phone is, but neither carries
+        neverForLocation either: that flag would hide some devices (beacons) from the Bluetooth
+        list, and precise location is already required for Wi-Fi scans anyway.
+    -->
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+
     <uses-feature
         android:name="android.hardware.wifi"
         android:required="true" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi.rtt"
+        android:required="false" />
 </manifest>

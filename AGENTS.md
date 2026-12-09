@@ -33,8 +33,9 @@ app                    Application, MainActivity, navigation shell, Koin start-u
 feature/dashboard      Spectrum dashboard (band gauges, all-bands spectrum with overlays, channel congestion)
 feature/mynetworks     "My Wi-Fi": pick the networks the user controls, score and optimisation tips
 feature/networks       Network list (search, filter, sort) and network detail
+feature/devices        Devices on your network: subnet sweep + mDNS/SSDP/NetBIOS/reverse DNS, types guessed from names
 feature/settings       Theme, dynamic colour, auto-scan
-feature/tracker        Signal tracker: walk towards one access point using its signal strength
+feature/tracker        Signal tracker: walk towards an access point (with Wi-Fi RTT distance) or a Bluetooth LE device
 core/model             Pure Kotlin domain models (WifiBand, WifiChannels, WifiNetwork, …)
 core/domain            Pure Kotlin repository interfaces + use cases
 core/data              Repository implementations, Android Wi-Fi data sources, mappers, DataStore
@@ -49,7 +50,8 @@ Dependency rules (enforced by module dependencies, keep them that way):
 - `feature:*` → `core:domain`, `core:model`, `core:ui`, `core:designsystem`. **Never** `core:data` and
   **never** another feature. Cross-feature navigation goes through callbacks wired in `:app`.
 - `core:domain` and `core:model` are pure Kotlin/JVM modules: no Android imports.
-- `core:data` is the only module that touches `WifiManager`, `ConnectivityManager` or DataStore.
+- `core:data` is the only module that touches `WifiManager`, `ConnectivityManager`, `WifiRttManager`,
+  `BluetoothLeScanner`, sockets or DataStore.
   Framework objects are converted to plain `Raw*` data classes at the edge, so mapping logic stays
   unit-testable.
 - `:app` is the only module that knows every module; it assembles the Koin graph (`appModules`).
@@ -110,13 +112,23 @@ Dependency rules (enforced by module dependencies, keep them that way):
   to the app settings.
 - **Local network access** (Android 17, targetSdk 37): reaching any LAN address, the router included,
   needs the runtime `ACCESS_LOCAL_NETWORK` permission (Nearby devices group). Without it TCP to the LAN
-  times out and UDP fails with `EPERM`. Only the router ping uses it: ask at the point of use
-  (`rememberLocalNetworkAccessRequest()`), skip the router while it is denied
-  (`LatencyRepository.hasLocalNetworkAccess()`), and keep the internet ping running.
+  times out and UDP fails with `EPERM`. The router ping and the device list use it: ask at the point of
+  use (`rememberLocalNetworkAccessRequest()`), skip the router while it is denied
+  (`LatencyRepository.hasLocalNetworkAccess()`) and keep the internet ping running; the devices screen
+  shows an "Allow" card instead of scanning (`NetworkDevicesRepository.hasLocalNetworkAccess()`).
+- **Nearby devices**: `NEARBY_WIFI_DEVICES` (API 33+; fine location below) only for Wi-Fi RTT ranging,
+  `BLUETOOTH_SCAN` only for the tracker's Bluetooth tab, each asked from the button that needs it
+  (`rememberWifiRangingPermissionRequest`, `rememberBluetoothScanPermissionRequest`). `BLUETOOTH_SCAN`
+  has no `neverForLocation`, which would filter beacons out. Never connect or pair to a Bluetooth
+  device, and never persist sightings or discovered devices: they live in memory while on screen.
+- **Device discovery** only talks to addresses inside the Wi-Fi subnet (capped at a /24), and the
+  reverse DNS server only when it is itself on that subnet. Android hides other devices' MAC
+  addresses (targetSdk 30+): never try to read the ARP table or work around that.
 - Wi-Fi scanning is throttled by Android (4 scans / 2 minutes in the foreground). Only scan while a
   screen is visible (`LifecycleStartEffect` → `onStart/onStop`) and surface throttling gracefully.
 - `INTERNET` is used **only** for the dashboard ping (zero-filled ICMP echo, or a bare TCP connect, to the
-  router and `1.1.1.1`), which the user can pause (persisted in DataStore). No analytics and no other traffic: the privacy policy
+  router and `1.1.1.1`), which the user can pause (persisted in DataStore), and for device discovery on
+  the local subnet while the devices screen is open. No analytics and no other traffic: the privacy policy
   (`store-listing/privacy-policy/`) and the Play Data safety form state that nothing is collected.
   Any new network use or analytics needs a policy update first.
 - Keep the splash screen API, adaptive + themed (monochrome) icon, per-app language config and

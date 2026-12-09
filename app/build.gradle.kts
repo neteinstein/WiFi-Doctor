@@ -85,6 +85,7 @@ dependencies {
     implementation(projects.feature.mynetworks)
     implementation(projects.feature.settings)
     implementation(projects.feature.tracker)
+    implementation(projects.feature.devices)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

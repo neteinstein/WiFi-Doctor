@@ -28,13 +28,21 @@ how congested each channel is, and what to change on your own router to make it 
   it, and stays paused across restarts. Shortcuts open Speedtest (the Ookla app when installed) and
   Waveform's bufferbloat test for a full test under load. On Android 17 the router ping asks for local
   network access first.
-- **Signal tracker**: pick an access point (or tap "Find this access point" on its detail page) and walk
-  around: a radar, the signal in dBm, a proximity label (right here … very far), a closer/further trend
-  and a history chart with your strongest reading guide you to it. Readings arrive every second while
-  you are connected to that access point; otherwise they follow Android's scan throttling (about one
-  every 30 s, or every 3 s with "Wi-Fi scan throttling" turned off in Developer options).
-- Private by design: no data collection; the only traffic is that ping
-  ([privacy policy](store-listing/privacy-policy/index.html)).
+- **Devices on your network**: who else is on your Wi-Fi. Every address of the network is checked, and
+  devices are asked for their names over mDNS (Bonjour), SSDP (UPnP), NetBIOS and reverse DNS through
+  the router. Each one is shown with its address, name, a guessed type (phone, TV, printer, speaker…)
+  and maker, the services it announces and how fast it answers. Android hides other devices' hardware
+  (MAC) addresses, so types and makers come from those names and services.
+- **Signal tracker**: find an access point or a Bluetooth device by walking towards its signal. Pick an
+  access point (or tap "Find this access point" on its detail page), or a Bluetooth Low Energy device in
+  the Bluetooth tab, and walk around: a radar, the signal in dBm, a proximity label (right here … very
+  far), a closer/further trend and a history chart with your strongest reading guide you to it. When an
+  access point supports Wi-Fi RTT (802.11mc/az), the tracker also shows its distance in metres, to about
+  a metre or two. Wi-Fi readings arrive every second while you are connected to that access point;
+  otherwise they follow Android's scan throttling (about one every 30 s, or every 3 s with "Wi-Fi scan
+  throttling" turned off in Developer options). Bluetooth readings arrive several times a second.
+- Private by design: no data collection; the only traffic is that ping and the device discovery, which
+  stays on your own network ([privacy policy](store-listing/privacy-policy/index.html)).
 
 ## Tech stack
 
@@ -46,7 +54,8 @@ pipeline.
 ```
 app ─┬─ feature:dashboard  ─┐
      ├─ feature:mynetworks ─┤
-     ├─ feature:networks   ─┼─ core:ui ─ core:designsystem
+     ├─ feature:networks   ─┤
+     ├─ feature:devices    ─┼─ core:ui ─ core:designsystem
      ├─ feature:tracker    ─┤
      ├─ feature:settings   ─┘     │
      └─ core:data ─ core:domain ─ core:model
