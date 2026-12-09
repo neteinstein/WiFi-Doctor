@@ -1,10 +1,10 @@
 import com.android.build.api.dsl.ApplicationExtension
-import com.neteinstein.wifidoctor.buildlogic.configureAndroidCompose
-import com.neteinstein.wifidoctor.buildlogic.configureKotlinAndroid
-import com.neteinstein.wifidoctor.buildlogic.configureQuality
-import com.neteinstein.wifidoctor.buildlogic.libs
-import com.neteinstein.wifidoctor.buildlogic.pluginId
-import com.neteinstein.wifidoctor.buildlogic.version
+import org.neteinstein.wifidoctor.buildlogic.configureAndroidCompose
+import org.neteinstein.wifidoctor.buildlogic.configureKotlinAndroid
+import org.neteinstein.wifidoctor.buildlogic.configureQuality
+import org.neteinstein.wifidoctor.buildlogic.libs
+import org.neteinstein.wifidoctor.buildlogic.pluginId
+import org.neteinstein.wifidoctor.buildlogic.version
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure

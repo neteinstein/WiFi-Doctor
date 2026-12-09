@@ -15,12 +15,12 @@
 
 # Navigation 3 back stack entries are saved/restored through kotlinx.serialization.
 # Keep the generated serializers of our @Serializable route keys.
--keepclassmembers @kotlinx.serialization.Serializable class com.neteinstein.wifidoctor.** {
+-keepclassmembers @kotlinx.serialization.Serializable class org.neteinstein.wifidoctor.** {
     *** Companion;
     *** INSTANCE;
     kotlinx.serialization.KSerializer serializer(...);
 }
--keepclassmembers class com.neteinstein.wifidoctor.**$$serializer { *; }
+-keepclassmembers class org.neteinstein.wifidoctor.**$$serializer { *; }
 
 # Strip verbose/debug logging from release builds.
 -assumenosideeffects class android.util.Log {

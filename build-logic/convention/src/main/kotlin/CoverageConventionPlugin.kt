@@ -1,6 +1,6 @@
-import com.neteinstein.wifidoctor.buildlogic.configureCoverageFilters
-import com.neteinstein.wifidoctor.buildlogic.libs
-import com.neteinstein.wifidoctor.buildlogic.pluginId
+import org.neteinstein.wifidoctor.buildlogic.configureCoverageFilters
+import org.neteinstein.wifidoctor.buildlogic.libs
+import org.neteinstein.wifidoctor.buildlogic.pluginId
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project

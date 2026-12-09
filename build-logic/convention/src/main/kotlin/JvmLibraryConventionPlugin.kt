@@ -1,7 +1,7 @@
-import com.neteinstein.wifidoctor.buildlogic.configureKotlinJvm
-import com.neteinstein.wifidoctor.buildlogic.configureQuality
-import com.neteinstein.wifidoctor.buildlogic.libs
-import com.neteinstein.wifidoctor.buildlogic.pluginId
+import org.neteinstein.wifidoctor.buildlogic.configureKotlinJvm
+import org.neteinstein.wifidoctor.buildlogic.configureQuality
+import org.neteinstein.wifidoctor.buildlogic.libs
+import org.neteinstein.wifidoctor.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 

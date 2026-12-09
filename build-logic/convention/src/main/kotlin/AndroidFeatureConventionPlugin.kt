@@ -1,6 +1,6 @@
-import com.neteinstein.wifidoctor.buildlogic.libs
-import com.neteinstein.wifidoctor.buildlogic.library
-import com.neteinstein.wifidoctor.buildlogic.pluginId
+import org.neteinstein.wifidoctor.buildlogic.libs
+import org.neteinstein.wifidoctor.buildlogic.library
+import org.neteinstein.wifidoctor.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test

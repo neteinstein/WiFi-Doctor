@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracker_title">Signal tracker</string>
+    <string name="tracker_back">Back</string>
+    <string name="tracker_change">Look for something else</string>
+
+    <string name="tracker_pick_title">Which access point?</string>
+    <string name="tracker_pick_body">Pick the one to find, then walk around: its signal grows as you get closer. Mesh systems list each access point separately.</string>
+    <string name="tracker_pick_connected">Connected</string>
+    <string name="tracker_pick_empty_title">No access points yet</string>
+    <string name="tracker_pick_empty_message">Scanning for nearby Wi-Fi. They will appear here in a moment.</string>
+
+    <string name="tracker_dbm">dBm</string>
+    <string name="tracker_dbm_value">%1$d dBm</string>
+    <string name="tracker_channel">Ch %1$d</string>
+    <string name="tracker_waiting">Waiting for the first reading</string>
+
+    <string name="tracker_proximity_right_here">Right here</string>
+    <string name="tracker_proximity_very_close">Very close</string>
+    <string name="tracker_proximity_close">Close</string>
+    <string name="tracker_proximity_same_area">Same area</string>
+    <string name="tracker_proximity_far">Far</string>
+    <string name="tracker_proximity_very_far">Very far</string>
+
+    <string name="tracker_trend_closer">Getting closer</string>
+    <string name="tracker_trend_further">Moving away</string>
+    <string name="tracker_trend_steady">Holding steady</string>
+    <string name="tracker_trend_unknown">Start walking</string>
+
+    <string name="tracker_now">Now</string>
+    <string name="tracker_peak">Strongest</string>
+    <string name="tracker_readings">Readings</string>
+
+    <string name="tracker_history_title">Signal history</string>
+    <string name="tracker_history_subtitle">Higher is closer. The dashed line marks the strongest reading.</string>
+
+    <string name="tracker_out_of_range">Not seen in the latest scan. Head back towards where the signal was strongest.</string>
+    <string name="tracker_wifi_off">Wi-Fi is off, so there is nothing to measure. Turn it on to keep tracking.</string>
+
+    <string name="tracker_mode_connected">Live: you are connected to this access point, so its signal updates every second.</string>
+    <string name="tracker_mode_fast">Wi-Fi scan throttling is off, so a new reading arrives every few seconds.</string>
+    <string name="tracker_mode_throttled">Android allows 4 Wi-Fi scans every 2 minutes, so a new reading arrives about every 30 seconds. For live readings, connect to this network, or turn off “Wi-Fi scan throttling” in Developer options.</string>
+    <string name="tracker_developer_options">Developer options</string>
+
+    <string name="tracker_tab_wifi">Wi-Fi</string>
+    <string name="tracker_tab_bluetooth">Bluetooth</string>
+    <string name="tracker_pick_bt_title">Which Bluetooth device?</string>
+    <string name="tracker_pick_bt_body">Headphones, watches, speakers, TVs, trackers and phones announce themselves over Bluetooth. Pick one, then walk around: its signal grows as you get closer.</string>
+    <string name="tracker_bt_unnamed">Unnamed device</string>
+    <string name="tracker_bt_maker_device">%1$s device</string>
+    <string name="tracker_bt_listening_title">Listening for Bluetooth devices</string>
+    <string name="tracker_bt_listening_message">Devices appear as they announce themselves, usually within a few seconds.</string>
+    <string name="tracker_bt_off_title">Bluetooth is off</string>
+    <string name="tracker_bt_off_body">Turn Bluetooth on to look for Bluetooth devices.</string>
+    <string name="tracker_bt_open_settings">Bluetooth settings</string>
+    <string name="tracker_bt_permission_title">Allow Nearby devices</string>
+    <string name="tracker_bt_permission_body">Android asks before apps listen for Bluetooth devices. WiFi Doctor only uses this to show their signal on this screen: nothing is stored or sent.</string>
+    <string name="tracker_allow">Allow</string>
+    <string name="tracker_bt_unsupported_title">No Bluetooth Low Energy</string>
+    <string name="tracker_bt_unsupported_message">This phone has no Bluetooth Low Energy radio, so it cannot hear Bluetooth devices.</string>
+    <string name="tracker_bt_address_note">Phones and many accessories change their Bluetooth address every few minutes for privacy. If one disappears, pick it again from the list.</string>
+    <string name="tracker_bt_out_of_range">Not heard for a few seconds. Head back towards where the signal was strongest. If it stays quiet, it may have changed its address: pick it again from the list.</string>
+    <string name="tracker_bt_unavailable">Bluetooth is off or no longer allowed, so there is nothing to measure.</string>
+    <string name="tracker_mode_bluetooth">Live: Bluetooth devices announce themselves several times a second, so the signal updates every second.</string>
+
+    <string name="tracker_distance">About %1$.1f m away</string>
+    <string name="tracker_distance_whole">About %1$d m away</string>
+    <string name="tracker_distance_error">give or take %1$.1f m</string>
+    <string name="tracker_distance_measuring">Measuring the distance…</string>
+    <string name="tracker_rtt_title">See the distance in metres</string>
+    <string name="tracker_rtt_body">This access point can measure how far away your phone is, to within a metre or two, even through walls. Android asks for the Nearby devices permission first.</string>
+    <string name="tracker_rtt_allow">Show distance</string>
+
+    <string name="tracker_tips_title">How to find it</string>
+    <string name="tracker_tip_slow">Walk slowly and pause at each spot: every reading takes a moment.</string>
+    <string name="tracker_tip_hold">Hold the phone the same way throughout: your body blocks part of the signal.</string>
+    <string name="tracker_tip_walls">Signal passes through walls and floors, so the strongest spot may be just above, below or beside it.</string>
+</resources>

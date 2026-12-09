@@ -117,11 +117,14 @@ upload is manual**: download the `.aab` from the GitHub Release and upload it un
 the app → Testing or Production → Create release. Every release after that is automated by
 `publishReleaseBundle`.
 
-For the *App content* declarations: the app collects no data. Its only network use is the dashboard
-ping (a zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`), which carries no user
-data, so the Data safety form is "no data collected or shared". Precise location is requested on every
-Android version because Android only returns Wi-Fi scan results to apps that hold it; the app never
-reads the location itself.
+For the *App content* declarations: the app collects no data. Its network use is the dashboard ping (a
+zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`) and, while the devices screen
+is open, device discovery on the local Wi-Fi subnet only (connection probes, mDNS, SSDP, NetBIOS and
+reverse DNS through the router). Neither carries user data, and what devices answer (and what the
+Bluetooth tracker hears) stays in memory on the phone, so the Data safety form is "no data collected
+or shared". Precise location is requested on every Android version because Android only returns
+Wi-Fi scan results to apps that hold it; `NEARBY_WIFI_DEVICES` and `BLUETOOTH_SCAN` are only asked for
+from the signal tracker. The app never reads the location itself.
 
 **`MalformedJsonException ... line 1 column 1`** means the secret's value was not plain JSON (a
 byte-order mark, quotes or base64 from the paste). The "Prepare Play publisher credentials" step
@@ -129,7 +132,7 @@ normalises those and fails with a description of the value's shape (never its co
 is not a service account key at all; re-create the secret from the downloaded key file if so.
 
 **Troubleshooting a `403 PERMISSION_DENIED` from `publishReleaseBundle`:** the failing call is the
-first `POST .../applications/com.neteinstein.wifidoctor/edits`, so the cause is the service
+first `POST .../applications/org.neteinstein.wifidoctor/edits`, so the cause is the service
 account's standing, not this repo. Check, in order: (1) the service account (`client_email` in the
 JSON) is invited under Play Console → Users and permissions with access to this app and release
 permission; (2) a first release was uploaded manually; (3) the Google Play Android Developer API is
