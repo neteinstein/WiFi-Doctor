@@ -11,11 +11,18 @@ class NetBiosTest {
         name.padEnd(15).toByteArray(Charsets.ISO_8859_1) + byteArrayOf(suffix.toByte(), (flags ushr 8).toByte(), flags.toByte())
 
     /** A node status response as Windows sends it: the name table, then statistics starting with the MAC address. */
-    private fun response(vararg entries: ByteArray, flags: Int = 0x8400, type: Int = 0x21, questions: Int = 0, answers: Int = 1): ByteArray {
+    private fun response(
+        vararg entries: ByteArray,
+        flags: Int = 0x8400,
+        type: Int = 0x21,
+        questions: Int = 0,
+        answers: Int = 1,
+    ): ByteArray {
         val data = byteArrayOf(entries.size.toByte()) + entries.fold(ByteArray(0)) { acc, it -> acc + it } + ByteArray(46)
         val question = if (questions > 0) encodedWildcard + byteArrayOf(0, 0x21, 0, 1) else ByteArray(0)
         return byteArrayOf(0x12, 0x34, (flags ushr 8).toByte(), flags.toByte(), 0, questions.toByte(), 0, answers.toByte(), 0, 0, 0, 0) +
-            question + encodedWildcard + byteArrayOf(0, type.toByte(), 0, 1, 0, 0, 0, 0, (data.size ushr 8).toByte(), data.size.toByte()) + data
+            question + encodedWildcard + byteArrayOf(0, type.toByte(), 0, 1, 0, 0, 0, 0, (data.size ushr 8).toByte(), data.size.toByte()) +
+            data
     }
 
     @Test
@@ -23,7 +30,8 @@ class NetBiosTest {
         val request = NetBios.nodeStatusRequest(0xABCD)
 
         assertEquals(50, request.size)
-        val expected = byteArrayOf(0xAB.toByte(), 0xCD.toByte(), 0, 0, 0, 1, 0, 0, 0, 0, 0, 0) + encodedWildcard + byteArrayOf(0, 0x21, 0, 1)
+        val expected =
+            byteArrayOf(0xAB.toByte(), 0xCD.toByte(), 0, 0, 0, 1, 0, 0, 0, 0, 0, 0) + encodedWildcard + byteArrayOf(0, 0x21, 0, 1)
         assertEquals(expected.toList(), request.toList())
     }
 

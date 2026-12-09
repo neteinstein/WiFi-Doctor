@@ -12,11 +12,11 @@ import android.net.wifi.rtt.WifiRttManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.neteinstein.wifidoctor.core.model.ExcludeFromCoverage
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.resume
 
 /** Thin adapter over [WifiRttManager]. */
 @ExcludeFromCoverage

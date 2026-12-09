@@ -21,7 +21,8 @@ internal object NetBios {
         val encodedName = name.flatMap { byte ->
             listOf((byte.toInt() ushr NIBBLE_BITS and NIBBLE_MASK) + 'A'.code, (byte.toInt() and NIBBLE_MASK) + 'A'.code)
         }.map { it.toByte() }
-        val question = byteArrayOf(ENCODED_NAME_LENGTH.toByte()) + encodedName + byteArrayOf(0, 0, TYPE_NBSTAT.toByte(), 0, CLASS_IN.toByte())
+        val question =
+            byteArrayOf(ENCODED_NAME_LENGTH.toByte()) + encodedName + byteArrayOf(0, 0, TYPE_NBSTAT.toByte(), 0, CLASS_IN.toByte())
         return header + question
     }
 

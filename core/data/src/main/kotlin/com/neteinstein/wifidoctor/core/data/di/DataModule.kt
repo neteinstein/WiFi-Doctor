@@ -10,11 +10,11 @@ import com.neteinstein.wifidoctor.core.data.discovery.LanDiscoveryDataSource
 import com.neteinstein.wifidoctor.core.data.mapper.ConnectionInfoMapper
 import com.neteinstein.wifidoctor.core.data.mapper.ScanResultMapper
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreOwnedNetworksRepository
-import com.neteinstein.wifidoctor.core.data.repository.DefaultBluetoothRepository
-import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiRangingRepository
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreUserPreferencesRepository
+import com.neteinstein.wifidoctor.core.data.repository.DefaultBluetoothRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultConnectionRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultLatencyRepository
+import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiRangingRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiScanRepository
 import com.neteinstein.wifidoctor.core.data.source.AndroidBluetoothDataSource
 import com.neteinstein.wifidoctor.core.data.source.AndroidConnectionDataSource

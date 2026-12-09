@@ -12,7 +12,8 @@ import com.neteinstein.wifidoctor.core.model.RangeMeasurement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class DefaultBluetoothRepository(private val dataSource: BluetoothDataSource, private val timeProvider: TimeProvider) : BluetoothRepository {
+class DefaultBluetoothRepository(private val dataSource: BluetoothDataSource, private val timeProvider: TimeProvider) :
+    BluetoothRepository {
     override fun status(): BluetoothStatus = dataSource.status()
 
     override fun sightings(): Flow<BluetoothSighting> = dataSource.advertisements().map { advertisement ->

@@ -34,8 +34,10 @@ import kotlinx.coroutines.withContext
  * only when that server is inside the subnet (normally the router), and UPnP descriptions are only
  * fetched from `http://` addresses inside it.
  */
-internal class DefaultNetworkDevicesRepository(private val dataSource: LanDiscoveryDataSource, private val ioDispatcher: CoroutineDispatcher) :
-    NetworkDevicesRepository {
+internal class DefaultNetworkDevicesRepository(
+    private val dataSource: LanDiscoveryDataSource,
+    private val ioDispatcher: CoroutineDispatcher,
+) : NetworkDevicesRepository {
     private val queryIds = AtomicInteger(Random.nextInt(MAX_QUERY_ID + 1))
 
     override suspend fun localSubnet(): LocalSubnet? = withContext(ioDispatcher) { dataSource.wifiLink()?.toLocalSubnet() }
@@ -118,7 +120,13 @@ internal class DefaultNetworkDevicesRepository(private val dataSource: LanDiscov
 
         private suspend fun describe(location: HttpUrl) {
             val bytes = describePermits.withPermit {
-                dataSource.exchangeTcp(location.host, location.port, Http.getRequest(location), DESCRIPTION_TIMEOUT_MILLIS, MAX_DESCRIPTION_BYTES)
+                dataSource.exchangeTcp(
+                    location.host,
+                    location.port,
+                    Http.getRequest(location),
+                    DESCRIPTION_TIMEOUT_MILLIS,
+                    MAX_DESCRIPTION_BYTES,
+                )
             }
             val response = bytes?.let(Http::parseResponse)?.takeIf { it.statusCode == HTTP_OK } ?: return
             UpnpDescription.parse(response.bodyText)?.let { report(it.observation(location.host)) }

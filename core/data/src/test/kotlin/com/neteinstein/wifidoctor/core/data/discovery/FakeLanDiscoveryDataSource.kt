@@ -55,14 +55,19 @@ internal class FakeLanDiscoveryDataSource : LanDiscoveryDataSource {
         }
     }
 
-    override fun exchangeUdp(address: String, port: Int, payloads: List<ByteArray>, listenMillis: Int, multicastTtl: Int): Flow<RawDatagram> =
-        flow {
-            val request = UdpRequest(address, port, payloads, listenMillis, multicastTtl)
-            udpRequests += request
-            delay(udpReplyDelayMillis)
-            udpResponder(request).forEach { emit(it) }
-            delay(listenMillis - udpReplyDelayMillis)
-        }
+    override fun exchangeUdp(
+        address: String,
+        port: Int,
+        payloads: List<ByteArray>,
+        listenMillis: Int,
+        multicastTtl: Int,
+    ): Flow<RawDatagram> = flow {
+        val request = UdpRequest(address, port, payloads, listenMillis, multicastTtl)
+        udpRequests += request
+        delay(udpReplyDelayMillis)
+        udpResponder(request).forEach { emit(it) }
+        delay(listenMillis - udpReplyDelayMillis)
+    }
 
     override suspend fun exchangeTcp(address: String, port: Int, request: ByteArray, timeoutMillis: Int, maxBytes: Int): ByteArray? {
         val tcpRequest = TcpRequest(address, port, String(request, Charsets.US_ASCII), timeoutMillis, maxBytes)

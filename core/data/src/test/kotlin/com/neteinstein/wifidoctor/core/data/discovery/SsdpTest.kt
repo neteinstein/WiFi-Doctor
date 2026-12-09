@@ -145,6 +145,9 @@ class SsdpTest {
         assertEquals("a < b & c", xmlText(" a &lt; b &amp; c "))
         assertEquals("x<y>z", xmlText("x<![CDATA[<y>]]>z"))
         assertEquals("unterminated <", xmlText("unterminated <![CDATA[<"))
-        assertEquals("\"quoted\" 'apos' > A 🎵 &#1114112; &#xD800;", unescapeXml("&quot;quoted&quot; &apos;apos&apos; &gt; &#65; &#127925; &#1114112; &#xD800;"))
+        assertEquals(
+            "\"quoted\" 'apos' > A 🎵 &#1114112; &#xD800;",
+            unescapeXml("&quot;quoted&quot; &apos;apos&apos; &gt; &#65; &#127925; &#1114112; &#xD800;"),
+        )
     }
 }

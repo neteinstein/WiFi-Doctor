@@ -64,7 +64,9 @@ internal class AndroidLanDiscoveryDataSource(private val context: Context, ioDis
         val wifi = findWifiNetwork().also { cachedWifi = it } ?: return@withContext null
         val link = wifi.linkProperties
         RawWifiLink(
-            addresses = link.linkAddresses.mapNotNull { address -> address.address.hostAddress?.let { RawLinkAddress(it, address.prefixLength) } },
+            addresses = link.linkAddresses.mapNotNull { address ->
+                address.address.hostAddress?.let { RawLinkAddress(it, address.prefixLength) }
+            },
             gateways = link.routes.filter { it.isDefaultRoute && it.hasGateway() }.mapNotNull { it.gateway?.hostAddress },
             dnsServers = link.dnsServers.mapNotNull { it.hostAddress },
         )
@@ -121,46 +123,51 @@ internal class AndroidLanDiscoveryDataSource(private val context: Context, ioDis
         }
     }
 
-    override fun exchangeUdp(address: String, port: Int, payloads: List<ByteArray>, listenMillis: Int, multicastTtl: Int): Flow<RawDatagram> =
-        flow {
-            val wifi = wifiNetwork() ?: return@flow
-            val target = ipv4Address(address) ?: return@flow
-            val socket = try {
-                if (target.isMulticastAddress) MulticastSocket() else DatagramSocket()
+    override fun exchangeUdp(
+        address: String,
+        port: Int,
+        payloads: List<ByteArray>,
+        listenMillis: Int,
+        multicastTtl: Int,
+    ): Flow<RawDatagram> = flow {
+        val wifi = wifiNetwork() ?: return@flow
+        val target = ipv4Address(address) ?: return@flow
+        val socket = try {
+            if (target.isMulticastAddress) MulticastSocket() else DatagramSocket()
+        } catch (_: IOException) {
+            return@flow
+        }
+        socket.use {
+            try {
+                wifi.network.bindSocket(socket)
+                if (socket is MulticastSocket) {
+                    socket.timeToLive = multicastTtl
+                    wifi.linkProperties.interfaceName?.let(NetworkInterface::getByName)?.let { socket.networkInterface = it }
+                }
+                payloads.forEach { socket.send(DatagramPacket(it, it.size, target, port)) }
             } catch (_: IOException) {
                 return@flow
             }
-            socket.use {
+            val deadline = SystemClock.elapsedRealtime() + listenMillis
+            val buffer = ByteArray(MAX_DATAGRAM_BYTES)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val remainingMillis = deadline - SystemClock.elapsedRealtime()
+                if (remainingMillis <= 0) break
+                val packet = DatagramPacket(buffer, buffer.size)
                 try {
-                    wifi.network.bindSocket(socket)
-                    if (socket is MulticastSocket) {
-                        socket.timeToLive = multicastTtl
-                        wifi.linkProperties.interfaceName?.let(NetworkInterface::getByName)?.let { socket.networkInterface = it }
-                    }
-                    payloads.forEach { socket.send(DatagramPacket(it, it.size, target, port)) }
+                    socket.soTimeout = remainingMillis.coerceAtMost(POLL_SLICE_MILLIS).toInt()
+                    socket.receive(packet)
+                } catch (_: SocketTimeoutException) {
+                    continue
                 } catch (_: IOException) {
-                    return@flow
+                    break
                 }
-                val deadline = SystemClock.elapsedRealtime() + listenMillis
-                val buffer = ByteArray(MAX_DATAGRAM_BYTES)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val remainingMillis = deadline - SystemClock.elapsedRealtime()
-                    if (remainingMillis <= 0) break
-                    val packet = DatagramPacket(buffer, buffer.size)
-                    try {
-                        socket.soTimeout = remainingMillis.coerceAtMost(POLL_SLICE_MILLIS).toInt()
-                        socket.receive(packet)
-                    } catch (_: SocketTimeoutException) {
-                        continue
-                    } catch (_: IOException) {
-                        break
-                    }
-                    val source = packet.address?.hostAddress ?: continue
-                    emit(RawDatagram(source, packet.data.copyOfRange(packet.offset, packet.offset + packet.length)))
-                }
+                val source = packet.address?.hostAddress ?: continue
+                emit(RawDatagram(source, packet.data.copyOfRange(packet.offset, packet.offset + packet.length)))
             }
-        }.flowOn(socketDispatcher)
+        }
+    }.flowOn(socketDispatcher)
 
     override suspend fun exchangeTcp(address: String, port: Int, request: ByteArray, timeoutMillis: Int, maxBytes: Int): ByteArray? =
         withContext(socketDispatcher) {
@@ -269,8 +276,10 @@ internal class AndroidLanDiscoveryDataSource(private val context: Context, ioDis
     } catch (error: ErrnoException) {
         when (error.errno) {
             OsConstants.EINPROGRESS, OsConstants.EALREADY -> Answer.NOT_YET
+
             // Connected, or refused: a refusal is a reset sent back by the host, so it is there.
             OsConstants.EISCONN, OsConstants.ECONNREFUSED -> Answer.YES
+
             else -> Answer.NO
         }
     } catch (_: IOException) {

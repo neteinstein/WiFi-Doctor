@@ -12,11 +12,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.util.forEach
 import com.neteinstein.wifidoctor.core.model.BluetoothStatus
 import com.neteinstein.wifidoctor.core.model.ExcludeFromCoverage
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.channels.BufferOverflow
 
 /** Thin adapter over the Bluetooth LE scanner. */
 @ExcludeFromCoverage
@@ -25,9 +25,12 @@ internal class AndroidBluetoothDataSource(private val context: Context) : Blueto
 
     override fun status(): BluetoothStatus = when {
         adapter == null || !context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE) -> BluetoothStatus.UNSUPPORTED
+
         ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED ->
             BluetoothStatus.NEEDS_PERMISSION
+
         !adapter.isEnabled -> BluetoothStatus.OFF
+
         else -> BluetoothStatus.READY
     }
 

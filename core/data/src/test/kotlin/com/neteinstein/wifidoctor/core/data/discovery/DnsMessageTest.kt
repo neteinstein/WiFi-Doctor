@@ -37,7 +37,11 @@ class DnsMessageTest {
 
     @Test
     fun `sets recursion desired for unicast DNS and cuts labels longer than 63 bytes`() {
-        val query = DnsMessage.query(1, listOf(DnsQuestion(DnsName(listOf("x".repeat(80), "lan")), DnsMessage.TYPE_A)), recursionDesired = true)
+        val query = DnsMessage.query(
+            1,
+            listOf(DnsQuestion(DnsName(listOf("x".repeat(80), "lan")), DnsMessage.TYPE_A)),
+            recursionDesired = true,
+        )
 
         assertEquals(0x01, query[2].toInt())
         assertEquals(63, query[12].toInt())
@@ -108,7 +112,9 @@ class DnsMessageTest {
 
     @Test
     fun `a TXT string running past its record ends the parsing`() {
-        val packet = DnsPacketBuilder().answer(TestRecord.Raw(labels("x.local"), DnsMessage.TYPE_TXT, byteArrayOf(9, 'a'.code.toByte()))).build()
+        val packet = DnsPacketBuilder().answer(
+            TestRecord.Raw(labels("x.local"), DnsMessage.TYPE_TXT, byteArrayOf(9, 'a'.code.toByte())),
+        ).build()
 
         assertEquals(emptyList(), DnsMessage.parse(packet)?.records)
     }

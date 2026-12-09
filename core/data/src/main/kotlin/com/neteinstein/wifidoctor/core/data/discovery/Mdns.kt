@@ -61,7 +61,8 @@ internal object Mdns {
      * many packets as needed for each to stay well below the Wi-Fi MTU.
      */
     fun browseQueries(serviceTypes: Collection<String>, includeMetaQuery: Boolean, id: Int = 0): List<ByteArray> {
-        val names = serviceTypes.distinct().map { DnsName.of("$it.$DOMAIN") } + listOfNotNull(SERVICES_META_QUERY.takeIf { includeMetaQuery })
+        val names =
+            serviceTypes.distinct().map { DnsName.of("$it.$DOMAIN") } + listOfNotNull(SERVICES_META_QUERY.takeIf { includeMetaQuery })
         val packets = mutableListOf<List<DnsName>>()
         var packet = mutableListOf<DnsName>()
         var packetBytes = HEADER_BYTES

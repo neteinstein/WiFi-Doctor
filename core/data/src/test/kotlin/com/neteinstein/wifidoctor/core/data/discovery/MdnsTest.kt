@@ -9,7 +9,8 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class MdnsTest {
-    private fun findings(packet: ByteArray, source: String = "192.168.1.99") = Mdns.findings(assertNotNull(DnsMessage.parse(packet)), source)
+    private fun findings(packet: ByteArray, source: String = "192.168.1.99") =
+        Mdns.findings(assertNotNull(DnsMessage.parse(packet)), source)
 
     @Test
     fun `one browse query asks for every common service type and the list of all types, by unicast`() {
@@ -41,7 +42,10 @@ class MdnsTest {
         val message = assertNotNull(DnsMessage.parse(assertNotNull(Mdns.reverseQuery("192.168.1.23", 5))))
 
         assertEquals(5, message.id)
-        assertEquals(DnsQuestion(DnsName.of("23.1.168.192.in-addr.arpa"), DnsMessage.TYPE_PTR, unicastResponse = true), message.questions.single())
+        assertEquals(
+            DnsQuestion(DnsName.of("23.1.168.192.in-addr.arpa"), DnsMessage.TYPE_PTR, unicastResponse = true),
+            message.questions.single(),
+        )
         assertNull(Mdns.reverseQuery("not an address", 5))
     }
 
@@ -105,7 +109,9 @@ class MdnsTest {
         val pdl = instance("Office Printer", "_pdl-datastream._tcp.local")
         val scanner = instance("Scanner", "_uscan._tcp.local")
         val packet = DnsPacketBuilder()
-            .answer(txt(ipp, "txtvers=1", "ty=HP LaserJet Pro M404dn", "product=(HP LaserJet Pro M404dn)", "usb_MFG=HP", "usb_MDL=LaserJet"))
+            .answer(
+                txt(ipp, "txtvers=1", "ty=HP LaserJet Pro M404dn", "product=(HP LaserJet Pro M404dn)", "usb_MFG=HP", "usb_MDL=LaserJet"),
+            )
             .answer(txt(pdl, "product=(Brother HL-L2350DW)"), txt(scanner, "mfg=Canon", "usb_MDL=PIXMA"))
             .build()
 
@@ -129,7 +135,9 @@ class MdnsTest {
 
     @Test
     fun `unescapes presentation-format instance names`() {
-        val packet = DnsPacketBuilder().answer(ptr("_googlecast._tcp.local", instance("Living\\032Room\\032TV", "_googlecast._tcp.local"))).build()
+        val packet = DnsPacketBuilder().answer(
+            ptr("_googlecast._tcp.local", instance("Living\\032Room\\032TV", "_googlecast._tcp.local")),
+        ).build()
 
         assertEquals("Living Room TV", findings(packet).observations.single().name)
     }

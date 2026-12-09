@@ -52,7 +52,8 @@ internal object Ssdp {
 }
 
 /** Whether an SSDP search target or UPnP type names a kind of device (`urn:…:device:MediaRenderer:1`, Roku's `roku:ecp`). */
-internal fun isDeviceType(type: String): Boolean = type.contains(":device:", ignoreCase = true) || type.equals("roku:ecp", ignoreCase = true)
+internal fun isDeviceType(type: String): Boolean =
+    type.contains(":device:", ignoreCase = true) || type.equals("roku:ecp", ignoreCase = true)
 
 /** `Name: value` lines up to the first empty one, by lower-cased name; the first of repeated headers wins. */
 internal fun parseHeaders(lines: List<String>): Map<String, String> {
@@ -147,8 +148,9 @@ internal fun unescapeXml(text: String): String = XML_ENTITY.replace(text) { matc
 }
 
 /** `null` for numbers that are no Unicode character: too big, or a lone UTF-16 surrogate. */
-private fun Int.toCodePointString(): String? =
-    takeIf { Character.isValidCodePoint(it) && it !in Char.MIN_SURROGATE.code..Char.MAX_SURROGATE.code }?.let { String(Character.toChars(it)) }
+private fun Int.toCodePointString(): String? = takeIf {
+    Character.isValidCodePoint(it) && it !in Char.MIN_SURROGATE.code..Char.MAX_SURROGATE.code
+}?.let { String(Character.toChars(it)) }
 
 private const val CDATA_START = "<![CDATA["
 private const val CDATA_END = "]]>"
