@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Microwave
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +88,7 @@ fun DashboardRoute(
     onOpenSignalMeter: () -> Unit,
     onOpenSiteSurvey: () -> Unit,
     onOpenInterferenceCheck: () -> Unit,
+    onOpenRouter: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -125,6 +127,7 @@ fun DashboardRoute(
         onOpenSignalMeter = onOpenSignalMeter,
         onOpenSiteSurvey = onOpenSiteSurvey,
         onOpenInterferenceCheck = onOpenInterferenceCheck,
+        onOpenRouter = onOpenRouter,
     )
 }
 
@@ -158,6 +161,7 @@ internal fun DashboardScreen(
     onOpenSignalMeter: () -> Unit = {},
     onOpenSiteSurvey: () -> Unit = {},
     onOpenInterferenceCheck: () -> Unit = {},
+    onOpenRouter: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -177,6 +181,7 @@ internal fun DashboardScreen(
         onOpenSignalMeter = onOpenSignalMeter,
         onOpenSiteSurvey = onOpenSiteSurvey,
         onOpenInterferenceCheck = onOpenInterferenceCheck,
+        onOpenRouter = onOpenRouter,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -242,6 +247,7 @@ private class DashboardActions(
     val onOpenSignalMeter: () -> Unit,
     val onOpenSiteSurvey: () -> Unit,
     val onOpenInterferenceCheck: () -> Unit,
+    val onOpenRouter: () -> Unit,
 )
 
 @Composable
@@ -325,6 +331,12 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                             stringResource(R.string.dashboard_devices_title),
                             stringResource(R.string.dashboard_devices_body),
                             actions.onOpenDevices,
+                        ),
+                        Tool(
+                            Icons.Rounded.Router,
+                            stringResource(R.string.dashboard_router_title),
+                            stringResource(R.string.dashboard_router_body),
+                            actions.onOpenRouter,
                         ),
                         Tool(
                             Icons.Rounded.MyLocation,

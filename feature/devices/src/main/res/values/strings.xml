@@ -56,4 +56,6 @@
     <string name="devices_about_private">Everything stays on your phone: the app only talks to devices on this network, and keeps nothing once you leave this screen.</string>
     <string name="devices_about_tracker">To walk to a device, use the signal tracker: it finds access points and Bluetooth devices by their signal.</string>
     <string name="devices_open_tracker">Signal tracker</string>
+    <string name="devices_open_router">Log in to your router</string>
+    <string name="devices_about_router">Your router knows more: log in to it to see every device it serves, with signal strength and band, even those that stay silent here.</string>
 </resources>

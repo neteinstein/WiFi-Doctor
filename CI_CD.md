@@ -124,13 +124,19 @@ Data safety form and `store-listing/testing-instructions.md` the App access answ
 checklist for the internal track.
 
 For the *App content* declarations: the app collects no data. Its network use is the dashboard ping (a
-zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`) and, while the devices screen
+zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`), while the devices screen
 is open, device discovery on the local Wi-Fi subnet only (connection probes, mDNS, SSDP, NetBIOS and
-reverse DNS through the router). Neither carries user data, and what devices answer (and what the
-Bluetooth tracker hears) stays in memory on the phone, so the Data safety form is "no data collected
-or shared". The signal meter, interference check, scan log and site survey keep their readings in memory
-only, and the site survey's floor plan picture, chosen through the system photo picker, is only
-displayed. Precise location is requested on every Android version because Android only returns
+reverse DNS through the router), and, only when the user logs in on the opt-in "Your router" screen,
+the router's admin login and status pages, sent to the Wi-Fi gateway (or a typed address inside the
+Wi-Fi subnet) and nowhere else. None of it carries user data to the developer or a third party; what
+devices and the router answer (and what the Bluetooth tracker hears) stays in memory on the phone, and
+a router login the user asks to remember is stored encrypted with an Android Keystore key and excluded
+from backups, so the Data safety form is "no data collected or shared". The signal meter, interference
+check, scan log and site survey keep their readings in memory only, and the site survey's floor plan
+picture, chosen through the system photo picker, is only displayed. App access stays "all
+functionality available without special access": the router login is for the user's own router, not
+an account in the app (see `store-listing/testing-instructions.md`). Precise location is requested on
+every Android version because Android only returns
 Wi-Fi scan results to apps that hold it; `NEARBY_WIFI_DEVICES` and `BLUETOOTH_SCAN` are only asked for
 from the signal tracker. The app never reads the location itself.
 

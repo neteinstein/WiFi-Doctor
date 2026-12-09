@@ -1,4 +1,4 @@
-WiFi Doctor is a Wi-Fi analyzer for Android. It shows which frequencies every network around you occupies on 2.4, 5 and 6 GHz, how busy each channel is, and what to change on your own router to make it faster. It measures your signal and its noise margin as you move, maps coverage on your floor plan, looks for non-Wi-Fi interference, lists the devices connected to your network, and helps you walk to an access point or a Bluetooth device by following its signal. No account, no ads, and nothing collected.
+WiFi Doctor is a Wi-Fi analyzer for Android. It shows which frequencies every network around you occupies on 2.4, 5 and 6 GHz, how busy each channel is, and what to change on your own router to make it faster. It also measures your signal as you move, maps coverage on your floor plan, finds non-Wi-Fi interference, lists the devices on your network, reads your router, and follows the signal of an access point or a Bluetooth device. No account, no ads, and nothing collected.
 
 SPECTRUM DASHBOARD
 • Congestion gauges for 2.4, 5 and 6 GHz
@@ -11,13 +11,13 @@ MY WI-FI: SUGGESTIONS FOR YOUR OWN ROUTER
 • A score and suggestions for yours only: a quieter channel, a narrower or wider one, stronger security, another band, or moving the router
 
 SIGNAL METER, SURVEY AND INTERFERENCE
-• Live dBm and estimated SNR, a history chart, and whether it is good enough for calls (−67 dBm) and browsing (−70 dBm)
+• Live dBm and estimated SNR with a history chart, rated for calls (−67 dBm) and browsing (−70 dBm)
 • Site survey: tap where you stand on your floor plan for a heatmap, then try the router elsewhere
-• Interference check: looks for the traces of microwaves, baby monitors and Bluetooth, with an appliance on/off test
+• Interference check: traces of microwaves, baby monitors and Bluetooth, plus an appliance on/off test
 
 NETWORKS
 • Search, filter by band or by yours, and sort by signal, name or channel
-• Details: signal quality, channel, overlapping networks, and what the access point announces (clients, channel load, WPA3, PMF, WPS, 802.11k/v/r), with a beacon frame inspector
+• Details: signal quality, overlapping networks, and what the access point announces (clients, load, WPA3, PMF, WPS, 802.11k/v/r), with a beacon inspector
 • A scan log of networks appearing, fading and changing signal
 
 PING
@@ -27,6 +27,11 @@ PING
 DEVICES ON YOUR NETWORK
 • Finds the devices on your Wi-Fi and asks their names over mDNS, SSDP, NetBIOS and reverse DNS
 • Address, name, guessed type (phone, TV, printer…), maker and services
+
+YOUR ROUTER (OPTIONAL)
+• Log in to your MEO, Vodafone or NOS router: each device's band and signal, Wi-Fi settings, fibre line
+• Hints for slow Wi-Fi: weak devices, too wide channels, 5 GHz off, a weak fibre signal
+• Talks only to your router; the password stays on your phone
 
 SIGNAL TRACKER
 • Pick an access point and walk: a radar, the signal, closer or further, and the distance with Wi-Fi RTT
@@ -38,14 +43,14 @@ DESIGN
 
 PRIVATE BY DESIGN
 • No account, no analytics, no ads, no crash reporting. Nothing about you leaves your phone
-• Scan results, signal readings, surveys, devices and Bluetooth readings stay in memory on your phone; only your settings and the networks you mark as yours are stored. Your floor plan picture is only displayed
-• The only traffic is the ping (to your router and 1.1.1.1, carrying no data) and, while the devices screen is open, questions to the devices on your own network
+• What the app sees stays in memory on your phone; only your settings, the networks you mark as yours and, if you ask, your encrypted router login are stored. Your floor plan picture is only displayed
+• The only traffic is the ping (to your router and 1.1.1.1, carrying no data), questions to the devices on your own network, and the login to your router if you use it
 • Open source: github.com/neteinstein/WiFi-Doctor
 
 PERMISSIONS, EXPLAINED
-Precise location: Android only gives Wi-Fi scan results to apps allowed precise location, with the Location setting on. WiFi Doctor never reads your location. Nearby devices: asked only when you use them, to reach devices on your network and your router (Android 17 and later), to measure the distance to an access point, and to list Bluetooth devices.
+Precise location: Android only gives Wi-Fi scan results to apps allowed precise location, with the Location setting on. WiFi Doctor never reads your location. Nearby devices: asked only when you use them, to reach devices on your network and log in to your router (Android 17 and later), to measure the distance to an access point, and to list Bluetooth devices.
 
 WHAT ANDROID DOES NOT ALLOW
-Android limits Wi-Fi scans to 4 every 2 minutes, does not report the noise level (so SNR is estimated), hides other devices' hardware (MAC) addresses, so device makers and types are guessed from their names, and needs Wi-Fi RTT on both sides for a distance in meters.
+Android limits Wi-Fi scans to 4 every 2 minutes, does not report the noise level (so SNR is estimated), hides other devices' MAC addresses, so their makers and types are guessed from their names, and needs Wi-Fi RTT on both sides for a distance in meters.
 
 Questions or feedback? Open an issue on GitHub.

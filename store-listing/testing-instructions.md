@@ -19,7 +19,9 @@ Location setting on. If Play asks for a note anyway, use something like:
 > signal tracker asks for Nearby devices only when you tap "Show distance" or open its Bluetooth tab.
 > Everything works on any Wi-Fi network; no special hardware is required. The distance in meters
 > needs an access point and phone with Wi-Fi RTT (802.11mc/az); without it the tracker uses the
-> signal strength.
+> signal strength. The optional "Your router" screen logs in to the user's own router (MEO,
+> Vodafone or NOS in Portugal) with that router's admin password; it is not an account in the app,
+> and without such a router it shows the login form and a clear error.
 
 No video is needed: nothing is behind a login, and no permission the app uses needs a Permissions
 declaration form (see [README.md](README.md#permissions-and-declarations)).
@@ -80,6 +82,18 @@ phone. Run this checklist against the `internal` track build before promoting it
 - [ ] The router comes first, then this phone; TVs, printers and speakers show a name and a guessed
       type. Leaving the screen and coming back starts from an empty list (nothing is kept).
 
+**Your router** (needs a MEO FiberGateway, a Vodafone Huawei Smart Router or a NOS Sagemcom router;
+see [docs/router-support.md](../docs/router-support.md))
+- [ ] Dashboard tile and the devices screen's "Log in to your router" both open the screen.
+- [ ] Android 17+: deny local network access: "Allow" appears; allowing it connects.
+- [ ] Wrong password: "Wrong username or password", and no second attempt (the router must not
+      lock you out). Right password: model, firmware, uptime, line, Wi-Fi radios, clients and checks.
+- [ ] The MEO (Telnet) and HTTP models warn that the login is unencrypted before connecting.
+- [ ] Without "Remember this login", reopening the app asks for the password again. With it, the
+      app reconnects by itself, on that Wi-Fi network only; "Forget saved login" clears it.
+- [ ] Switch to another Wi-Fi network while connected: the session ends ("You changed networks").
+- [ ] Every model marked "Untested" that you have: note what works in an issue.
+
 **Signal tracker**
 - [ ] Access point: the connected network updates about every second; another one about every
       30 s (every 3 s with *Developer options → Wi-Fi scan throttling* off).
@@ -95,5 +109,7 @@ phone. Run this checklist against the `internal` track build before promoting it
 
 **Privacy**
 - [ ] With a traffic monitor (e.g. a router's connection list or PCAPdroid), the only traffic is
-      the ping to the router and `1.1.1.1`, and the local discovery while the devices screen is
-      open.
+      the ping to the router and `1.1.1.1`, the local discovery while the devices screen is open,
+      and, while the router screen is open and connected, traffic to the router's address only.
+- [ ] With "Remember this login" ticked, `adb shell bmgr backupnow org.neteinstein.wifidoctor`
+      backs up only `user_preferences` (no `router_login`).

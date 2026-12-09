@@ -67,6 +67,13 @@ backgrounds, frosted cards, animated gauges and charts, and a light and a dark t
   <img src="docs/images/my_networks_light.webp" width="250" alt="My Wi-Fi: the networks you control, their score and suggestions">
 </p>
 
+**Your router** (optional)
+
+<p>
+  <img src="docs/images/router_connected_light.webp" width="250" alt="Your router: a Vodafone Smart Router Wi-Fi 6 with its firmware and uptime, and a health check for slow Wi-Fi: 40 MHz on 2.4 GHz, a device with a weak signal, 802.11b on, a radar channel">
+  <img src="docs/images/router_wrong_password_dark.webp" width="250" alt="Your router (dark): pick MEO, Vodafone or NOS and the router model, then log in; a wrong password is reported and never retried">
+</p>
+
 ## Features
 
 | | | Asks for |
@@ -83,11 +90,12 @@ backgrounds, frosted cards, animated gauges and charts, and a light and a dark t
 | **Interference check** | Phones cannot see non-Wi-Fi energy, so the app looks for its traces: a channel busier than its networks explain, a link slower than the signal allows, a jumpy signal. A verdict, the likely sources (microwave, baby monitor, Bluetooth, cordless phone, video sender…), and an **appliance test** that compares readings with the suspect switched off and on | Precise location |
 | **Ping** | Round trip, jitter and loss to your router and to the internet (`1.1.1.1`), every second, with a sparkline of the last half minute. A **pause** button that stays paused across restarts, and shortcuts to Speedtest and Waveform's bufferbloat test for a test under load | Local network access, Android 17+, for the router only |
 | **Devices on your network** | Every address of your Wi-Fi is checked, and devices are asked for their names over mDNS (Bonjour), SSDP (UPnP), NetBIOS and reverse DNS through the router. Each one with its address, name, a **guessed type** (phone, TV, printer, speaker, console…) and maker, the services it announces, how it was found and how fast it answers. Router first, then this phone | Local network access, Android 17+ |
+| **Your router** (optional) | Log in to the router MEO, Vodafone or NOS gave you (FiberGateway, Huawei Smart Router, Sagemcom Giga Router; see [router support](docs/router-support.md)) to see every device it serves with its band, signal and speed, the Wi-Fi channels, widths and power, the fibre or DSL line, firmware and uptime, and **checks for slow Wi-Fi** (weak devices, too wide or fixed channels, 5 GHz off, weak fibre signal, long uptime). Talks only to your router; the password stays in memory unless you ask to remember it, then it is encrypted with a key that never leaves the phone | Local network access, Android 17+ |
 | **Signal tracker: access points** | Pick an access point and walk: a radar, the signal in dBm, a proximity label (right here … very far), closer / further, and a history chart with your strongest reading. With an access point that supports Wi-Fi RTT (802.11mc/az), the **distance in metres**, to a metre or two | Nearby devices, only for the distance |
 | **Signal tracker: Bluetooth** | Bluetooth Low Energy devices around you (earbuds, watches, trackers…) with their name and maker, strongest first; pick one and follow its signal, several readings a second | Nearby devices |
 | **Auto-scan** | Scans again while the app is on screen, within Android's limits, and never in the background | — |
 | **Look and feel** | Material 3, light and dark (optional dynamic colour), animations throughout, edge-to-edge, predictive back, a navigation bar on phones and a rail on tablets | — |
-| **Data storage** | Only your settings and the networks you marked as yours, on the device | — |
+| **Data storage** | Only your settings, the networks you marked as yours and, if you ask, your router login (encrypted, never backed up), on the device | — |
 
 ### What Android does not let apps do
 
@@ -110,10 +118,11 @@ WiFi Doctor works within Android's privacy rules. What they rule out, and what s
 - **Bluetooth devices change their address** every few minutes (most phones and many accessories).
   When the one you follow goes quiet, pick it again from the list.
 - **Android 17 asks before an app contacts devices on your network**, the router included. Without
-  it, the router ping is skipped and the device list stays empty; the internet ping still runs.
+  it, the router ping is skipped, the device list stays empty and the router login cannot connect;
+  the internet ping still runs.
 
-In English. No account and no server: nothing is collected, and the only traffic is the ping and the device discovery, which never
-leaves your network ([privacy policy](https://www.pedrovicente.pt/privacy/wifi-doctor)).
+In English. No account and no server: nothing is collected, and the only traffic is the ping, the device discovery and, if you use
+it, the login to your own router; the last two never leave your network ([privacy policy](https://www.pedrovicente.pt/privacy/wifi-doctor)).
 
 ## Build
 
