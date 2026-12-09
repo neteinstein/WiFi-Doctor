@@ -64,7 +64,7 @@ jobs:
         run: ./gradlew ktlintCheck --console=plain --no-daemon --stacktrace
 
       - name: Run Android Lint, unit tests and coverage
-        run: ./gradlew :app:lintDebug testDebugUnitTest :core:model:test :core:domain:test :koverVerify --no-daemon --stacktrace
+        run: ./gradlew :app:lintDebug testDebugUnitTest :core:model:test :core:domain:test verifyRoborazziDebug :koverVerify --no-daemon --stacktrace
 
       - name: Decode signing keystore
         env:

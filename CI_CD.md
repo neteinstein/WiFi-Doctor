@@ -25,7 +25,7 @@ and run Gradle with `--no-daemon --stacktrace`. PR Checks cancels superseded run
 | `ktlint` | `./gradlew ktlintCheck`, then `./gradlew :app:lintDebug` | `lint-reports` |
 | `Compile` | `./gradlew assembleDebug` | `debug-apk` |
 | `Minified Release` | `./gradlew assembleRelease` + `./scripts/verify-obfuscation.sh` | `r8-mapping-files` |
-| `Unit Tests` | `./gradlew testDebugUnitTest :core:model:test :core:domain:test` | `unit-test-results`; results posted on the PR as "🧪 Unit Test Results" |
+| `Unit Tests` | `./gradlew testDebugUnitTest :core:model:test :core:domain:test verifyRoborazziDebug` | `unit-test-results`; results posted on the PR as "🧪 Unit Test Results"; `screenshot-diffs` on failure |
 | `Code Coverage` | `./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverXmlReport :koverHtmlReport :koverVerify` | `coverage-reports`; uploaded to Codecov |
 
 - **ktlint** runs on every module and the Gradle scripts, in Android Studio style plus the Compose
@@ -36,9 +36,14 @@ and run Gradle with `--no-daemon --stacktrace`. PR Checks cancels superseded run
   never runs R8). The script checks that app classes were renamed, that the manifest components
   (`WifiDoctorApplication`, `MainActivity`) kept their names, and that every Navigation 3 route kept
   the `serializer()` the saved back stack is restored with after process death.
-- **Unit Tests** are plain JVM tests (JUnit 4, kotlinx-coroutines-test, Turbine, fakes from
+- **Unit Tests** are JVM tests (JUnit 4, kotlinx-coroutines-test, Turbine, fakes from
   `:core:testing`) for the use cases, mappers, repositories, ViewModels, the navigator and the Koin
-  graph (`verify()`).
+  graph (`verify()`). `verifyRoborazziDebug` also runs the **screenshot tests**: Robolectric renders
+  every screen with Compose (native graphics) in light and dark, on a phone and a tablet, and
+  Roborazzi compares each render with the golden PNG checked in under
+  `feature/*/src/test/screenshots/`. A mismatch fails the job and uploads `screenshot-diffs`
+  (`*_compare.png`: golden, diff, new render). Re-record intended changes with
+  `./gradlew recordRoborazziDebug` and commit the PNGs.
 - **Code Coverage** is aggregated by Kover at the root over every module, and `koverVerify` fails
   below **80 % line coverage**. UI (`@Composable`), DI wiring, theme/design-system components,
   generated code and the thin `Android*DataSource` wrappers around framework services are excluded
@@ -51,7 +56,7 @@ and run Gradle with `--no-daemon --stacktrace`. PR Checks cancels superseded run
 On every push to `main`:
 
 1. Fails fast unless the four signing secrets exist.
-2. Runs `ktlintCheck`, Android Lint, the unit tests and `koverVerify` again on the exact commit being
+2. Runs `ktlintCheck`, Android Lint, the unit tests, the screenshot verification and `koverVerify` again on the exact commit being
    released (a squash or rebase merge lands a commit PR Checks never built).
 3. Decodes the keystore and builds the signed `assembleRelease` APK and `bundleRelease` App Bundle,
    with `versionCode` = run number and `versionName` = `1.0.<run number>`.
@@ -154,6 +159,6 @@ that routes Maven Central through Google's mirror, because Maven Central intermi
 | --- | --- | --- |
 | Single `:app` module | Multi-module (`:app`, `:core:*`, `:feature:*`) | Clean architecture, one module per feature. Unit tests run `testDebugUnitTest` in every Android module plus `test` in the pure Kotlin `:core:model` and `:core:domain`. |
 | Kover on `:app` (`koverVerifyDebug`) | Kover aggregated at the root (`:koverVerify`) | Coverage has to span every module; the filters and the 80 % gate live in the `wifidoctor.coverage` convention plugin. |
-| Robolectric + Roborazzi screenshot verification | Plain JVM unit tests | The logic lives in pure Kotlin layers (use cases, mappers, ViewModels) that need no Android runtime. |
+| Roborazzi screenshot tests in `:app` | Roborazzi in every feature module (applied by the `wifidoctor.android.feature` convention), with shared helpers in `:core:screenshot-testing` | Each feature owns its screens and goldens; the shared base class fixes the clock, theme, device qualifiers and animation timing so renders are deterministic. |
 | `verify-obfuscation.sh` checks manifest components and classes instantiated by name | Checks manifest components and the route serializers | Those are what this app resolves at runtime. |
 | Release re-runs ktlint, Lint and tests | Also re-runs `koverVerify` | The coverage gate applies to the released commit too. |

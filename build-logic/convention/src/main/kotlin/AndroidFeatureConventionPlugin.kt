@@ -3,7 +3,10 @@ import com.neteinstein.wifidoctor.buildlogic.library
 import com.neteinstein.wifidoctor.buildlogic.pluginId
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.withType
+import java.time.Duration
 
 /**
  * A feature module: Compose UI + ViewModels (MVVM) + Koin, depending only on core modules.
@@ -14,6 +17,9 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply(libs.pluginId("wifidoctor-android-compose"))
             pluginManager.apply(libs.pluginId("kotlin-serialization"))
+            // Screenshot tests (Robolectric + Roborazzi): goldens live in src/test/screenshots;
+            // `recordRoborazziDebug` re-records them, `verifyRoborazziDebug` compares (CI).
+            pluginManager.apply(libs.pluginId("roborazzi"))
 
             dependencies {
                 add("implementation", project(":core:model"))
@@ -32,6 +38,17 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("testImplementation", project(":core:testing"))
                 add("testImplementation", platform(libs.library("koin-bom")))
                 add("testImplementation", libs.library("koin-test"))
+                add("testImplementation", project(":core:screenshot-testing"))
+                // Registers the empty activity createComposeRule() hosts the screen under test in.
+                add("debugImplementation", platform(libs.library("androidx-compose-bom")))
+                add("debugImplementation", libs.library("androidx-compose-ui-test-manifest"))
+            }
+
+            tasks.withType<Test>().configureEach {
+                // Robolectric's SDK 36 shadows reach into JDK internals.
+                jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+                // A hung Robolectric test fails the build instead of running until the CI job's limit.
+                timeout.set(Duration.ofMinutes(15))
             }
         }
     }

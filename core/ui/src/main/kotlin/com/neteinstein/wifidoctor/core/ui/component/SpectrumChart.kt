@@ -30,8 +30,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +56,7 @@ import com.neteinstein.wifidoctor.core.ui.R
 import com.neteinstein.wifidoctor.core.ui.labelRes
 import com.neteinstein.wifidoctor.core.ui.networkColor
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private const val EDGE_PADDING_MHZ = 8
@@ -86,6 +90,7 @@ fun SpectrumChart(
     val colors = SpectrumColors(
         grid = WifiDoctorTheme.extendedColors.chartGrid,
         axisLabel = MaterialTheme.colorScheme.onSurfaceVariant,
+        labelHalo = MaterialTheme.colorScheme.surface,
         series = networks.associate { it.bssid to networkColor(it.bssid) },
     )
     val labelStyle = MaterialTheme.typography.labelSmall
@@ -103,10 +108,22 @@ fun SpectrumChart(
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
             val spanMhz = band.spectrum.widthMhz + EDGE_PADDING_MHZ * 2
             val chartWidth = max(maxWidth, (spanMhz * band.minDpPerMhz()).dp)
+            val scrollState = rememberScrollState()
+            val density = LocalDensity.current
+            val focusMhz = focusFrequencyMhz(networks, highlightedBssid)
+            // Wide bands scroll: bring the network that matters into view once per band, not on every scan.
+            LaunchedEffect(band, highlightedBssid, focusMhz == null) {
+                if (focusMhz == null) return@LaunchedEffect
+                val chartPx = with(density) { chartWidth.toPx() }
+                val viewportPx = with(density) { maxWidth.toPx() }
+                val focusPx = (focusMhz - (band.startFrequencyMhz - EDGE_PADDING_MHZ)) * chartPx / spanMhz
+                val target = (focusPx - viewportPx / 2).coerceIn(0f, (chartPx - viewportPx).coerceAtLeast(0f))
+                scrollState.animateScrollTo(target.roundToInt())
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                    .horizontalScroll(scrollState),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Canvas(modifier = Modifier.width(chartWidth).fillMaxHeight()) {
@@ -114,7 +131,7 @@ fun SpectrumChart(
                     drawGrid(geometry, colors.grid)
                     drawChannelAxis(geometry, band, textMeasurer, labelStyle.copy(color = colors.axisLabel))
                     drawNetworks(geometry, networks, levels, colors, highlightedBssid)
-                    drawSsidLabels(geometry, networks, levels, ssidLabels, highlightedBssid, textMeasurer, ssidStyle)
+                    drawSsidLabels(geometry, networks, levels, ssidLabels, highlightedBssid, textMeasurer, ssidStyle, colors.labelHalo)
                 }
             }
             // Qualified: inside the Row, the unqualified name resolves to the RowScope overload.
@@ -134,7 +151,14 @@ fun SpectrumChart(
     }
 }
 
-private data class SpectrumColors(val grid: Color, val axisLabel: Color, val series: Map<String, Color>)
+/** The highlighted network, else the strongest one: what the user most likely wants to see. */
+private fun focusFrequencyMhz(networks: List<WifiNetwork>, highlightedBssid: String?): Int? =
+    (networks.firstOrNull { it.bssid == highlightedBssid } ?: networks.maxByOrNull { it.rssiDbm })
+        ?.occupiedRanges
+        ?.firstOrNull()
+        ?.centerMhz
+
+private data class SpectrumColors(val grid: Color, val axisLabel: Color, val labelHalo: Color, val series: Map<String, Color>)
 
 @Composable
 private fun rememberAnimatedLevels(band: WifiBand, networks: List<WifiNetwork>): Map<String, Animatable<Float, AnimationVector1D>> {
@@ -261,8 +285,10 @@ private fun DrawScope.drawSsidLabels(
     highlightedBssid: String?,
     textMeasurer: TextMeasurer,
     style: TextStyle,
+    halo: Color,
 ) {
     val placed = mutableListOf<Rect>()
+    val haloStroke = Stroke(width = 3.dp.toPx(), join = StrokeJoin.Round)
     // Strongest networks get first pick of label space; overlapping labels are skipped to stay legible.
     networks.sortedWith(compareByDescending<WifiNetwork> { it.bssid == highlightedBssid }.thenByDescending { it.rssiDbm })
         .forEach { network ->
@@ -286,7 +312,11 @@ private fun DrawScope.drawSsidLabels(
             if (placed.none { it.overlaps(rect) }) {
                 placed += rect
                 val dimmed = highlightedBssid != null && highlightedBssid != network.bssid
-                drawText(layout, topLeft = topLeft, alpha = if (dimmed) 0.35f else 1f)
+                val alpha = if (dimmed) 0.35f else 1f
+                // A halo in the card colour keeps the label legible over the hills' outlines.
+                drawText(layout, color = halo, topLeft = topLeft, alpha = alpha, drawStyle = haloStroke)
+                // Explicit Fill: a null drawStyle keeps the paint's last style, i.e. the halo's stroke.
+                drawText(layout, topLeft = topLeft, alpha = alpha, drawStyle = Fill)
             }
         }
 }

@@ -23,11 +23,12 @@ Closes #
 1.
 
 - [ ] `./gradlew ktlintCheck :app:lintDebug`
-- [ ] `./gradlew testDebugUnitTest :core:model:test :core:domain:test`
+- [ ] `./gradlew testDebugUnitTest :core:model:test :core:domain:test verifyRoborazziDebug`
 - [ ] `./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverVerify` (coverage ≥ 80%)
 - [ ] `./gradlew assembleDebug`
 - [ ] Release-affecting changes: `./gradlew assembleRelease && ./scripts/verify-obfuscation.sh`
 - [ ] UI changes: checked in light **and** dark theme, edge-to-edge (gesture and 3-button navigation), phone and tablet
+- [ ] UI changes: screenshots re-recorded (`./gradlew recordRoborazziDebug`) and the new PNGs reviewed
 - [ ] No secrets or keys committed
 
 **Not run, and why:**

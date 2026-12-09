@@ -41,11 +41,11 @@ Requirements: JDK 21 and the Android SDK (platform `android-37.2`).
 ```
 
 Checks run on every pull request (in parallel: ktlint + Android Lint, compile, minified release with
-R8 verification, unit tests, coverage):
+R8 verification, unit + screenshot tests, coverage):
 
 ```bash
 ./gradlew ktlintCheck :app:lintDebug
-./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverVerify
+./gradlew testDebugUnitTest :core:model:test :core:domain:test verifyRoborazziDebug :koverVerify
 ./gradlew assembleRelease && ./scripts/verify-obfuscation.sh
 ```
 

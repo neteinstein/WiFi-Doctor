@@ -163,8 +163,10 @@ jobs:
         run: chmod +x ./gradlew
 
       # Android modules run `testDebugUnitTest`; the pure Kotlin :core:model and :core:domain run `test`.
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest :core:model:test :core:domain:test --no-daemon --stacktrace
+      # verifyRoborazziDebug re-runs each feature module's Robolectric screenshot tests in verify mode:
+      # every screen, light and dark, is compared with the goldens in feature/*/src/test/screenshots/.
+      - name: Run unit tests and verify screenshots
+        run: ./gradlew testDebugUnitTest :core:model:test :core:domain:test verifyRoborazziDebug --no-daemon --stacktrace
 
       - name: Upload test results
         if: always()
@@ -172,6 +174,16 @@ jobs:
         with:
           name: unit-test-results
           path: '**/build/test-results/**/*.xml'
+          if-no-files-found: warn
+
+      # On a mismatch Roborazzi writes *_compare.png (golden | diff | actual) here: download it to see
+      # what changed, then re-record with ./gradlew recordRoborazziDebug if the change is intended.
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: '**/build/outputs/roborazzi/'
           if-no-files-found: warn
 
       - name: Publish unit test results

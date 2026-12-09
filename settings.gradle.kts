@@ -38,6 +38,7 @@ include(":core:data")
 include(":core:designsystem")
 include(":core:ui")
 include(":core:testing")
+include(":core:screenshot-testing")
 
 include(":feature:dashboard")
 include(":feature:networks")

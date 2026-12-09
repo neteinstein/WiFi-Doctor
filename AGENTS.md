@@ -18,7 +18,7 @@ Read this file before changing code. CI (`CI_CD.md`) enforces most of it; the re
 | Async | Kotlin Coroutines and Flow |
 | DI | Koin 4 (`viewModelOf`, `factoryOf`, `koinViewModel`) |
 | Persistence | DataStore Preferences (user settings only) |
-| Tests | JUnit 4, kotlin.test, kotlinx-coroutines-test, Turbine, MockK, fakes in `:core:testing` |
+| Tests | JUnit 4, kotlin.test, kotlinx-coroutines-test, Turbine, MockK, fakes in `:core:testing`; Robolectric + Roborazzi screenshots |
 | Quality | ktlint (Android Studio style) + Compose rules, Android Lint, Kover (≥ 80 % lines) |
 | Release | R8 full mode (minify, obfuscate, shrink resources), Gradle Play Publisher |
 
@@ -39,6 +39,7 @@ core/data              Repository implementations, Android Wi-Fi data sources, m
 core/designsystem      Theme (colours, type, shapes, motion) and generic animated components
 core/ui                Domain-aware shared UI (SpectrumChart, permission gate, model → label/colour)
 core/testing           Fakes, test data builders, MainDispatcherRule, flow helpers
+core/screenshot-testing Robolectric + Roborazzi base class (`ScreenshotTest`) and sample networks
 ```
 
 Dependency rules (enforced by module dependencies, keep them that way):
@@ -117,6 +118,18 @@ Dependency rules (enforced by module dependencies, keep them that way):
   to make the gate pass. Annotate an unavoidable framework-only class with `@ExcludeFromCoverage`.
 - `KoinModulesTest` verifies the dependency graph: keep it passing when adding definitions.
 
+### Screenshot tests
+
+- Every screen has a Roborazzi test in its feature module (`*ScreenshotTest`, extending
+  `ScreenshotTest` from `:core:screenshot-testing`). `snapshotLightAndDark(name) { Screen(state) }`
+  renders the stateless screen in both themes with a fixed clock (`SCREENSHOT_NOW_MILLIS`) and a
+  paused animation clock, so goldens are deterministic. Use `@Config(qualifiers = TABLET)` for the
+  expanded layout. Build states from `sampleNetworks()` and the real use cases, not hand-made numbers.
+- Goldens live in `feature/<name>/src/test/screenshots/` and are reviewed like code: open the PNGs
+  you changed before committing.
+- `./gradlew recordRoborazziDebug` re-records, `./gradlew verifyRoborazziDebug` compares (CI runs it).
+  Time-dependent UI must read the clock through `LocalCurrentTimeMillis`, never directly.
+
 ## Lint and formatting
 
 - `./gradlew ktlintFormat` before committing; `ktlintCheck` must pass (Android Studio style, trailing
@@ -138,6 +151,7 @@ Dependency rules (enforced by module dependencies, keep them that way):
 ```bash
 ./gradlew ktlintFormat ktlintCheck :app:lintDebug                                     # style + lint
 ./gradlew testDebugUnitTest :core:model:test :core:domain:test                        # unit tests
+./gradlew verifyRoborazziDebug                                                         # screenshots (recordRoborazziDebug to update)
 ./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverHtmlReport :koverVerify  # coverage
 ./gradlew assembleDebug                                                                # debug APK
 ./gradlew assembleRelease && ./scripts/verify-obfuscation.sh                           # R8 release

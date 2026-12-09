@@ -1,3 +1,12 @@
+pluginManagement {
+    // Explicit, so a repository added by an init script cannot hide the Plugin Portal (kotlin-dsl).
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+}
+
 dependencyResolutionManagement {
     repositories {
         google()
