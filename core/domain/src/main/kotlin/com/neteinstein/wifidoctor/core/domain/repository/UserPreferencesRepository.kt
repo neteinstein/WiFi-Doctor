@@ -12,4 +12,6 @@ interface UserPreferencesRepository {
     suspend fun setDynamicColor(enabled: Boolean)
 
     suspend fun setAutoScan(enabled: Boolean)
+
+    suspend fun setPingPaused(paused: Boolean)
 }

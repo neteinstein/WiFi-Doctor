@@ -86,6 +86,15 @@ class DefaultWifiScanRepositoryTest {
     }
 
     @Test
+    fun `reports whether scans are throttled`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = activeRepository()
+
+        assertTrue(repository.isScanThrottleEnabled())
+        dataSource.scanThrottleEnabled = false
+        assertFalse(repository.isScanThrottleEnabled())
+    }
+
+    @Test
     fun `scanning flag is cleared when new results arrive`() = runTest(UnconfinedTestDispatcher()) {
         val repository = activeRepository()
 

@@ -10,8 +10,10 @@ import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveUserPreferencesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetPingPausedUseCase
 import com.neteinstein.wifidoctor.core.model.LatencySnapshot
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -47,6 +50,8 @@ class DashboardViewModel(
     private val getOptimizationReport: GetOptimizationReportUseCase,
     private val setNetworkOwned: SetNetworkOwnedUseCase,
     observeLatency: ObserveLatencyUseCase,
+    observeUserPreferences: ObserveUserPreferencesUseCase,
+    private val setPingPaused: SetPingPausedUseCase,
 ) : ViewModel() {
     /** `null` until the user picks a band; until then we follow the connected network's band. */
     private val userSelectedBand = MutableStateFlow<WifiBand?>(null)
@@ -56,12 +61,32 @@ class DashboardViewModel(
 
     val messages: Flow<DashboardMessage> = messageChannel.receiveAsFlow()
 
-    /** Live ping while connected to Wi-Fi, restarted when the router changes; `null` otherwise. */
+    private val pingPaused: Flow<Boolean> = observeUserPreferences().map { it.pingPaused }.distinctUntilChanged()
+
+    /** The latest measurement, left on screen while the ping is paused. */
+    private var lastLatency: LatencySnapshot? = null
+
+    /**
+     * Live ping while connected to Wi-Fi, restarted when the router changes; `null` otherwise. While
+     * paused nothing is sent: the last measurement stays frozen, or an empty one after a restart.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val latency: Flow<LatencySnapshot?> = observeConnectedNetwork()
-        .map { connected -> connected?.let { LatencyProbe(it.gatewayAddress) } }
-        .distinctUntilChanged()
-        .flatMapLatest { probe -> probe?.let { observeLatency(it.gatewayAddress) } ?: flowOf(null) }
+    private val latency: Flow<LatencySnapshot?> = combine(
+        observeConnectedNetwork().map { connected -> connected?.let { LatencyProbe(it.gatewayAddress) } }.distinctUntilChanged(),
+        pingPaused,
+        ::Pair,
+    ).flatMapLatest { (probe, paused) ->
+        when {
+            probe == null -> flowOf(null)
+
+            paused -> flowOf(
+                lastLatency?.takeIf { it.router?.host == probe.gatewayAddress }
+                    ?: LatencySnapshot.empty(probe.gatewayAddress, ObserveLatencyUseCase.INTERNET_HOST),
+            )
+
+            else -> observeLatency(probe.gatewayAddress).onEach { lastLatency = it }
+        }
+    }
 
     val uiState: StateFlow<DashboardUiState> = combine(
         observeScanState(),
@@ -106,6 +131,7 @@ class DashboardViewModel(
             claimableConnectedKey = connectedKey?.takeUnless { it in owned.keys },
         )
     }.combine(latency) { state, latency -> state.copy(latency = latency) }
+        .combine(pingPaused) { state, paused -> state.copy(isPingPaused = paused) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DashboardUiState())
 
     /** Starts periodic scanning; call when the screen becomes visible. */
@@ -145,6 +171,11 @@ class DashboardViewModel(
 
     fun toggleLayer(layer: SpectrumLayer) {
         spectrumView.update { view -> view.copy(layers = if (layer in view.layers) view.layers - layer else view.layers + layer) }
+    }
+
+    /** Stops or restarts the ping; remembered across app restarts. */
+    fun setPingPaused(paused: Boolean) {
+        viewModelScope.launch { setPingPaused.invoke(paused) }
     }
 
     /** One-tap "this is my network" for the connected network. */

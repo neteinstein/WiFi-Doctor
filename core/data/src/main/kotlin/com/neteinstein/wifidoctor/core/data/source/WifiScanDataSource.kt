@@ -21,6 +21,8 @@ interface WifiScanDataSource {
 
     /** @return `false` when the request was rejected, typically because of scan throttling. */
     fun startScan(): Boolean
+
+    fun isScanThrottleEnabled(): Boolean
 }
 
 interface ConnectionDataSource {

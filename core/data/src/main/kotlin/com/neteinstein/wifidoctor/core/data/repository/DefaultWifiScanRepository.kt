@@ -80,6 +80,8 @@ internal class DefaultWifiScanRepository(
         }
     }
 
+    override fun isScanThrottleEnabled(): Boolean = dataSource.isScanThrottleEnabled()
+
     private data class ScanSnapshot(val networks: List<WifiNetwork>, val updatedAtMillis: Long)
 
     internal companion object {

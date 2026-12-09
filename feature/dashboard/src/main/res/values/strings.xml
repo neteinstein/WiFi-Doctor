@@ -71,6 +71,14 @@
     <string name="dashboard_see_all_networks">See all networks</string>
     <string name="dashboard_latency_title">Ping</string>
     <string name="dashboard_latency_subtitle">Round trip, measured every second</string>
+    <string name="dashboard_latency_subtitle_paused">Paused: nothing is sent until you resume</string>
+    <string name="dashboard_latency_paused">Paused</string>
+    <string name="dashboard_latency_pause">Pause ping</string>
+    <string name="dashboard_latency_resume">Resume ping</string>
+    <string name="dashboard_latency_router_blocked">Android asks before apps reach devices on your Wi-Fi, like your router.</string>
+    <string name="dashboard_latency_allow">Allow</string>
+    <string name="dashboard_tracker_title">Signal tracker</string>
+    <string name="dashboard_tracker_body">Find an access point by walking towards its signal</string>
     <string name="dashboard_latency_live">Live</string>
     <string name="dashboard_latency_router">Router</string>
     <string name="dashboard_latency_internet">Internet</string>

@@ -11,4 +11,10 @@ interface WifiScanRepository {
 
     /** Asks the OS to perform a fresh scan. Results arrive asynchronously through [scanState]. */
     suspend fun requestScan(): ScanRequestResult
+
+    /**
+     * Whether Android limits this app to 4 scans every 2 minutes (the default). Users can turn the
+     * limit off under Developer options, "Wi-Fi scan throttling".
+     */
+    fun isScanThrottleEnabled(): Boolean
 }

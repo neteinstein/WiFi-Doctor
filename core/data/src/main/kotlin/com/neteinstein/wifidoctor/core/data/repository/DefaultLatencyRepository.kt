@@ -26,6 +26,8 @@ internal class DefaultLatencyRepository(private val dataSource: PingDataSource, 
         (dataSource.tcpConnect(host, TCP_PORT, timeoutMillis) as? EchoOutcome.Reply)?.roundTripMillis
     }
 
+    override fun hasLocalNetworkAccess(): Boolean = dataSource.hasLocalNetworkAccess()
+
     internal companion object {
         /** Open on most routers (their admin page) and on public servers; a refusal is as good as a reply. */
         const val TCP_PORT = 80

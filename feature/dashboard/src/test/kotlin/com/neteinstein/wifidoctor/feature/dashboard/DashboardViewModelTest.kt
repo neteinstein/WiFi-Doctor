@@ -9,8 +9,10 @@ import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveUserPreferencesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetPingPausedUseCase
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.UserPreferences
@@ -64,6 +66,8 @@ class DashboardViewModelTest {
             getOptimizationReport = GetOptimizationReportUseCase(),
             setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
             observeLatency = ObserveLatencyUseCase(latencyRepository),
+            observeUserPreferences = ObserveUserPreferencesUseCase(preferencesRepository),
+            setPingPaused = SetPingPausedUseCase(preferencesRepository),
         )
     }
 
@@ -316,5 +320,49 @@ class DashboardViewModelTest {
 
         connectionRepository.connectedNetwork.value = testConnectedNetwork(gatewayAddress = null)
         assertNull(viewModel.uiState.value.latency?.router)
+    }
+
+    @Test
+    fun `pausing stops the ping, freezes the last measurement and is remembered`() = runTest {
+        collectState()
+        connectionRepository.connectedNetwork.value = testConnectedNetwork()
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS + 1)
+        val measured = assertNotNull(viewModel.uiState.value.latency)
+        assertEquals(2, measured.router?.samples?.size)
+
+        viewModel.setPingPaused(true)
+        assertTrue(viewModel.uiState.value.isPingPaused)
+        assertTrue(preferencesRepository.preferences.value.pingPaused)
+        val probes = latencyRepository.pinged.size
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS * 5)
+        assertEquals(probes, latencyRepository.pinged.size)
+        assertEquals(measured, viewModel.uiState.value.latency)
+
+        // A frozen measurement of another router would be wrong: show an empty one instead.
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(gatewayAddress = "10.0.0.1")
+        with(assertNotNull(viewModel.uiState.value.latency)) {
+            assertEquals("10.0.0.1", router?.host)
+            assertTrue(reports.all { it.samples.isEmpty() })
+        }
+
+        viewModel.setPingPaused(false)
+        assertFalse(viewModel.uiState.value.isPingPaused)
+        assertFalse(preferencesRepository.preferences.value.pingPaused)
+        assertEquals(listOf<Float?>(8f), viewModel.uiState.value.latency?.router?.samples)
+    }
+
+    @Test
+    fun `a ping paused before a restart stays paused, with nothing sent`() = runTest {
+        preferencesRepository.preferences.value = UserPreferences(pingPaused = true)
+        collectState()
+        connectionRepository.connectedNetwork.value = testConnectedNetwork()
+        advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS * 3)
+
+        assertTrue(latencyRepository.pinged.isEmpty())
+        assertTrue(viewModel.uiState.value.isPingPaused)
+        with(assertNotNull(viewModel.uiState.value.latency)) {
+            assertEquals("192.168.1.1", router?.host)
+            assertTrue(reports.all { it.samples.isEmpty() })
+        }
     }
 }

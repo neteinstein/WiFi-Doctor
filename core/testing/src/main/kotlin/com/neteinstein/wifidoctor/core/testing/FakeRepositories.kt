@@ -20,6 +20,7 @@ class FakeWifiScanRepository(initialState: WifiScanState = WifiScanState()) : Wi
     override val scanState = MutableStateFlow(initialState)
 
     var nextScanResult: ScanRequestResult = ScanRequestResult.STARTED
+    var scanThrottleEnabled = true
     var scanRequests: Int = 0
         private set
 
@@ -27,6 +28,8 @@ class FakeWifiScanRepository(initialState: WifiScanState = WifiScanState()) : Wi
         scanRequests++
         return nextScanResult
     }
+
+    override fun isScanThrottleEnabled(): Boolean = scanThrottleEnabled
 
     fun emitNetworks(networks: List<WifiNetwork>, lastUpdatedMillis: Long = 1_000L) =
         scanState.update { it.copy(networks = networks, lastUpdatedMillis = lastUpdatedMillis) }
@@ -44,6 +47,8 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setDynamicColor(enabled: Boolean) = preferences.update { it.copy(useDynamicColor = enabled) }
 
     override suspend fun setAutoScan(enabled: Boolean) = preferences.update { it.copy(autoScanEnabled = enabled) }
+
+    override suspend fun setPingPaused(paused: Boolean) = preferences.update { it.copy(pingPaused = paused) }
 }
 
 class FakeOwnedNetworksRepository(initial: OwnedNetworks = OwnedNetworks()) : OwnedNetworksRepository {
@@ -59,6 +64,7 @@ class FakeOwnedNetworksRepository(initial: OwnedNetworks = OwnedNetworks()) : Ow
  */
 class FakeLatencyRepository(private val replies: Map<String, List<Float?>> = emptyMap()) : LatencyRepository {
     val pinged = mutableListOf<String>()
+    var localNetworkAccess = true
     private val answered = mutableMapOf<String, Int>()
 
     override suspend fun ping(host: String, timeoutMillis: Int): Float? {
@@ -68,4 +74,6 @@ class FakeLatencyRepository(private val replies: Map<String, List<Float?>> = emp
         answered[host] = index + 1
         return if (index < queue.size) queue[index] else queue.lastOrNull()
     }
+
+    override fun hasLocalNetworkAccess(): Boolean = localNetworkAccess
 }

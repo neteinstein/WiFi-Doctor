@@ -1,9 +1,7 @@
 package com.neteinstein.wifidoctor.core.domain.usecase
 
 import com.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
-import com.neteinstein.wifidoctor.core.model.LatencyReport
 import com.neteinstein.wifidoctor.core.model.LatencySnapshot
-import com.neteinstein.wifidoctor.core.model.LatencyTarget
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -17,18 +15,21 @@ import kotlinx.coroutines.flow.flow
  */
 class ObserveLatencyUseCase(private val repository: LatencyRepository) {
     operator fun invoke(gatewayAddress: String?): Flow<LatencySnapshot> = flow {
-        var router = gatewayAddress?.let { LatencyReport(LatencyTarget.ROUTER, it) }
-        var internet = LatencyReport(LatencyTarget.INTERNET, INTERNET_HOST)
-        emit(LatencySnapshot(router, internet))
+        val initial = LatencySnapshot.empty(gatewayAddress, INTERNET_HOST, isRouterBlocked = !repository.hasLocalNetworkAccess())
+        var router = initial.router
+        var internet = initial.internet
+        emit(initial)
         while (true) {
+            // Checked every round, so the router joins in as soon as the user allows local network access.
+            val routerAllowed = repository.hasLocalNetworkAccess()
             val (routerRtt, internetRtt) = coroutineScope {
-                val routerProbe = gatewayAddress?.let { async { repository.ping(it, TIMEOUT_MILLIS) } }
+                val routerProbe = gatewayAddress?.takeIf { routerAllowed }?.let { async { repository.ping(it, TIMEOUT_MILLIS) } }
                 val internetProbe = async { repository.ping(INTERNET_HOST, TIMEOUT_MILLIS) }
                 routerProbe?.await() to internetProbe.await()
             }
-            router = router?.let { it.copy(samples = (it.samples + routerRtt).takeLast(WINDOW)) }
+            if (routerAllowed) router = router?.let { it.copy(samples = (it.samples + routerRtt).takeLast(WINDOW)) }
             internet = internet.copy(samples = (internet.samples + internetRtt).takeLast(WINDOW))
-            emit(LatencySnapshot(router, internet))
+            emit(LatencySnapshot(router, internet, isRouterBlocked = router != null && !routerAllowed))
             delay(INTERVAL_MILLIS)
         }
     }

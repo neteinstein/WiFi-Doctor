@@ -24,8 +24,15 @@ how congested each channel is, and what to change on your own router to make it 
 - Material 3 with light and dark themes (optional dynamic colour), animations throughout,
   edge-to-edge, predictive back, adaptive navigation (bar on phones, rail on tablets).
 - **Ping**: live round-trip time, jitter and packet loss to your router and to the internet (1.1.1.1),
-  every second while you are connected, with a sparkline of the last half minute. Shortcuts open
-  Speedtest (the Ookla app when installed) and Waveform's bufferbloat test for a full test under load.
+  every second while you are connected, with a sparkline of the last half minute. A pause button stops
+  it, and stays paused across restarts. Shortcuts open Speedtest (the Ookla app when installed) and
+  Waveform's bufferbloat test for a full test under load. On Android 17 the router ping asks for local
+  network access first.
+- **Signal tracker**: pick an access point (or tap "Find this access point" on its detail page) and walk
+  around: a radar, the signal in dBm, a proximity label (right here … very far), a closer/further trend
+  and a history chart with your strongest reading guide you to it. Readings arrive every second while
+  you are connected to that access point; otherwise they follow Android's scan throttling (about one
+  every 30 s, or every 3 s with "Wi-Fi scan throttling" turned off in Developer options).
 - Private by design: no data collection; the only traffic is that ping
   ([privacy policy](store-listing/privacy-policy/index.html)).
 
@@ -40,6 +47,7 @@ pipeline.
 app ─┬─ feature:dashboard  ─┐
      ├─ feature:mynetworks ─┤
      ├─ feature:networks   ─┼─ core:ui ─ core:designsystem
+     ├─ feature:tracker    ─┤
      ├─ feature:settings   ─┘     │
      └─ core:data ─ core:domain ─ core:model
 ```

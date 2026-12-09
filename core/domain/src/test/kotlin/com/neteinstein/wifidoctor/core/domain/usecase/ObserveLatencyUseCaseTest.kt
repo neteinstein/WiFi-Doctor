@@ -5,6 +5,7 @@ import com.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase.Comp
 import com.neteinstein.wifidoctor.core.model.LatencyTarget
 import com.neteinstein.wifidoctor.core.testing.FakeLatencyRepository
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,5 +64,39 @@ class ObserveLatencyUseCaseTest {
         assertEquals(listOf(INTERNET_HOST, INTERNET_HOST), repository.pinged)
         assertEquals(listOf<Float?>(15f, 15f), snapshots.last().internet.samples)
         assertNull(snapshots.first().internet.averageMillis)
+    }
+
+    @Test
+    fun `leaves the router alone until local network access is allowed`() = runTest {
+        val repository = FakeLatencyRepository(mapOf(gateway to listOf(3f), INTERNET_HOST to listOf(20f)))
+        repository.localNetworkAccess = false
+
+        ObserveLatencyUseCase(repository)(gateway).test {
+            assertTrue(awaitItem().isRouterBlocked)
+            with(awaitItem()) {
+                assertTrue(isRouterBlocked)
+                assertEquals(emptyList(), router?.samples)
+                assertEquals(listOf<Float?>(20f), internet.samples)
+            }
+            assertEquals(listOf(INTERNET_HOST), repository.pinged)
+
+            repository.localNetworkAccess = true
+            advanceTimeBy(ObserveLatencyUseCase.INTERVAL_MILLIS + 1)
+            with(awaitItem()) {
+                assertFalse(isRouterBlocked)
+                assertEquals(listOf<Float?>(3f), router?.samples)
+            }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `nothing is blocked without a router to reach`() = runTest {
+        val repository = FakeLatencyRepository(mapOf(INTERNET_HOST to listOf(15f)))
+        repository.localNetworkAccess = false
+
+        val snapshots = ObserveLatencyUseCase(repository)(gatewayAddress = null).take(2).toList()
+
+        assertTrue(snapshots.none { it.isRouterBlocked })
     }
 }

@@ -21,4 +21,7 @@ interface PingDataSource {
 
     /** Times a TCP handshake with [host]; a refused connection still proves the host answered. */
     fun tcpConnect(host: String, port: Int, timeoutMillis: Int): EchoOutcome
+
+    /** `false` while Android blocks this app from the local network (Android 17+, until the user allows it). */
+    fun hasLocalNetworkAccess(): Boolean
 }

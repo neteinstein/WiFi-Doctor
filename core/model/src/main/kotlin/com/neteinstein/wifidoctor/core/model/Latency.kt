@@ -86,7 +86,21 @@ data class LatencyReport(val target: LatencyTarget, val host: String, val sample
     }
 }
 
-/** Live latency of the Wi-Fi connection. [router] is `null` when the router's address is unknown. */
-data class LatencySnapshot(val router: LatencyReport?, val internet: LatencyReport) {
+/**
+ * Live latency of the Wi-Fi connection. [router] is `null` when the router's address is unknown.
+ *
+ * @property isRouterBlocked Android blocks this app from devices on the local network, the router
+ *   included, until the user allows it (Android 17+); the router is not pinged meanwhile.
+ */
+data class LatencySnapshot(val router: LatencyReport?, val internet: LatencyReport, val isRouterBlocked: Boolean = false) {
     val reports: List<LatencyReport> get() = listOfNotNull(router, internet)
+
+    companion object {
+        /** Before the first probe: both targets known, no samples yet. */
+        fun empty(routerHost: String?, internetHost: String, isRouterBlocked: Boolean = false): LatencySnapshot = LatencySnapshot(
+            router = routerHost?.let { LatencyReport(LatencyTarget.ROUTER, it) },
+            internet = LatencyReport(LatencyTarget.INTERNET, internetHost),
+            isRouterBlocked = isRouterBlocked && routerHost != null,
+        )
+    }
 }

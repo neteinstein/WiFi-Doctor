@@ -1,14 +1,18 @@
 package com.neteinstein.wifidoctor.core.data.source
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructTimeval
+import androidx.core.content.ContextCompat
 import com.neteinstein.wifidoctor.core.model.ExcludeFromCoverage
 import java.io.FileDescriptor
 import java.io.IOException
@@ -26,7 +30,7 @@ import java.net.UnknownHostException
  * identifier and checksum and only hands this socket the replies meant for it.
  */
 @ExcludeFromCoverage
-internal class AndroidPingDataSource(context: Context) : PingDataSource {
+internal class AndroidPingDataSource(private val context: Context) : PingDataSource {
     private val connectivityManager: ConnectivityManager? = context.getSystemService(ConnectivityManager::class.java)
 
     override fun icmpEcho(host: String, sequence: Int, timeoutMillis: Int): EchoOutcome {
@@ -107,6 +111,9 @@ internal class AndroidPingDataSource(context: Context) : PingDataSource {
             }
         }
     }
+
+    override fun hasLocalNetworkAccess(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
 
     /** IP literals only, so this never performs a DNS lookup. */
     private fun resolve(host: String): InetAddress? = try {

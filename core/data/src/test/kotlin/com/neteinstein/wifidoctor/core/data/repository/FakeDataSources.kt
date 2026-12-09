@@ -16,6 +16,7 @@ class FakeWifiScanDataSource : WifiScanDataSource {
     var startScanAccepted = true
     var bands = WifiBand.entries.toSet()
     var startScanCalls = 0
+    var scanThrottleEnabled = true
 
     override fun hasScanPermission() = permissionGranted
 
@@ -29,6 +30,8 @@ class FakeWifiScanDataSource : WifiScanDataSource {
         startScanCalls++
         return startScanAccepted
     }
+
+    override fun isScanThrottleEnabled() = scanThrottleEnabled
 }
 
 class FakeConnectionDataSource : ConnectionDataSource {

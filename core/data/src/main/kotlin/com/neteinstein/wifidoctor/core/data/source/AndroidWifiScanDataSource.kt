@@ -83,6 +83,8 @@ internal class AndroidWifiScanDataSource(private val context: Context, private v
     @SuppressLint("MissingPermission")
     override fun startScan(): Boolean = hasScanPermission() && wifiManager.startScan()
 
+    override fun isScanThrottleEnabled(): Boolean = wifiManager.isScanThrottleEnabled
+
     @SuppressLint("MissingPermission") // Guarded by hasScanPermission().
     private fun readScanResults(): List<RawScanResult> {
         if (!hasScanPermission()) return emptyList()

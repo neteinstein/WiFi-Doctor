@@ -24,4 +24,5 @@ dependencies {
     kover(projects.feature.networks)
     kover(projects.feature.mynetworks)
     kover(projects.feature.settings)
+    kover(projects.feature.tracker)
 }

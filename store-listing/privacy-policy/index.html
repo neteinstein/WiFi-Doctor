@@ -29,6 +29,8 @@
 
 <p>The app requests Android&#x27;s <code>INTERNET</code> permission for one purpose. While the dashboard is on screen and you are connected to Wi-Fi, it sends a ping (an ICMP echo request whose payload is all zeros) once a second to your router and to <code>1.1.1.1</code>, a public server run by Cloudflare, and shows how long the replies take. If your phone does not allow pings, it instead opens and immediately closes a connection to port 80 of the same two addresses, without sending anything over it. These packets contain no information about you or your device. Like any connection, they reveal your public IP address to the server they reach.</p>
 
+<p>A pause button next to the ping stops it: while paused, nothing is sent, and the app remembers that choice when you open it again.</p>
+
 <p>The app sends nothing else. It contains no analytics, advertising, crash reporting or other third-party SDKs that collect data.</p>
 
 <h2>Speedtest and bufferbloat test</h2>
@@ -39,17 +41,20 @@
 
 <p>To draw the spectrum, the app asks Android for the list of nearby access points: network name (SSID), hardware address (BSSID), channel, channel width, signal strength, security type and Wi-Fi standard, plus the same details of the network you are connected to. This information is processed in memory, on your device, to compute channel congestion and recommendations. It is never written to storage, except for the networks you mark as yours (see below), and is discarded when the app closes.</p>
 
+<p>The signal tracker, which helps you walk towards one access point, uses the same scan results, or, for the network you are connected to, the signal strength Android reports for that connection. It sends nothing over the network. Its readings are kept in memory while the tracker is on screen and discarded when you leave it.</p>
+
 <h2>Permissions</h2>
 
 <ul>
   <li><code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>: Android only gives Wi-Fi scan results, and the name of the network you are connected to, to apps allowed precise location, on every Android version, and only while the phone&#x27;s Location setting is on. Nearby networks could in principle reveal where you are, which is why Android asks. The app never requests your location from the location services, and the scan results never leave your device.</li>
   <li><code>INTERNET</code>: only for the ping described above.</li>
+  <li><code>ACCESS_LOCAL_NETWORK</code> (shown by Android 17 and later as part of &quot;Nearby devices&quot;): Android asks before an app reaches devices on your home network. The app uses it only to ping your router. If you decline, the router ping is skipped and only the ping to <code>1.1.1.1</code> runs. The app does not look for or contact any other device on your network.</li>
   <li><code>ACCESS_WIFI_STATE</code>, <code>CHANGE_WIFI_STATE</code> and <code>ACCESS_NETWORK_STATE</code>: to read scan results, request a new scan and see which network you are connected to.</li>
 </ul>
 
 <h2>What the app stores</h2>
 
-<p>Only your settings (theme, dynamic colour and automatic scanning) and the networks you mark as yours (their name, or their hardware address for a hidden network), in the app&#x27;s private storage. If you have Android backup enabled, these are included in your device backup so they survive a phone change; Android, not the app, handles that backup under your Google account&#x27;s terms.</p>
+<p>Only your settings (theme, dynamic colour, automatic scanning and whether the ping is paused) and the networks you mark as yours (their name, or their hardware address for a hidden network), in the app&#x27;s private storage. If you have Android backup enabled, these are included in your device backup so they survive a phone change; Android, not the app, handles that backup under your Google account&#x27;s terms.</p>
 
 <h2>Children</h2>
 

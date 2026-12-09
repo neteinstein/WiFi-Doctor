@@ -40,6 +40,8 @@ import com.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute
 import com.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute
 import com.neteinstein.wifidoctor.feature.settings.SettingsRoute as SettingsScreenRoute
 import com.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute
+import com.neteinstein.wifidoctor.feature.tracker.SignalTrackerRoute as SignalTrackerScreenRoute
+import com.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute
 import com.neteinstein.wifidoctor.navigation.AppNavigator
 import com.neteinstein.wifidoctor.navigation.TopLevelDestination
 
@@ -87,6 +89,7 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                     DashboardScreenRoute(
                                         onOpenNetworks = { navigator.navigateTo(TopLevelDestination.NETWORKS) },
                                         onOpenMyNetworks = { navigator.navigateTo(TopLevelDestination.MY_NETWORKS) },
+                                        onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
                                     )
                                 }
                             }
@@ -100,7 +103,18 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                         }
                         entry<NetworkDetailRoute> { key ->
                             AnimatedScope {
-                                NetworkDetailScreenRoute(bssid = key.bssid, onBack = { navigator.goBack() })
+                                NetworkDetailScreenRoute(
+                                    bssid = key.bssid,
+                                    onBack = { navigator.goBack() },
+                                    onTrackSignal = { navigator.navigate(SignalTrackerRoute(key.bssid)) },
+                                )
+                            }
+                        }
+                        entry<SignalTrackerRoute> { key ->
+                            AnimatedScope {
+                                WifiPermissionGate {
+                                    SignalTrackerScreenRoute(bssid = key.bssid, onBack = { navigator.goBack() })
+                                }
                             }
                         }
                         entry<MyNetworksRoute> {

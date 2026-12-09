@@ -1,7 +1,15 @@
 package com.neteinstein.wifidoctor.feature.dashboard
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import com.neteinstein.wifidoctor.core.model.LatencyReport
@@ -15,6 +23,7 @@ import com.neteinstein.wifidoctor.core.screenshottesting.SampleNetworks
 import com.neteinstein.wifidoctor.core.screenshottesting.ScreenshotTest
 import com.neteinstein.wifidoctor.core.screenshottesting.TABLET
 import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
+import com.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -63,6 +72,27 @@ class DashboardScreenshotTest : ScreenshotTest() {
             onOpenNetworks = {},
             onTurnOnWifi = {},
         )
+    }
+
+    /** The ping card's three states, stacked: live, paused, and router blocked by Android 17 until allowed. */
+    @Test
+    fun pingCardStates() = snapshotLightAndDark("ping_card_states") {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                LatencyCard(SampleNetworks.latency, isPaused = false, onPausedChange = {}, onOpenSpeedTest = {}, onOpenBufferbloatTest = {})
+                LatencyCard(SampleNetworks.latency, isPaused = true, onPausedChange = {}, onOpenSpeedTest = {}, onOpenBufferbloatTest = {})
+                LatencyCard(
+                    latency = SampleNetworks.latency.copy(
+                        router = LatencyReport(LatencyTarget.ROUTER, "192.168.1.1"),
+                        isRouterBlocked = true,
+                    ),
+                    isPaused = false,
+                    onPausedChange = {},
+                    onOpenSpeedTest = {},
+                    onOpenBufferbloatTest = {},
+                )
+            }
+        }
     }
 
     @Test

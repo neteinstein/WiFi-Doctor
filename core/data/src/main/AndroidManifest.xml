@@ -12,6 +12,12 @@
         requires it for any socket, even one that never leaves the local network. No data is sent.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+        Android 17+ blocks traffic to devices on the local network, the router included, for apps
+        targeting API 37 until the user allows this. Only the router ping needs it; it is asked for
+        from the ping card, when the user can see why.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!--
         WifiManager#getScanResults and #startScan require precise location on every Android

@@ -26,6 +26,7 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
                     ?: defaults.themeMode,
                 useDynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: defaults.useDynamicColor,
                 autoScanEnabled = prefs[Keys.AUTO_SCAN] ?: defaults.autoScanEnabled,
+                pingPaused = prefs[Keys.PING_PAUSED] ?: defaults.pingPaused,
             )
         }
 
@@ -41,9 +42,14 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         dataStore.edit { it[Keys.AUTO_SCAN] = enabled }
     }
 
+    override suspend fun setPingPaused(paused: Boolean) {
+        dataStore.edit { it[Keys.PING_PAUSED] = paused }
+    }
+
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val AUTO_SCAN = booleanPreferencesKey("auto_scan")
+        val PING_PAUSED = booleanPreferencesKey("ping_paused")
     }
 }

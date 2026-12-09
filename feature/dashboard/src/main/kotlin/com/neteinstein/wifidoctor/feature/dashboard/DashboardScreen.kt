@@ -56,6 +56,7 @@ import com.neteinstein.wifidoctor.core.designsystem.component.ShimmerPlaceholder
 import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
+import com.neteinstein.wifidoctor.core.ui.component.rememberLocalNetworkAccessRequest
 import com.neteinstein.wifidoctor.feature.dashboard.component.BandSelector
 import com.neteinstein.wifidoctor.feature.dashboard.component.ChannelCongestionCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ConnectedNetworkCard
@@ -63,6 +64,7 @@ import com.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.OccupancyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ScanHeroCard
+import com.neteinstein.wifidoctor.feature.dashboard.component.SignalTrackerTile
 import com.neteinstein.wifidoctor.feature.dashboard.component.SpectrumCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.WifiDisabledBanner
 import org.koin.compose.viewmodel.koinViewModel
@@ -74,12 +76,14 @@ private val CONTENT_MAX_WIDTH = 1280.dp
 fun DashboardRoute(
     onOpenNetworks: () -> Unit,
     onOpenMyNetworks: () -> Unit,
+    onOpenSignalTracker: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val requestLocalNetworkAccess = rememberLocalNetworkAccessRequest()
 
     LifecycleStartEffect(viewModel) {
         viewModel.onStart()
@@ -104,6 +108,9 @@ fun DashboardRoute(
         onOpenMyNetworks = onOpenMyNetworks,
         onOpenSpeedTest = context::openSpeedTest,
         onOpenBufferbloatTest = { context.openUrl(BUFFERBLOAT_TEST_URL) },
+        onPingPausedChange = viewModel::setPingPaused,
+        onAllowLocalNetwork = requestLocalNetworkAccess,
+        onOpenSignalTracker = onOpenSignalTracker,
     )
 }
 
@@ -130,6 +137,9 @@ internal fun DashboardScreen(
     onOpenMyNetworks: () -> Unit = {},
     onOpenSpeedTest: () -> Unit = {},
     onOpenBufferbloatTest: () -> Unit = {},
+    onPingPausedChange: (Boolean) -> Unit = {},
+    onAllowLocalNetwork: () -> Unit = {},
+    onOpenSignalTracker: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -142,6 +152,9 @@ internal fun DashboardScreen(
         onOpenMyNetworks = onOpenMyNetworks,
         onOpenSpeedTest = onOpenSpeedTest,
         onOpenBufferbloatTest = onOpenBufferbloatTest,
+        onPingPausedChange = onPingPausedChange,
+        onAllowLocalNetwork = onAllowLocalNetwork,
+        onOpenSignalTracker = onOpenSignalTracker,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -200,6 +213,9 @@ private class DashboardActions(
     val onOpenMyNetworks: () -> Unit,
     val onOpenSpeedTest: () -> Unit,
     val onOpenBufferbloatTest: () -> Unit,
+    val onPingPausedChange: (Boolean) -> Unit,
+    val onAllowLocalNetwork: () -> Unit,
+    val onOpenSignalTracker: () -> Unit,
 )
 
 @Composable
@@ -241,6 +257,9 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                 state.latency?.let {
                     LatencyCard(
                         latency = it,
+                        isPaused = state.isPingPaused,
+                        onPausedChange = actions.onPingPausedChange,
+                        onAllowLocalNetwork = actions.onAllowLocalNetwork,
                         onOpenSpeedTest = actions.onOpenSpeedTest,
                         onOpenBufferbloatTest = actions.onOpenBufferbloatTest,
                     )
@@ -254,6 +273,7 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                     onOpen = actions.onOpenMyNetworks,
                 )
             }
+            EnterAnimation(index = 1) { SignalTrackerTile(onClick = actions.onOpenSignalTracker) }
             EnterAnimation(index = 2) {
                 BandSelector(bands = state.bands, selectedBand = state.selectedBand, onSelectBand = actions.onSelectBand)
             }

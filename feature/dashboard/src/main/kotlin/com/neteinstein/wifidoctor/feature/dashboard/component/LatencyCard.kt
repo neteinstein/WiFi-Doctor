@@ -1,5 +1,6 @@
 package com.neteinstein.wifidoctor.feature.dashboard.component
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,11 +24,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.NetworkCheck
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,21 +86,41 @@ private const val LIVE_PULSE_MILLIS = 900
 @Composable
 internal fun LatencyCard(
     latency: LatencySnapshot,
+    isPaused: Boolean,
+    onPausedChange: (Boolean) -> Unit,
     onOpenSpeedTest: () -> Unit,
     onOpenBufferbloatTest: () -> Unit,
     modifier: Modifier = Modifier,
+    onAllowLocalNetwork: () -> Unit = {},
 ) {
     WifiDoctorCard(modifier = modifier) {
         SectionHeader(
             title = stringResource(R.string.dashboard_latency_title),
-            subtitle = stringResource(R.string.dashboard_latency_subtitle),
-            trailing = { LiveBadge() },
+            subtitle = stringResource(if (isPaused) R.string.dashboard_latency_subtitle_paused else R.string.dashboard_latency_subtitle),
+            trailing = {
+                AnimatedContent(targetState = isPaused, label = "pingStatus") { paused -> if (paused) PausedBadge() else LiveBadge() }
+                Spacer(Modifier.width(4.dp))
+                PauseButton(isPaused = isPaused, onPausedChange = onPausedChange)
+            },
         )
         Spacer(Modifier.height(16.dp))
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LatencyColumn(target = LatencyTarget.ROUTER, report = latency.router, modifier = Modifier.weight(1f))
+            LatencyColumn(
+                target = LatencyTarget.ROUTER,
+                report = latency.router,
+                isPaused = isPaused,
+                onAllowLocalNetwork = onAllowLocalNetwork,
+                modifier = Modifier.weight(1f),
+                isBlocked = latency.isRouterBlocked,
+            )
             VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            LatencyColumn(target = LatencyTarget.INTERNET, report = latency.internet, modifier = Modifier.weight(1f))
+            LatencyColumn(
+                target = LatencyTarget.INTERNET,
+                report = latency.internet,
+                isPaused = isPaused,
+                onAllowLocalNetwork = onAllowLocalNetwork,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(16.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -156,9 +182,43 @@ private fun LiveBadge() {
     }
 }
 
+/** Stops or restarts the probes; the choice survives app restarts. */
 @Composable
-private fun LatencyColumn(target: LatencyTarget, report: LatencyReport?, modifier: Modifier = Modifier) {
+private fun PauseButton(isPaused: Boolean, onPausedChange: (Boolean) -> Unit) {
+    FilledTonalIconButton(onClick = { onPausedChange(!isPaused) }, modifier = Modifier.size(40.dp)) {
+        AnimatedContent(targetState = isPaused, label = "pauseIcon") { paused ->
+            Icon(
+                imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                contentDescription = stringResource(if (paused) R.string.dashboard_latency_resume else R.string.dashboard_latency_pause),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PausedBadge() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = stringResource(R.string.dashboard_latency_paused),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun LatencyColumn(
+    target: LatencyTarget,
+    report: LatencyReport?,
+    isPaused: Boolean,
+    onAllowLocalNetwork: () -> Unit,
+    modifier: Modifier = Modifier,
+    isBlocked: Boolean = false,
+) {
     val quality = report?.quality
+    // Frozen numbers keep their colour so they stay readable; only the "waiting" grey changes meaning.
     val color = quality.color()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -189,50 +249,72 @@ private fun LatencyColumn(target: LatencyTarget, report: LatencyReport?, modifie
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Row(verticalAlignment = Alignment.Bottom) {
-            val average = report?.averageMillis
-            if (average != null) {
-                AnimatedCounter(
-                    value = average.roundToInt(),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = color,
+        if (isBlocked) {
+            LocalNetworkBlocked(onAllow = onAllowLocalNetwork)
+        } else {
+            Row(verticalAlignment = Alignment.Bottom) {
+                val average = report?.averageMillis
+                if (average != null) {
+                    AnimatedCounter(
+                        value = average.roundToInt(),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = color,
+                    )
+                } else {
+                    Text("–", style = MaterialTheme.typography.headlineMedium, color = color)
+                }
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_latency_ms),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp),
                 )
-            } else {
-                Text("–", style = MaterialTheme.typography.headlineMedium, color = color)
             }
-            Spacer(Modifier.width(4.dp))
+            Pill(
+                text = stringResource(if (quality == null && isPaused) R.string.dashboard_latency_paused else quality.labelRes),
+                color = color,
+            )
+            Sparkline(
+                samples = report?.samples.orEmpty(),
+                color = color,
+                lostColor = WifiDoctorTheme.extendedColors.congestionSevere,
+                gridColor = WifiDoctorTheme.extendedColors.chartGrid,
+                modifier = Modifier.fillMaxWidth().height(40.dp),
+            )
             Text(
-                text = stringResource(R.string.dashboard_latency_ms),
-                style = MaterialTheme.typography.labelLarge,
+                text = when {
+                    quality == LatencyQuality.NO_REPLY && target == LatencyTarget.ROUTER -> stringResource(
+                        R.string.dashboard_latency_router_silent,
+                    )
+
+                    report == null || report.samples.isEmpty() -> stringResource(R.string.dashboard_latency_pending_details)
+
+                    else -> stringResource(
+                        R.string.dashboard_latency_details,
+                        report.jitterMillis?.let { stringResource(R.string.dashboard_latency_ms_value, it.roundToInt()) } ?: "–",
+                        report.lossPercent,
+                    )
+                },
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 6.dp),
             )
         }
-        Pill(text = stringResource(quality.labelRes), color = color)
-        Sparkline(
-            samples = report?.samples.orEmpty(),
-            color = color,
-            lostColor = WifiDoctorTheme.extendedColors.congestionSevere,
-            gridColor = WifiDoctorTheme.extendedColors.chartGrid,
-            modifier = Modifier.fillMaxWidth().height(40.dp),
-        )
-        Text(
-            text = when {
-                quality == LatencyQuality.NO_REPLY && target == LatencyTarget.ROUTER -> stringResource(
-                    R.string.dashboard_latency_router_silent,
-                )
+    }
+}
 
-                report == null || report.samples.isEmpty() -> stringResource(R.string.dashboard_latency_pending_details)
-
-                else -> stringResource(
-                    R.string.dashboard_latency_details,
-                    report.jitterMillis?.let { stringResource(R.string.dashboard_latency_ms_value, it.roundToInt()) } ?: "–",
-                    report.lossPercent,
-                )
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+/** Android 17+ keeps apps away from devices on the local network, the router included, until the user agrees. */
+@Composable
+private fun LocalNetworkBlocked(onAllow: () -> Unit) {
+    Text(
+        text = stringResource(R.string.dashboard_latency_router_blocked),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FilledTonalButton(onClick = onAllow, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+        Icon(Icons.Rounded.Lan, contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.dashboard_latency_allow))
     }
 }
 

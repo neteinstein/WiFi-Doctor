@@ -38,4 +38,5 @@
     <string name="network_detail_owned_title">This is my network</string>
     <string name="network_detail_owned_on">You control it, so WiFi Doctor suggests what to change on it.</string>
     <string name="network_detail_owned_off">Treated as a neighbour whose settings you can\'t change.</string>
+    <string name="network_detail_track_signal">Find this access point</string>
 </resources>

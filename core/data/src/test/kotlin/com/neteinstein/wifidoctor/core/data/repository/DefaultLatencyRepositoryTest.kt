@@ -3,7 +3,10 @@ package com.neteinstein.wifidoctor.core.data.repository
 import com.neteinstein.wifidoctor.core.data.source.EchoOutcome
 import com.neteinstein.wifidoctor.core.data.source.PingDataSource
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -22,6 +25,10 @@ class DefaultLatencyRepositoryTest {
             tcpPorts += port
             return tcp
         }
+
+        var localNetworkAccess = true
+
+        override fun hasLocalNetworkAccess(): Boolean = localNetworkAccess
     }
 
     @Test
@@ -50,5 +57,15 @@ class DefaultLatencyRepositoryTest {
 
         assertEquals(1, dataSource.icmpSequences.size)
         assertEquals(listOf(DefaultLatencyRepository.TCP_PORT, DefaultLatencyRepository.TCP_PORT), dataSource.tcpPorts)
+    }
+
+    @Test
+    fun `reports whether the local network is reachable`() {
+        val dataSource = FakePingDataSource(EchoOutcome.Timeout)
+        val repository = DefaultLatencyRepository(dataSource, Dispatchers.Unconfined)
+
+        assertTrue(repository.hasLocalNetworkAccess())
+        dataSource.localNetworkAccess = false
+        assertFalse(repository.hasLocalNetworkAccess())
     }
 }

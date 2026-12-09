@@ -21,3 +21,7 @@ class SetDynamicColorUseCase(private val repository: UserPreferencesRepository) 
 class SetAutoScanUseCase(private val repository: UserPreferencesRepository) {
     suspend operator fun invoke(enabled: Boolean) = repository.setAutoScan(enabled)
 }
+
+class SetPingPausedUseCase(private val repository: UserPreferencesRepository) {
+    suspend operator fun invoke(paused: Boolean) = repository.setPingPaused(paused)
+}

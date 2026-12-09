@@ -46,9 +46,10 @@ class OtherRepositoriesTest {
         repository.setThemeMode(ThemeMode.DARK)
         repository.setDynamicColor(true)
         repository.setAutoScan(false)
+        repository.setPingPaused(true)
 
         assertEquals(
-            UserPreferences(themeMode = ThemeMode.DARK, useDynamicColor = true, autoScanEnabled = false),
+            UserPreferences(themeMode = ThemeMode.DARK, useDynamicColor = true, autoScanEnabled = false, pingPaused = true),
             repository.preferences.first(),
         )
     }

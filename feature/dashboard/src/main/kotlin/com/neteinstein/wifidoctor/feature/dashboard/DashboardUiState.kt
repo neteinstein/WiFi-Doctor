@@ -32,6 +32,8 @@ data class DashboardUiState(
     val claimableConnectedKey: NetworkKey? = null,
     /** Live ping to the router and the internet; `null` while not connected to Wi-Fi. */
     val latency: LatencySnapshot? = null,
+    /** The user paused the ping: [latency] is frozen and nothing is sent. */
+    val isPingPaused: Boolean = false,
 ) {
     val supportedBands: Set<WifiBand> get() = bands.filter { it.isSupported }.map { it.band }.toSet()
 

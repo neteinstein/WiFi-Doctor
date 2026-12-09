@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -24,9 +25,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,11 +85,19 @@ private val CONTENT_MAX_WIDTH = 720.dp
 fun NetworkDetailRoute(
     bssid: String,
     onBack: () -> Unit,
+    onTrackSignal: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NetworkDetailViewModel = koinViewModel(key = bssid) { parametersOf(bssid) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NetworkDetailScreen(bssid = bssid, state = state, onBack = onBack, modifier = modifier, onOwnedChange = viewModel::setOwned)
+    NetworkDetailScreen(
+        bssid = bssid,
+        state = state,
+        onBack = onBack,
+        modifier = modifier,
+        onOwnedChange = viewModel::setOwned,
+        onTrackSignal = onTrackSignal,
+    )
 }
 
 @Composable
@@ -96,6 +107,7 @@ internal fun NetworkDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOwnedChange: (Boolean) -> Unit = {},
+    onTrackSignal: () -> Unit = {},
 ) {
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -131,7 +143,7 @@ internal fun NetworkDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        is NetworkDetailUiState.Content -> DetailContent(target, onOwnedChange)
+                        is NetworkDetailUiState.Content -> DetailContent(target, onOwnedChange, onTrackSignal)
                     }
                 }
             }
@@ -140,7 +152,7 @@ internal fun NetworkDetailScreen(
 }
 
 @Composable
-private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (Boolean) -> Unit) {
+private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (Boolean) -> Unit, onTrackSignal: () -> Unit) {
     val details = state.details
     val network = details.network
     Column(
@@ -160,7 +172,7 @@ private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (B
                 )
             }
         }
-        EnterAnimation(index = 0) { SignalHero(network) }
+        EnterAnimation(index = 0) { SignalHero(network, onTrackSignal) }
         EnterAnimation(index = 1) { OwnershipCard(isOwned = state.isOwned, onOwnedChange = onOwnedChange) }
         state.tips.forEach { tip ->
             AnimatedVisibility(visible = state.isOwned) { OptimizationTipCard(tip = tip, showNetworkName = false) }
@@ -219,7 +231,7 @@ private fun OwnershipCard(isOwned: Boolean, onOwnedChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun SignalHero(network: WifiNetwork) {
+private fun SignalHero(network: WifiNetwork, onTrackSignal: () -> Unit) {
     val strength = network.signalStrength
     WifiDoctorCard(modifier = Modifier.fillMaxWidth().sharedBoundsIfAvailable("network-card-${network.bssid}")) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -252,6 +264,12 @@ private fun SignalHero(network: WifiNetwork) {
                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(12.dp))
+            FilledTonalButton(onClick = onTrackSignal) {
+                Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.network_detail_track_signal))
+            }
         }
     }
 }

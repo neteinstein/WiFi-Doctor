@@ -96,9 +96,10 @@ class UseCasesTest {
         SetThemeModeUseCase(repository)(ThemeMode.DARK)
         SetDynamicColorUseCase(repository)(true)
         SetAutoScanUseCase(repository)(false)
+        SetPingPausedUseCase(repository)(true)
 
         assertEquals(
-            UserPreferences(themeMode = ThemeMode.DARK, useDynamicColor = true, autoScanEnabled = false),
+            UserPreferences(themeMode = ThemeMode.DARK, useDynamicColor = true, autoScanEnabled = false, pingPaused = true),
             ObserveUserPreferencesUseCase(repository)().first(),
         )
     }
