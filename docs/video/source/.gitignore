@@ -1,0 +1,6 @@
+# Built by scripts/prep_assets.py from the goldens, and render intermediates.
+assets/
+stills/
+*.wav
+*.mp4
+*.png
