@@ -4,12 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.model.networkKeyIn
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DashboardViewModel(
@@ -28,9 +36,13 @@ class DashboardViewModel(
     private val getChannelAdvice: GetChannelAdviceUseCase,
     private val requestScan: RequestScanUseCase,
     private val observePeriodicScan: ObservePeriodicScanUseCase,
+    observeOwnedNetworks: ObserveOwnedNetworksUseCase,
+    private val getOptimizationReport: GetOptimizationReportUseCase,
+    private val setNetworkOwned: SetNetworkOwnedUseCase,
 ) : ViewModel() {
     /** `null` until the user picks a band; until then we follow the connected network's band. */
     private val userSelectedBand = MutableStateFlow<WifiBand?>(null)
+    private val spectrumView = MutableStateFlow(SpectrumView())
     private val messageChannel = Channel<DashboardMessage>(Channel.BUFFERED)
     private var autoScanJob: Job? = null
 
@@ -39,8 +51,10 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = combine(
         observeScanState(),
         observeConnectedNetwork(),
+        observeOwnedNetworks(),
         userSelectedBand,
-    ) { scan, connected, userBand ->
+        spectrumView,
+    ) { scan, connected, owned, userBand, view ->
         val bands = WifiBand.entries.map { band ->
             BandSummary(
                 occupancy = calculateBandOccupancy(band, scan.networks),
@@ -52,6 +66,8 @@ class DashboardViewModel(
             ?: bands.filter { it.isSupported }.maxByOrNull { it.occupancy.networkCount }?.band
             ?: WifiBand.GHZ_2_4
         val selected = bands.first { it.band == selectedBand }
+        val report = getOptimizationReport(scan.networks, owned, scan.supportedBands)
+        val connectedKey = connected?.networkKeyIn(scan.networks)
         DashboardUiState(
             isLoading = !scan.hasResults,
             isScanning = scan.isScanning,
@@ -64,6 +80,15 @@ class DashboardViewModel(
             isSelectedBandSupported = selected.isSupported,
             connectedNetwork = connected,
             channelAdvice = getChannelAdvice(connected, scan.networks),
+            spectrumFilter = view.filter,
+            spectrumOverlays = SpectrumOverlays(
+                ownedBssids = report.ownedBssids,
+                bestChannels = bands.mapNotNull { band -> band.occupancy.recommendedChannel?.let { band.band to it } }.toMap(),
+                suggestedMoves = report.moves,
+                visible = view.layers,
+            ),
+            report = report,
+            claimableConnectedKey = connectedKey?.takeUnless { it in owned.keys },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DashboardUiState())
 
@@ -91,8 +116,24 @@ class DashboardViewModel(
         }
     }
 
+    /** Zooms the spectrum into [band] and makes it the band the detail cards describe. */
     fun selectBand(band: WifiBand) {
         userSelectedBand.value = band
+        spectrumView.update { it.copy(filter = band) }
+    }
+
+    /** Shows every band at once on the spectrum card. */
+    fun showAllBands() {
+        spectrumView.update { it.copy(filter = null) }
+    }
+
+    fun toggleLayer(layer: SpectrumLayer) {
+        spectrumView.update { view -> view.copy(layers = if (layer in view.layers) view.layers - layer else view.layers + layer) }
+    }
+
+    /** One-tap "this is my network" for the connected network. */
+    fun claimNetwork(key: NetworkKey) {
+        viewModelScope.launch { setNetworkOwned(key, owned = true) }
     }
 
     private fun ScanRequestResult.toMessage(): DashboardMessage? = when (this) {

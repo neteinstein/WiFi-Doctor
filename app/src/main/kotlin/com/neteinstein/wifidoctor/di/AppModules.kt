@@ -4,6 +4,7 @@ import com.neteinstein.wifidoctor.MainViewModel
 import com.neteinstein.wifidoctor.core.data.di.dataModule
 import com.neteinstein.wifidoctor.core.domain.di.domainModule
 import com.neteinstein.wifidoctor.feature.dashboard.di.dashboardModule
+import com.neteinstein.wifidoctor.feature.mynetworks.di.myNetworksModule
 import com.neteinstein.wifidoctor.feature.networks.di.networksModule
 import com.neteinstein.wifidoctor.feature.settings.di.settingsModule
 import org.koin.core.module.dsl.viewModelOf
@@ -19,6 +20,7 @@ val appModules = listOf(
     domainModule,
     dashboardModule,
     networksModule,
+    myNetworksModule,
     settingsModule,
     appModule,
 )

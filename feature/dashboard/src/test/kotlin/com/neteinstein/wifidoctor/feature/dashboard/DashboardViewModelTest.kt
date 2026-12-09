@@ -3,20 +3,27 @@ package com.neteinstein.wifidoctor.feature.dashboard
 import app.cash.turbine.test
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.UserPreferences
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
+import com.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.testing.FakeUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
 import com.neteinstein.wifidoctor.core.testing.MainDispatcherRule
 import com.neteinstein.wifidoctor.core.testing.collectInBackground
+import com.neteinstein.wifidoctor.core.testing.ownedSsids
 import com.neteinstein.wifidoctor.core.testing.testConnectedNetwork
 import com.neteinstein.wifidoctor.core.testing.testNetwork
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -37,6 +44,7 @@ class DashboardViewModelTest {
     private val scanRepository = FakeWifiScanRepository()
     private val connectionRepository = FakeConnectionRepository()
     private val preferencesRepository = FakeUserPreferencesRepository(UserPreferences(autoScanEnabled = true))
+    private val ownedRepository = FakeOwnedNetworksRepository()
     private val calculate = CalculateBandOccupancyUseCase()
 
     private val viewModel by lazy {
@@ -47,6 +55,9 @@ class DashboardViewModelTest {
             getChannelAdvice = GetChannelAdviceUseCase(calculate),
             requestScan = RequestScanUseCase(scanRepository),
             observePeriodicScan = ObservePeriodicScanUseCase(preferencesRepository, scanRepository),
+            observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
+            getOptimizationReport = GetOptimizationReportUseCase(),
+            setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
         )
     }
 
@@ -178,5 +189,78 @@ class DashboardViewModelTest {
         assertEquals(3, scanRepository.scanRequests)
         viewModel.onStop()
         assertNull(viewModel.uiState.value.channelAdvice)
+    }
+
+    @Test
+    fun `the spectrum shows every band with every layer until the user narrows it`() = runTest {
+        collectState()
+        scanRepository.emitNetworks(listOf(testNetwork()))
+
+        assertNull(viewModel.uiState.value.spectrumFilter)
+        assertEquals(SpectrumLayer.entries.toSet(), viewModel.uiState.value.spectrumOverlays.visible)
+        assertEquals(WifiBand.entries.toSet(), viewModel.uiState.value.supportedBands)
+
+        viewModel.selectBand(WifiBand.GHZ_5)
+        assertEquals(WifiBand.GHZ_5, viewModel.uiState.value.spectrumFilter)
+        assertEquals(WifiBand.GHZ_5, viewModel.uiState.value.selectedBand)
+
+        viewModel.showAllBands()
+        assertNull(viewModel.uiState.value.spectrumFilter)
+        assertEquals(WifiBand.GHZ_5, viewModel.uiState.value.selectedBand)
+    }
+
+    @Test
+    fun `layers toggle on and off`() = runTest {
+        collectState()
+
+        viewModel.toggleLayer(SpectrumLayer.CHANNEL_GUIDE)
+        assertFalse(SpectrumLayer.CHANNEL_GUIDE in viewModel.uiState.value.spectrumOverlays.visible)
+        assertTrue(SpectrumLayer.MY_NETWORKS in viewModel.uiState.value.spectrumOverlays.visible)
+
+        viewModel.toggleLayer(SpectrumLayer.CHANNEL_GUIDE)
+        assertTrue(SpectrumLayer.CHANNEL_GUIDE in viewModel.uiState.value.spectrumOverlays.visible)
+    }
+
+    @Test
+    fun `offers the connected network to claim and reports on it once claimed`() = runTest {
+        collectState()
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(bssid = "own", channel = 3)
+        scanRepository.emitNetworks(
+            listOf(
+                testNetwork(bssid = "own", channel = 3),
+                testNetwork(bssid = "n1", ssid = "Neighbour", channel = 1, rssiDbm = -45),
+                testNetwork(bssid = "n2", ssid = "Neighbour 2", channel = 6, rssiDbm = -45),
+            ),
+        )
+
+        val key = assertNotNull(viewModel.uiState.value.claimableConnectedKey)
+        assertEquals(NetworkKey.Ssid("Home"), key)
+        assertTrue(viewModel.uiState.value.report.networks.isEmpty())
+        assertTrue(viewModel.uiState.value.spectrumOverlays.ownedBssids.isEmpty())
+
+        viewModel.claimNetwork(key)
+
+        val state = viewModel.uiState.value
+        assertNull(state.claimableConnectedKey)
+        assertEquals(setOf("own"), state.spectrumOverlays.ownedBssids)
+        assertEquals(listOf("Home"), state.report.networks.map { it.group.name })
+        assertTrue(state.report.tips.isNotEmpty())
+        assertEquals(state.report.moves, state.spectrumOverlays.suggestedMoves)
+    }
+
+    @Test
+    fun `best channels are marked for every band with networks`() = runTest {
+        ownedRepository.ownedNetworks.value = ownedSsids("Home")
+        collectState()
+        scanRepository.emitNetworks(
+            listOf(
+                testNetwork(bssid = "a", channel = 1),
+                testNetwork(bssid = "b", band = WifiBand.GHZ_5, channel = 36),
+            ),
+        )
+
+        val best = viewModel.uiState.value.spectrumOverlays.bestChannels
+        assertNotNull(best[WifiBand.GHZ_2_4])
+        assertNotNull(best[WifiBand.GHZ_5])
     }
 }

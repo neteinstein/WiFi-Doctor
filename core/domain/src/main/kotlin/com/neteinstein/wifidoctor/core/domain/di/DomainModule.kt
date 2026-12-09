@@ -3,15 +3,19 @@ package com.neteinstein.wifidoctor.core.domain.di
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.FilterNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveBandOccupanciesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveUserPreferencesUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetAutoScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetDynamicColorUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.SetThemeModeUseCase
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
@@ -31,4 +35,8 @@ val domainModule = module {
     factoryOf(::SetThemeModeUseCase)
     factoryOf(::SetDynamicColorUseCase)
     factoryOf(::SetAutoScanUseCase)
+    factoryOf(::ObserveOwnedNetworksUseCase)
+    factoryOf(::SetNetworkOwnedUseCase)
+    factoryOf(::GetOptimizationReportUseCase)
+    factoryOf(::ObserveOptimizationReportUseCase)
 }

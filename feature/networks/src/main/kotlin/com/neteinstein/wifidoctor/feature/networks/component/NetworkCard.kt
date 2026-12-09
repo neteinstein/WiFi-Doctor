@@ -29,6 +29,7 @@ import com.neteinstein.wifidoctor.core.designsystem.theme.tabularNumbers
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.ui.R as CoreUiR
 import com.neteinstein.wifidoctor.core.ui.color
+import com.neteinstein.wifidoctor.core.ui.component.OwnedPill
 import com.neteinstein.wifidoctor.core.ui.displayName
 import com.neteinstein.wifidoctor.core.ui.labelRes
 import com.neteinstein.wifidoctor.core.ui.networkColor
@@ -37,7 +38,7 @@ import com.neteinstein.wifidoctor.core.ui.standardLabel
 import com.neteinstein.wifidoctor.feature.networks.R
 
 @Composable
-internal fun NetworkCard(network: WifiNetwork, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NetworkCard(network: WifiNetwork, onClick: () -> Unit, modifier: Modifier = Modifier, isOwned: Boolean = false) {
     val strength = network.signalStrength
     WifiDoctorCard(
         onClick = onClick,
@@ -78,6 +79,7 @@ internal fun NetworkCard(network: WifiNetwork, onClick: () -> Unit, modifier: Mo
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            if (isOwned) OwnedPill()
             Pill(text = stringResource(network.band.labelRes), color = network.band.color())
             Pill(text = stringResource(CoreUiR.string.core_ui_channel, network.channel), color = MaterialTheme.colorScheme.primary)
             Pill(

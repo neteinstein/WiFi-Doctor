@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.cash.turbine.test
 import com.neteinstein.wifidoctor.core.data.mapper.ConnectionInfoMapper
 import com.neteinstein.wifidoctor.core.data.source.RawConnectionInfo
+import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.ThemeMode
 import com.neteinstein.wifidoctor.core.model.UserPreferences
 import java.io.File
@@ -50,5 +51,23 @@ class OtherRepositoriesTest {
             UserPreferences(themeMode = ThemeMode.DARK, useDynamicColor = true, autoScanEnabled = false),
             repository.preferences.first(),
         )
+    }
+
+    @Test
+    fun `owned networks repository stores SSIDs and hidden BSSIDs`() = runTest {
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            File(temporaryFolder.root, "owned.preferences_pb")
+        }
+        val repository = DataStoreOwnedNetworksRepository(dataStore)
+
+        repository.ownedNetworks.test {
+            assertEquals(emptySet(), awaitItem().keys)
+            repository.setOwned(NetworkKey.Ssid("Home"), owned = true)
+            assertEquals(setOf(NetworkKey.Ssid("Home")), awaitItem().keys)
+            repository.setOwned(NetworkKey.HiddenBssid("AA:BB:CC:00:00:01"), owned = true)
+            assertEquals(setOf(NetworkKey.Ssid("Home"), NetworkKey.HiddenBssid("aa:bb:cc:00:00:01")), awaitItem().keys)
+            repository.setOwned(NetworkKey.Ssid("Home"), owned = false)
+            assertEquals(setOf(NetworkKey.HiddenBssid("aa:bb:cc:00:00:01")), awaitItem().keys)
+        }
     }
 }

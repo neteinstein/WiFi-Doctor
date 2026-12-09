@@ -42,4 +42,5 @@ include(":core:screenshot-testing")
 
 include(":feature:dashboard")
 include(":feature:networks")
+include(":feature:mynetworks")
 include(":feature:settings")

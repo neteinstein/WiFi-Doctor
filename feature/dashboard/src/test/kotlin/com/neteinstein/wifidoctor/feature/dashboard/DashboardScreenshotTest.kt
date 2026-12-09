@@ -4,18 +4,26 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
 import com.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.OptimizationReport
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.screenshottesting.SCREENSHOT_NOW_MILLIS
 import com.neteinstein.wifidoctor.core.screenshottesting.SampleNetworks
 import com.neteinstein.wifidoctor.core.screenshottesting.ScreenshotTest
 import com.neteinstein.wifidoctor.core.screenshottesting.TABLET
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 import org.junit.Test
 import org.robolectric.annotation.Config
 
 class DashboardScreenshotTest : ScreenshotTest() {
     private val calculate = CalculateBandOccupancyUseCase()
 
-    private fun state(selectedBand: WifiBand, isWifiEnabled: Boolean = true): DashboardUiState {
+    private fun state(
+        selectedBand: WifiBand,
+        isWifiEnabled: Boolean = true,
+        spectrumFilter: WifiBand? = null,
+        report: OptimizationReport = SampleNetworks.report(),
+    ): DashboardUiState {
         val networks = SampleNetworks.all
         val bands = WifiBand.entries.map { BandSummary(calculate(it, networks), isSupported = true) }
         return DashboardUiState(
@@ -28,6 +36,15 @@ class DashboardScreenshotTest : ScreenshotTest() {
             selectedOccupancy = bands.first { it.band == selectedBand }.occupancy,
             connectedNetwork = SampleNetworks.connected,
             channelAdvice = GetChannelAdviceUseCase(calculate)(SampleNetworks.connected, networks),
+            spectrumFilter = spectrumFilter,
+            spectrumOverlays = SpectrumOverlays(
+                ownedBssids = report.ownedBssids,
+                bestChannels = bands.mapNotNull { band -> band.occupancy.recommendedChannel?.let { band.band to it } }.toMap(),
+                suggestedMoves = report.moves,
+                visible = DashboardUiState.DEFAULT_LAYERS,
+            ),
+            report = report,
+            claimableConnectedKey = NetworkKey.Ssid("Home").takeUnless { report.hasOwnedNetworks },
         )
     }
 
@@ -47,7 +64,7 @@ class DashboardScreenshotTest : ScreenshotTest() {
     @Config(qualifiers = TABLET)
     fun dashboardTablet() = snapshotLightAndDark("dashboard_tablet") {
         DashboardScreen(
-            state = state(WifiBand.GHZ_5),
+            state = state(WifiBand.GHZ_5, spectrumFilter = WifiBand.GHZ_5),
             snackbarHostState = remember { SnackbarHostState() },
             onRefresh = {},
             onSelectBand = {},
@@ -72,6 +89,18 @@ class DashboardScreenshotTest : ScreenshotTest() {
     fun dashboardLoading() = snapshotLightAndDark("dashboard_loading") {
         DashboardScreen(
             state = DashboardUiState(),
+            snackbarHostState = remember { SnackbarHostState() },
+            onRefresh = {},
+            onSelectBand = {},
+            onOpenNetworks = {},
+            onTurnOnWifi = {},
+        )
+    }
+
+    @Test
+    fun dashboardNewUser() = snapshotLightAndDark("dashboard_new_user") {
+        DashboardScreen(
+            state = state(WifiBand.GHZ_2_4, spectrumFilter = WifiBand.GHZ_2_4, report = OptimizationReport.EMPTY),
             snackbarHostState = remember { SnackbarHostState() },
             onRefresh = {},
             onSelectBand = {},

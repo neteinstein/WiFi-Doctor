@@ -26,6 +26,7 @@ readonly SERIALIZABLE_ROUTES=(
     "com.neteinstein.wifidoctor.feature.dashboard.navigation.DashboardRoute"
     "com.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute"
     "com.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute\$Companion"
+    "com.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute"
     "com.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute"
 )
 

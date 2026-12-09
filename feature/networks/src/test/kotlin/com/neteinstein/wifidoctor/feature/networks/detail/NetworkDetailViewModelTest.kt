@@ -1,6 +1,14 @@
 package com.neteinstein.wifidoctor.feature.networks.detail
 
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.OptimizationTip
+import com.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
 import com.neteinstein.wifidoctor.core.testing.MainDispatcherRule
 import com.neteinstein.wifidoctor.core.testing.collectInBackground
@@ -18,8 +26,18 @@ class NetworkDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val scanRepository = FakeWifiScanRepository()
+    private val ownedRepository = FakeOwnedNetworksRepository()
 
-    private fun viewModel(bssid: String = "AA") = NetworkDetailViewModel(bssid, ObserveNetworkUseCase(scanRepository))
+    private fun viewModel(bssid: String = "AA") = NetworkDetailViewModel(
+        bssid = bssid,
+        observeNetwork = ObserveNetworkUseCase(scanRepository),
+        observeOptimizationReport = ObserveOptimizationReportUseCase(
+            observeScanState = ObserveScanStateUseCase(scanRepository),
+            observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
+            getOptimizationReport = GetOptimizationReportUseCase(),
+        ),
+        setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
+    )
 
     @Test
     fun `starts loading`() {
@@ -54,5 +72,38 @@ class NetworkDetailViewModelTest {
 
         scanRepository.emitNetworks(listOf(target))
         assertFalse(assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value).isOutOfRange)
+    }
+
+    @Test
+    fun `marking the network as owned brings in its tips`() = runTest {
+        val target = testNetwork(bssid = "aa", channel = 3)
+        val neighbour = testNetwork(bssid = "bb", ssid = "Neighbour", channel = 1)
+        scanRepository.emitNetworks(listOf(target, neighbour))
+        val viewModel = viewModel()
+        collectInBackground(viewModel.uiState)
+
+        val neighbourView = assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value)
+        assertFalse(neighbourView.isOwned)
+        assertTrue(neighbourView.tips.isEmpty())
+
+        viewModel.setOwned(true)
+
+        assertEquals(setOf(NetworkKey.Ssid("Home")), ownedRepository.ownedNetworks.value.keys)
+        val owned = assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value)
+        assertTrue(owned.isOwned)
+        assertEquals(setOf("aa"), owned.ownedBssids)
+        assertTrue(owned.tips.any { it is OptimizationTip.ChangeChannel })
+
+        viewModel.setOwned(false)
+        assertFalse(assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value).isOwned)
+        assertTrue(ownedRepository.ownedNetworks.value.isEmpty)
+    }
+
+    @Test
+    fun `ownership changes are ignored before the network is known`() = runTest {
+        val viewModel = viewModel()
+        viewModel.setOwned(true)
+
+        assertTrue(ownedRepository.ownedNetworks.value.isEmpty)
     }
 }

@@ -1,9 +1,12 @@
 package com.neteinstein.wifidoctor.core.testing
 
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
+import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
 import com.neteinstein.wifidoctor.core.model.ConnectedNetwork
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.OwnedNetworks
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.ThemeMode
 import com.neteinstein.wifidoctor.core.model.UserPreferences
@@ -40,4 +43,11 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setDynamicColor(enabled: Boolean) = preferences.update { it.copy(useDynamicColor = enabled) }
 
     override suspend fun setAutoScan(enabled: Boolean) = preferences.update { it.copy(autoScanEnabled = enabled) }
+}
+
+class FakeOwnedNetworksRepository(initial: OwnedNetworks = OwnedNetworks()) : OwnedNetworksRepository {
+    override val ownedNetworks = MutableStateFlow(initial)
+
+    override suspend fun setOwned(key: NetworkKey, owned: Boolean) =
+        ownedNetworks.update { OwnedNetworks(if (owned) it.keys + key else it.keys - key) }
 }

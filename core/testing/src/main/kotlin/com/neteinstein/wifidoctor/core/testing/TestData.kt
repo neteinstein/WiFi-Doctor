@@ -3,6 +3,8 @@ package com.neteinstein.wifidoctor.core.testing
 import com.neteinstein.wifidoctor.core.model.ChannelWidth
 import com.neteinstein.wifidoctor.core.model.ConnectedNetwork
 import com.neteinstein.wifidoctor.core.model.FrequencyRange
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.OwnedNetworks
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.WifiChannels
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
@@ -58,3 +60,6 @@ fun testConnectedNetwork(
     linkSpeedMbps = 866,
     standard = WifiStandard.WIFI_6,
 )
+
+/** Owned networks matching these SSIDs. */
+fun ownedSsids(vararg ssids: String): OwnedNetworks = OwnedNetworks(ssids.map { NetworkKey.Ssid(it) }.toSet())

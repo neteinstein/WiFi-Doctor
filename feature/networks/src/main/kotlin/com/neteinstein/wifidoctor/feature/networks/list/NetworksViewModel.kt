@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.neteinstein.wifidoctor.core.domain.usecase.FilterNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.NetworkFilter
 import com.neteinstein.wifidoctor.core.domain.usecase.NetworkSortOrder
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
@@ -27,6 +28,7 @@ class NetworksViewModel(
     private val filterNetworks: FilterNetworksUseCase,
     private val requestScan: RequestScanUseCase,
     private val observePeriodicScan: ObservePeriodicScanUseCase,
+    observeOwnedNetworks: ObserveOwnedNetworksUseCase,
 ) : ViewModel() {
     private val filter = MutableStateFlow(NetworkFilter())
     private val throttledChannel = Channel<Unit>(Channel.CONFLATED)
@@ -35,15 +37,17 @@ class NetworksViewModel(
     /** Emits when a user-initiated scan was throttled by the OS. */
     val scanThrottled: Flow<Unit> = throttledChannel.receiveAsFlow()
 
-    val uiState: StateFlow<NetworksUiState> = combine(observeScanState(), filter) { scan, filter ->
+    val uiState: StateFlow<NetworksUiState> = combine(observeScanState(), filter, observeOwnedNetworks()) { scan, filter, owned ->
         NetworksUiState(
             isLoading = !scan.hasResults,
             isScanning = scan.isScanning,
             filter = filter,
-            networks = filterNetworks(scan.networks, filter),
+            networks = filterNetworks(scan.networks, filter, owned),
             totalCount = scan.networks.size,
             countsByBand = WifiBand.entries.associateWith { band -> scan.networks.count { it.band == band } },
             lastUpdatedMillis = scan.lastUpdatedMillis,
+            ownedBssids = scan.networks.filter(owned::isOwned).mapTo(mutableSetOf()) { it.bssid },
+            hasOwnedNetworks = !owned.isEmpty,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), NetworksUiState())
 
@@ -68,6 +72,8 @@ class NetworksViewModel(
     fun onBandFilterChange(band: WifiBand?) = filter.update { it.copy(band = band) }
 
     fun onSortOrderChange(sortOrder: NetworkSortOrder) = filter.update { it.copy(sortOrder = sortOrder) }
+
+    fun onOwnedOnlyChange(ownedOnly: Boolean) = filter.update { it.copy(ownedOnly = ownedOnly) }
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

@@ -4,7 +4,11 @@ import androidx.compose.runtime.Immutable
 import com.neteinstein.wifidoctor.core.domain.usecase.ChannelAdvice
 import com.neteinstein.wifidoctor.core.model.BandOccupancy
 import com.neteinstein.wifidoctor.core.model.ConnectedNetwork
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.OptimizationReport
 import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 
 @Immutable
 data class DashboardUiState(
@@ -19,7 +23,22 @@ data class DashboardUiState(
     val isSelectedBandSupported: Boolean = true,
     val connectedNetwork: ConnectedNetwork? = null,
     val channelAdvice: ChannelAdvice? = null,
-)
+    /** Band shown by the spectrum card, or `null` for every band at once. */
+    val spectrumFilter: WifiBand? = null,
+    val spectrumOverlays: SpectrumOverlays = SpectrumOverlays(visible = DEFAULT_LAYERS),
+    val report: OptimizationReport = OptimizationReport.EMPTY,
+    /** The connected network, when the user has not claimed it yet: offered as a one-tap "this is mine". */
+    val claimableConnectedKey: NetworkKey? = null,
+) {
+    val supportedBands: Set<WifiBand> get() = bands.filter { it.isSupported }.map { it.band }.toSet()
+
+    companion object {
+        val DEFAULT_LAYERS = SpectrumLayer.entries.toSet()
+    }
+}
+
+/** What the user chose to see on the spectrum card. */
+internal data class SpectrumView(val filter: WifiBand? = null, val layers: Set<SpectrumLayer> = DashboardUiState.DEFAULT_LAYERS)
 
 @Immutable
 data class BandSummary(val occupancy: BandOccupancy, val isSupported: Boolean) {

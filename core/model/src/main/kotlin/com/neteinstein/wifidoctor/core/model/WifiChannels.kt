@@ -22,6 +22,9 @@ object WifiChannels {
     /** 5 GHz channels that do not require Dynamic Frequency Selection (radar detection). */
     val NON_DFS_5_GHZ = listOf(36, 40, 44, 48, 149, 153, 157, 161, 165)
 
+    private const val CHANNEL_NUMBER_STEP = 4
+    private const val UNII_3_FIRST_CHANNEL = 149
+
     private val CHANNELS_2_4_GHZ = (1..13).toList()
     private val CHANNELS_5_GHZ = (36..64 step 4) + (100..144 step 4) + (149..177 step 4)
     private val CHANNELS_6_GHZ = (1..233 step 4).toList()
@@ -68,4 +71,56 @@ object WifiChannels {
 
     /** Ranks 5 GHz channels: non-DFS channels are preferred because they never get kicked off by radar. */
     fun isDfs(channel: Int, band: WifiBand): Boolean = band == WifiBand.GHZ_5 && channel !in NON_DFS_5_GHZ
+
+    /**
+     * Every way an access point can place a channel of [widthMhz] on [band]: the 20 MHz channels it bonds,
+     * aligned as the standard requires, and the primary channel it would announce (a Preferred Scanning
+     * Channel on 6 GHz). On 2.4 GHz only 20 MHz on channel 1, 6 or 11 is offered: anything else overlaps.
+     */
+    fun channelBlocks(band: WifiBand, widthMhz: Int): List<ChannelBlock> {
+        if (band == WifiBand.GHZ_2_4) {
+            return if (widthMhz == CHANNEL_WIDTH_20_MHZ) NON_OVERLAPPING_2_4_GHZ.map { block(listOf(it), band) } else emptyList()
+        }
+        val size = widthMhz / CHANNEL_WIDTH_20_MHZ
+        if (size < 1) return emptyList()
+        return channelsFor(band)
+            .groupBy { channel ->
+                val base = blockBase(channel, band)
+                base to (channel - base) / CHANNEL_NUMBER_STEP / size
+            }
+            .values
+            .filter { it.size == size }
+            .map { block(it, band) }
+    }
+
+    private fun blockBase(channel: Int, band: WifiBand): Int = when {
+        band == WifiBand.GHZ_5 && channel >= UNII_3_FIRST_CHANNEL -> UNII_3_FIRST_CHANNEL
+        band == WifiBand.GHZ_5 -> CHANNELS_5_GHZ.first()
+        else -> CHANNELS_6_GHZ.first()
+    }
+
+    private fun block(channels: List<Int>, band: WifiBand): ChannelBlock {
+        val primary = if (band ==
+            WifiBand.GHZ_6
+        ) {
+            channels.firstOrNull { it in PREFERRED_SCANNING_6_GHZ } ?: channels.first()
+        } else {
+            channels.first()
+        }
+        val halfChannel = CHANNEL_WIDTH_20_MHZ / 2
+        return ChannelBlock(
+            band = band,
+            channels = channels,
+            primaryChannel = primary,
+            range = FrequencyRange(
+                frequencyFromChannel(channels.first(), band) - halfChannel,
+                frequencyFromChannel(channels.last(), band) + halfChannel,
+            ),
+        )
+    }
+}
+
+/** 20 MHz channels bonded into one channel, as an access point would configure them. */
+data class ChannelBlock(val band: WifiBand, val channels: List<Int>, val primaryChannel: Int, val range: FrequencyRange) {
+    val isDfs: Boolean get() = channels.any { WifiChannels.isDfs(it, band) }
 }

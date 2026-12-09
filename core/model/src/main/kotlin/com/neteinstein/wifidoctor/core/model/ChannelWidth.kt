@@ -15,4 +15,9 @@ enum class ChannelWidth(val segmentWidthMhz: Int, val segments: Int = 1) {
     ;
 
     val totalWidthMhz: Int get() = segmentWidthMhz * segments
+
+    companion object {
+        /** The contiguous width of [widthMhz] MHz, or `null` if there is none. */
+        fun ofMhz(widthMhz: Int): ChannelWidth? = entries.firstOrNull { it.segments == 1 && it.segmentWidthMhz == widthMhz }
+    }
 }

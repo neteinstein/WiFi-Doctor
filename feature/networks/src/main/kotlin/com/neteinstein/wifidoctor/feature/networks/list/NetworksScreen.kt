@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -19,12 +20,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.WifiFind
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,6 +93,7 @@ fun NetworksRoute(onNetworkClick: (bssid: String) -> Unit, modifier: Modifier = 
         onSortOrderChange = viewModel::onSortOrderChange,
         onNetworkClick = onNetworkClick,
         modifier = modifier,
+        onOwnedOnlyChange = viewModel::onOwnedOnlyChange,
     )
 }
 
@@ -103,6 +107,7 @@ internal fun NetworksScreen(
     onSortOrderChange: (NetworkSortOrder) -> Unit,
     onNetworkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onOwnedOnlyChange: (Boolean) -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -148,6 +153,8 @@ internal fun NetworksScreen(
                             total = state.totalCount,
                             counts = state.countsByBand,
                             onSelect = onBandFilterChange,
+                            ownedOnly = state.filter.ownedOnly.takeIf { state.hasOwnedNetworks },
+                            onOwnedOnlyChange = onOwnedOnlyChange,
                         )
                     }
                     when {
@@ -169,6 +176,7 @@ internal fun NetworksScreen(
                             NetworkCard(
                                 network = network,
                                 onClick = { onNetworkClick(network.bssid) },
+                                isOwned = network.bssid in state.ownedBssids,
                                 modifier = Modifier.animateItem(),
                             )
                         }
@@ -210,8 +218,28 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun BandFilters(selected: WifiBand?, total: Int, counts: Map<WifiBand, Int>, onSelect: (WifiBand?) -> Unit) {
+private fun BandFilters(
+    selected: WifiBand?,
+    total: Int,
+    counts: Map<WifiBand, Int>,
+    onSelect: (WifiBand?) -> Unit,
+    ownedOnly: Boolean?,
+    onOwnedOnlyChange: (Boolean) -> Unit,
+) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // `null` when the user owns no network: the filter would always be empty.
+        if (ownedOnly != null) {
+            item {
+                FilterChip(
+                    selected = ownedOnly,
+                    onClick = { onOwnedOnlyChange(!ownedOnly) },
+                    label = { Text(stringResource(R.string.networks_filter_mine)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Home, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+                    },
+                )
+            }
+        }
         item {
             FilterChip(
                 selected = selected == null,

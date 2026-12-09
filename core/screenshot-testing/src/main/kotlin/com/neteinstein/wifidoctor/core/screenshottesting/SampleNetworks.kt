@@ -1,10 +1,14 @@
 package com.neteinstein.wifidoctor.core.screenshottesting
 
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
 import com.neteinstein.wifidoctor.core.model.ChannelWidth
+import com.neteinstein.wifidoctor.core.model.OptimizationReport
+import com.neteinstein.wifidoctor.core.model.OwnedNetworks
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.model.WifiSecurity
 import com.neteinstein.wifidoctor.core.model.WifiStandard
+import com.neteinstein.wifidoctor.core.testing.ownedSsids
 import com.neteinstein.wifidoctor.core.testing.testConnectedNetwork
 import com.neteinstein.wifidoctor.core.testing.testNetwork
 
@@ -99,4 +103,10 @@ object SampleNetworks {
     )
 
     val connected = testConnectedNetwork(ssid = "Home", bssid = "a0:00:00:00:00:01", channel = 6, rssiDbm = -48)
+
+    /** The user's own router, one SSID per band; everything else is a neighbour. */
+    val owned: OwnedNetworks = ownedSsids("Home", "Home 5G", "Home 6E")
+
+    /** Optimisation advice for [owned] against the rest of the scan. */
+    fun report(owned: OwnedNetworks = this.owned): OptimizationReport = GetOptimizationReportUseCase()(all, owned, WifiBand.entries.toSet())
 }

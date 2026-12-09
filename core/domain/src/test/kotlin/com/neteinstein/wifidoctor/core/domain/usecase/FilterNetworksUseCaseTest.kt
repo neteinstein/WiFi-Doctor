@@ -1,6 +1,7 @@
 package com.neteinstein.wifidoctor.core.domain.usecase
 
 import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.testing.ownedSsids
 import com.neteinstein.wifidoctor.core.testing.testNetwork
 import kotlin.test.assertEquals
 import org.junit.Test
@@ -46,5 +47,15 @@ class FilterNetworksUseCaseTest {
             listOf("aa:02", "bb:03", "aa:01", "cc:04"),
             filter(networks, NetworkFilter(sortOrder = NetworkSortOrder.CHANNEL)).map { it.bssid },
         )
+    }
+
+    @Test
+    fun `owned-only keeps the user's networks`() {
+        val networks = listOf(testNetwork(bssid = "a", ssid = "Home"), testNetwork(bssid = "b", ssid = "Cafe"))
+
+        val result = FilterNetworksUseCase()(networks, NetworkFilter(ownedOnly = true), ownedSsids("Home"))
+
+        assertEquals(listOf("a"), result.map { it.bssid })
+        assertEquals(2, FilterNetworksUseCase()(networks, NetworkFilter(), ownedSsids("Home")).size)
     }
 }

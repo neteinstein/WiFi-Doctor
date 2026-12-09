@@ -22,5 +22,6 @@ dependencies {
     kover(projects.core.ui)
     kover(projects.feature.dashboard)
     kover(projects.feature.networks)
+    kover(projects.feature.mynetworks)
     kover(projects.feature.settings)
 }

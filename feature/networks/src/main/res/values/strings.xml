@@ -34,4 +34,8 @@
         <item quantity="other">%1$d networks share this spectrum</item>
     </plurals>
     <string name="network_detail_no_overlap">No other network shares this spectrum. Clean air!</string>
+    <string name="networks_filter_mine">Mine</string>
+    <string name="network_detail_owned_title">This is my network</string>
+    <string name="network_detail_owned_on">You control it, so WiFi Doctor suggests what to change on it.</string>
+    <string name="network_detail_owned_off">Treated as a neighbour whose settings you can\'t change.</string>
 </resources>

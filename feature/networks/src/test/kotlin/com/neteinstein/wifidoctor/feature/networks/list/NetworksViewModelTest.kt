@@ -3,15 +3,18 @@ package com.neteinstein.wifidoctor.feature.networks.list
 import app.cash.turbine.test
 import com.neteinstein.wifidoctor.core.domain.usecase.FilterNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.NetworkSortOrder
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import com.neteinstein.wifidoctor.core.domain.usecase.RequestScanUseCase
 import com.neteinstein.wifidoctor.core.model.ScanRequestResult
 import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.testing.FakeUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
 import com.neteinstein.wifidoctor.core.testing.MainDispatcherRule
 import com.neteinstein.wifidoctor.core.testing.collectInBackground
+import com.neteinstein.wifidoctor.core.testing.ownedSsids
 import com.neteinstein.wifidoctor.core.testing.testNetwork
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,12 +31,14 @@ class NetworksViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val scanRepository = FakeWifiScanRepository()
+    private val ownedRepository = FakeOwnedNetworksRepository()
     private val viewModel by lazy {
         NetworksViewModel(
             observeScanState = ObserveScanStateUseCase(scanRepository),
             filterNetworks = FilterNetworksUseCase(),
             requestScan = RequestScanUseCase(scanRepository),
             observePeriodicScan = ObservePeriodicScanUseCase(FakeUserPreferencesRepository(), scanRepository),
+            observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
         )
     }
 
@@ -95,5 +100,23 @@ class NetworksViewModelTest {
         viewModel.onStop()
         advanceTimeBy(ObservePeriodicScanUseCase.DEFAULT_INTERVAL_MILLIS * 2)
         assertEquals(2, scanRepository.scanRequests)
+    }
+
+    @Test
+    fun `marks owned networks and can show only those`() = runTest {
+        collectInBackground(viewModel.uiState)
+        scanRepository.emitNetworks(networks)
+        assertFalse(viewModel.uiState.value.hasOwnedNetworks)
+        assertTrue(viewModel.uiState.value.ownedBssids.isEmpty())
+
+        ownedRepository.ownedNetworks.value = ownedSsids("Bravo")
+        assertTrue(viewModel.uiState.value.hasOwnedNetworks)
+        assertEquals(setOf("b"), viewModel.uiState.value.ownedBssids)
+
+        viewModel.onOwnedOnlyChange(true)
+        assertEquals(listOf("b"), viewModel.uiState.value.networks.map { it.bssid })
+
+        viewModel.onOwnedOnlyChange(false)
+        assertEquals(3, viewModel.uiState.value.networks.size)
     }
 }

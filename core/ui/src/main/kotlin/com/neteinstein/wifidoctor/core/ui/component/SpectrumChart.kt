@@ -1,9 +1,6 @@
 package com.neteinstein.wifidoctor.core.ui.component
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
@@ -20,20 +17,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,24 +32,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import com.neteinstein.wifidoctor.core.designsystem.theme.WifiDoctorTheme
+import com.neteinstein.wifidoctor.core.model.OptimizationTip
 import com.neteinstein.wifidoctor.core.model.SignalStrength
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.WifiChannels
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.ui.R
 import com.neteinstein.wifidoctor.core.ui.labelRes
-import com.neteinstein.wifidoctor.core.ui.networkColor
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
-private const val EDGE_PADDING_MHZ = 8
 private val Y_AXIS_WIDTH = 34.dp
 private val X_AXIS_HEIGHT = 22.dp
 private val TOP_LABEL_SPACE = 22.dp
@@ -77,7 +64,9 @@ private fun WifiBand.minDpPerMhz(): Float = when (this) {
  * The classic Wi-Fi analyser view: every access point is drawn as a "hill" spanning the frequencies it
  * occupies, as tall as its signal is strong. Overlapping hills are interference.
  *
- * Hills grow in with a spring when the band changes and smoothly morph between scans.
+ * Hills grow in with a spring when the band changes and smoothly morph between scans. [overlays] add
+ * optional layers (the user's networks, the best channel, the band's layout, suggested moves), each of
+ * which fades in and out as it is toggled.
  */
 @Composable
 fun SpectrumChart(
@@ -85,32 +74,32 @@ fun SpectrumChart(
     networks: List<WifiNetwork>,
     modifier: Modifier = Modifier,
     highlightedBssid: String? = null,
+    overlays: SpectrumOverlays = SpectrumOverlays.NONE,
     chartHeight: Dp = 240.dp,
 ) {
-    val colors = SpectrumColors(
-        grid = WifiDoctorTheme.extendedColors.chartGrid,
-        axisLabel = MaterialTheme.colorScheme.onSurfaceVariant,
-        labelHalo = MaterialTheme.colorScheme.surface,
-        series = networks.associate { it.bssid to networkColor(it.bssid) },
-    )
+    val palette = spectrumPalette(networks)
     val labelStyle = MaterialTheme.typography.labelSmall
-    val ssidStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+    val ssidStyle = labelStyle.copy(color = MaterialTheme.colorScheme.onSurface)
+    val ownedStyle = ssidStyle.copy(fontWeight = FontWeight.Bold)
     val textMeasurer = rememberTextMeasurer()
     val levels = rememberAnimatedLevels(band, networks)
     val ssidLabels = networks.associate { it.bssid to (it.ssid.ifBlank { "•••" }) }
+    val moves = overlays.suggestedMoves.filter { it.network.band == band }
+    val alphas = layerAlphas(overlays, networks, moves)
+    val dfsLabel = stringResource(R.string.core_ui_spectrum_dfs)
     val description =
         pluralStringResource(R.plurals.core_ui_spectrum_description, networks.size, networks.size, stringResource(band.labelRes))
 
     Row(modifier = modifier.height(chartHeight).semantics { contentDescription = description }) {
         Canvas(modifier = Modifier.width(Y_AXIS_WIDTH).fillMaxHeight()) {
-            drawDbmAxis(textMeasurer, labelStyle.copy(color = colors.axisLabel))
+            drawDbmAxis(textMeasurer, labelStyle.copy(color = palette.axisLabel))
         }
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
             val spanMhz = band.spectrum.widthMhz + EDGE_PADDING_MHZ * 2
             val chartWidth = max(maxWidth, (spanMhz * band.minDpPerMhz()).dp)
             val scrollState = rememberScrollState()
             val density = LocalDensity.current
-            val focusMhz = focusFrequencyMhz(networks, highlightedBssid)
+            val focusMhz = focusFrequencyMhz(networks, highlightedBssid, overlays.ownedBssids)
             // Wide bands scroll: bring the network that matters into view once per band, not on every scan.
             LaunchedEffect(band, highlightedBssid, focusMhz == null) {
                 if (focusMhz == null) return@LaunchedEffect
@@ -127,11 +116,36 @@ fun SpectrumChart(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Canvas(modifier = Modifier.width(chartWidth).fillMaxHeight()) {
-                    val geometry = ChartGeometry(this, band)
-                    drawGrid(geometry, colors.grid)
-                    drawChannelAxis(geometry, band, textMeasurer, labelStyle.copy(color = colors.axisLabel))
-                    drawNetworks(geometry, networks, levels, colors, highlightedBssid)
-                    drawSsidLabels(geometry, networks, levels, ssidLabels, highlightedBssid, textMeasurer, ssidStyle, colors.labelHalo)
+                    val geometry = ChartGeometry.forBand(
+                        band = band,
+                        top = TOP_LABEL_SPACE.toPx(),
+                        bottom = size.height - X_AXIS_HEIGHT.toPx(),
+                        width = size.width,
+                    )
+                    drawChannelGuide(
+                        geometry,
+                        band,
+                        palette,
+                        alphas.guide,
+                        textMeasurer.measure(dfsLabel, labelStyle.copy(fontWeight = FontWeight.Bold)),
+                    )
+                    drawBestChannel(geometry, band, overlays.bestChannels[band], palette, alphas.best)
+                    drawGrid(geometry, palette.grid)
+                    drawChannelAxis(geometry, band, textMeasurer, labelStyle.copy(color = palette.axisLabel))
+                    drawHills(geometry, networks, levels, palette, highlightedBssid, overlays.ownedBssids, alphas.owned)
+                    drawSuggestedMoves(geometry, moves, levels, palette, alphas.moves, alphas.dashPhase)
+                    drawSsidLabels(
+                        geometry = geometry,
+                        networks = networks,
+                        levels = levels,
+                        labels = ssidLabels,
+                        highlightedBssid = highlightedBssid,
+                        textMeasurer = textMeasurer,
+                        style = ssidStyle,
+                        ownedStyle = ownedStyle,
+                        ownedBssids = if (alphas.owned > 0f) overlays.ownedBssids else emptySet(),
+                        halo = palette.labelHalo,
+                    )
                 }
             }
             // Qualified: inside the Row, the unqualified name resolves to the RowScope overload.
@@ -151,44 +165,27 @@ fun SpectrumChart(
     }
 }
 
-/** The highlighted network, else the strongest one: what the user most likely wants to see. */
-private fun focusFrequencyMhz(networks: List<WifiNetwork>, highlightedBssid: String?): Int? =
-    (networks.firstOrNull { it.bssid == highlightedBssid } ?: networks.maxByOrNull { it.rssiDbm })
-        ?.occupiedRanges
-        ?.firstOrNull()
-        ?.centerMhz
-
-private data class SpectrumColors(val grid: Color, val axisLabel: Color, val labelHalo: Color, val series: Map<String, Color>)
-
+/** Animated visibility of each overlay layer, shared by the band chart and the overview lanes. */
 @Composable
-private fun rememberAnimatedLevels(band: WifiBand, networks: List<WifiNetwork>): Map<String, Animatable<Float, AnimationVector1D>> {
-    val levels = remember(band) { mutableStateMapOf<String, Animatable<Float, AnimationVector1D>>() }
-    LaunchedEffect(band, networks) {
-        networks.forEachIndexed { index, network ->
-            val target = SignalStrength.quality(network.rssiDbm)
-            val animatable = levels.getOrPut(network.bssid) { Animatable(0f) }
-            launch {
-                // Stagger the very first appearance a little for a "growing" effect.
-                if (animatable.value == 0f) kotlinx.coroutines.delay(index.coerceAtMost(12) * 25L)
-                animatable.animateTo(target, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessVeryLow))
-            }
-        }
-    }
-    return levels
+internal fun layerAlphas(overlays: SpectrumOverlays, networks: List<WifiNetwork>, moves: List<OptimizationTip.Move>): LayerAlphas {
+    val hasOwned = networks.any { it.bssid in overlays.ownedBssids }
+    val owned by animateFloatAsState(if (overlays.isVisible(SpectrumLayer.MY_NETWORKS) && hasOwned) 1f else 0f, label = "ownedLayer")
+    val best by animateFloatAsState(if (overlays.isVisible(SpectrumLayer.BEST_CHANNELS)) 1f else 0f, label = "bestLayer")
+    val guide by animateFloatAsState(if (overlays.isVisible(SpectrumLayer.CHANNEL_GUIDE)) 1f else 0f, label = "guideLayer")
+    val showMoves = overlays.isVisible(SpectrumLayer.SUGGESTED_MOVES) && moves.isNotEmpty()
+    val movesAlpha by animateFloatAsState(if (showMoves) 1f else 0f, label = "movesLayer")
+    return LayerAlphas(owned = owned, best = best, guide = guide, moves = movesAlpha, dashPhase = rememberDashPhase(animate = showMoves))
 }
 
-private class ChartGeometry(scope: DrawScope, band: WifiBand) {
-    val startMhz = band.startFrequencyMhz - EDGE_PADDING_MHZ
-    val endMhz = band.endFrequencyMhz + EDGE_PADDING_MHZ
-    val top = with(scope) { TOP_LABEL_SPACE.toPx() }
-    val bottom = scope.size.height - with(scope) { X_AXIS_HEIGHT.toPx() }
-    val width = scope.size.width
-    val pxPerMhz = width / (endMhz - startMhz)
-
-    fun x(frequencyMhz: Int): Float = (frequencyMhz - startMhz) * pxPerMhz
-
-    fun y(level: Float): Float = bottom - (bottom - top) * level.coerceIn(0f, 1f)
-}
+/** The highlighted network, else the user's strongest, else the strongest: what the user most likely wants to see. */
+private fun focusFrequencyMhz(networks: List<WifiNetwork>, highlightedBssid: String?, ownedBssids: Set<String>): Int? = (
+    networks.firstOrNull { it.bssid == highlightedBssid }
+        ?: networks.filter { it.bssid in ownedBssids }.maxByOrNull { it.rssiDbm }
+        ?: networks.maxByOrNull { it.rssiDbm }
+    )
+    ?.occupiedRanges
+    ?.firstOrNull()
+    ?.centerMhz
 
 private fun DrawScope.drawDbmAxis(textMeasurer: TextMeasurer, style: TextStyle) {
     val top = TOP_LABEL_SPACE.toPx()
@@ -231,92 +228,4 @@ private fun DrawScope.drawChannelAxis(geometry: ChartGeometry, band: WifiBand, t
             drawText(layout, topLeft = Offset(x - layout.size.width / 2, geometry.bottom + 4.dp.toPx()))
         }
     }
-}
-
-private fun DrawScope.drawNetworks(
-    geometry: ChartGeometry,
-    networks: List<WifiNetwork>,
-    levels: Map<String, Animatable<Float, AnimationVector1D>>,
-    colors: SpectrumColors,
-    highlightedBssid: String?,
-) {
-    // Weakest first so the strongest networks are drawn on top.
-    networks.sortedBy { it.rssiDbm }.forEach { network ->
-        val level = levels[network.bssid]?.value ?: 0f
-        if (level <= 0f) return@forEach
-        val dimmed = highlightedBssid != null && highlightedBssid != network.bssid
-        val color = colors.series[network.bssid] ?: Color.Gray
-        val alpha = if (dimmed) 0.25f else 1f
-        network.occupiedRanges.forEach { range ->
-            val path = hillPath(geometry.x(range.startMhz), geometry.x(range.endMhz), geometry.y(level), geometry.bottom)
-            drawPath(
-                path = path,
-                brush = Brush.verticalGradient(
-                    colors = listOf(color.copy(alpha = 0.45f * alpha), color.copy(alpha = 0.04f * alpha)),
-                    startY = geometry.y(level),
-                    endY = geometry.bottom,
-                ),
-            )
-            drawPath(
-                path = path,
-                color = color.copy(alpha = alpha),
-                style = Stroke(width = if (network.bssid == highlightedBssid) 3.dp.toPx() else 1.8.dp.toPx()),
-            )
-        }
-    }
-}
-
-/** A trapezoid with smooth shoulders, the de-facto visual language of Wi-Fi analysers. */
-private fun hillPath(x0: Float, x1: Float, top: Float, bottom: Float): Path = Path().apply {
-    val width = x1 - x0
-    val shoulder = width * 0.18f
-    moveTo(x0, bottom)
-    cubicTo(x0 + shoulder * 0.6f, bottom, x0 + shoulder * 0.4f, top, x0 + shoulder * 1.4f, top)
-    lineTo(x1 - shoulder * 1.4f, top)
-    cubicTo(x1 - shoulder * 0.4f, top, x1 - shoulder * 0.6f, bottom, x1, bottom)
-    close()
-}
-
-private fun DrawScope.drawSsidLabels(
-    geometry: ChartGeometry,
-    networks: List<WifiNetwork>,
-    levels: Map<String, Animatable<Float, AnimationVector1D>>,
-    labels: Map<String, String>,
-    highlightedBssid: String?,
-    textMeasurer: TextMeasurer,
-    style: TextStyle,
-    halo: Color,
-) {
-    val placed = mutableListOf<Rect>()
-    val haloStroke = Stroke(width = 3.dp.toPx(), join = StrokeJoin.Round)
-    // Strongest networks get first pick of label space; overlapping labels are skipped to stay legible.
-    networks.sortedWith(compareByDescending<WifiNetwork> { it.bssid == highlightedBssid }.thenByDescending { it.rssiDbm })
-        .forEach { network ->
-            val level = levels[network.bssid]?.value ?: return@forEach
-            if (level <= 0.02f) return@forEach
-            val range = network.occupiedRanges.first()
-            val maxWidth = (geometry.x(range.endMhz) - geometry.x(range.startMhz)).coerceAtLeast(48.dp.toPx())
-            val layout = textMeasurer.measure(
-                text = labels[network.bssid].orEmpty(),
-                style = style,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxWidth.toInt()),
-            )
-            val centerX = geometry.x(range.centerMhz)
-            val topLeft = Offset(
-                (centerX - layout.size.width / 2).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f)),
-                geometry.y(level) - layout.size.height - 2.dp.toPx(),
-            )
-            val rect = Rect(topLeft, androidx.compose.ui.geometry.Size(layout.size.width.toFloat(), layout.size.height.toFloat()))
-            if (placed.none { it.overlaps(rect) }) {
-                placed += rect
-                val dimmed = highlightedBssid != null && highlightedBssid != network.bssid
-                val alpha = if (dimmed) 0.35f else 1f
-                // A halo in the card colour keeps the label legible over the hills' outlines.
-                drawText(layout, color = halo, topLeft = topLeft, alpha = alpha, drawStyle = haloStroke)
-                // Explicit Fill: a null drawStyle keeps the paint's last style, i.e. the halo's stroke.
-                drawText(layout, topLeft = topLeft, alpha = alpha, drawStyle = Fill)
-            }
-        }
 }

@@ -8,5 +8,7 @@ import org.koin.dsl.module
 
 val networksModule = module {
     viewModelOf(::NetworksViewModel)
-    viewModel { (bssid: String) -> NetworkDetailViewModel(bssid = bssid, observeNetwork = get()) }
+    viewModel { (bssid: String) ->
+        NetworkDetailViewModel(bssid = bssid, observeNetwork = get(), observeOptimizationReport = get(), setNetworkOwned = get())
+    }
 }

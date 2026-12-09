@@ -1,17 +1,25 @@
 # WiFi Doctor
 
 See exactly which radio frequencies every Wi-Fi network around you occupies on **2.4, 5 and 6 GHz**,
-how congested each channel is, and which channel would be quieter for your router.
+how congested each channel is, and what to change on your own router to make it faster.
 
 ## Features
 
-- **Spectrum dashboard**: per-band congestion gauges, an animated spectrum chart where every access
-  point is drawn over the frequencies it occupies (20 to 320 MHz, including 80+80 MHz), an occupancy
-  strip of the whole band and per-channel congestion bars with the recommended channel highlighted.
+- **Spectrum dashboard**: per-band congestion gauges, and an animated spectrum chart where every access
+  point is drawn over the frequencies it occupies (20 to 320 MHz, including 80+80 MHz). See every band
+  at once or filter to one, and switch overlays on and off: your networks, the best channel, the
+  non-overlapping channel guide (with DFS ranges) and suggested moves, previewed as dashed "ghost"
+  hills. An occupancy strip of the whole band and per-channel congestion bars complete the picture.
+- **My Wi-Fi**: tick the networks you control (your router, mesh or hotspot); everything else is a
+  neighbour whose settings are taken as fixed. WiFi Doctor then scores your setup and suggests exactly
+  what to change on your networks only: a quieter channel (planned so your own access points do not
+  collide), a narrower or wider channel width, stronger security, enabling a band, or moving the router
+  when the signal is weak. Your choice is stored on the device.
 - **Your connection**: the band, channel and signal of the network you are on, how busy that channel is
   and a quieter alternative when one exists.
-- **Networks**: searchable, filterable (band) and sortable (signal, name, channel) list; a detail page
-  with signal gauge, channel and frequency info, and the networks that overlap it.
+- **Networks**: searchable, filterable (band, yours) and sortable (signal, name, channel) list; a detail
+  page with signal gauge, channel and frequency info, the networks that overlap it, a "this is my
+  network" switch and, for your networks, the suggestions with their effect on the chart.
 - **Auto-scan** while the app is visible, within Android's scan throttling limits.
 - Material 3 with light and dark themes (optional dynamic colour), animations throughout,
   edge-to-edge, predictive back, adaptive navigation (bar on phones, rail on tablets).
@@ -26,9 +34,10 @@ See [AGENTS.md](AGENTS.md) for the architecture and conventions, and [CI_CD.md](
 pipeline.
 
 ```
-app ─┬─ feature:dashboard ─┐
-     ├─ feature:networks  ─┼─ core:ui ─ core:designsystem
-     ├─ feature:settings  ─┘     │
+app ─┬─ feature:dashboard  ─┐
+     ├─ feature:mynetworks ─┤
+     ├─ feature:networks   ─┼─ core:ui ─ core:designsystem
+     ├─ feature:settings   ─┘     │
      └─ core:data ─ core:domain ─ core:model
 ```
 

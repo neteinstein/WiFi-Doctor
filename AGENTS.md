@@ -30,14 +30,15 @@ module's build file.
 
 ```
 app                    Application, MainActivity, navigation shell, Koin start-up
-feature/dashboard      Spectrum dashboard (band gauges, spectrum chart, channel congestion)
+feature/dashboard      Spectrum dashboard (band gauges, all-bands spectrum with overlays, channel congestion)
+feature/mynetworks     "My Wi-Fi": pick the networks the user controls, score and optimisation tips
 feature/networks       Network list (search, filter, sort) and network detail
 feature/settings       Theme, dynamic colour, auto-scan
 core/model             Pure Kotlin domain models (WifiBand, WifiChannels, WifiNetwork, …)
 core/domain            Pure Kotlin repository interfaces + use cases
 core/data              Repository implementations, Android Wi-Fi data sources, mappers, DataStore
 core/designsystem      Theme (colours, type, shapes, motion) and generic animated components
-core/ui                Domain-aware shared UI (SpectrumChart, permission gate, model → label/colour)
+core/ui                Domain-aware shared UI (SpectrumChart + overlays, BandsOverview, tip cards, permission gate)
 core/testing           Fakes, test data builders, MainDispatcherRule, flow helpers
 core/screenshot-testing Robolectric + Roborazzi base class (`ScreenshotTest`) and sample networks
 ```
@@ -65,7 +66,11 @@ Dependency rules (enforced by module dependencies, keep them that way):
 ### Use cases and repositories
 
 - One use case per class, named `<Verb><Noun>UseCase`, exposing `operator fun invoke`. Use cases hold
-  business rules (occupancy scoring, channel recommendation, filtering) and are pure.
+  business rules (occupancy scoring, channel recommendation, filtering, optimisation) and are pure.
+- Interference is scored in one place (`Interference` in `core:domain`), shared by band occupancy and
+  the optimisation engine, so the dashboard and the tips never disagree about how busy a channel is.
+- Only networks the user owns (`OwnedNetworks`, keyed by SSID, or BSSID when hidden) get suggestions;
+  every other network is fixed interference. Keep that rule in `GetOptimizationReportUseCase`.
 - Repositories are interfaces in `core:domain` and implementations in `core:data`. They expose
   `Flow`/`StateFlow` for observable data and `suspend` functions for one-shot actions.
 - Inject a `TimeProvider` / dispatcher instead of calling `System.currentTimeMillis()` or hard-coding

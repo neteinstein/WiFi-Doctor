@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.neteinstein.wifidoctor.core.designsystem.theme.WifiDoctorTheme
 import com.neteinstein.wifidoctor.core.model.CongestionLevel
 import com.neteinstein.wifidoctor.core.model.SignalStrength
+import com.neteinstein.wifidoctor.core.model.TipImpact
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.model.WifiSecurity
@@ -114,4 +115,23 @@ fun WifiNetwork.displayName(): String = if (isHidden) stringResource(R.string.co
 fun networkColor(bssid: String): Color {
     val palette = WifiDoctorTheme.extendedColors.chartPalette
     return palette[bssid.hashCode().absoluteValue % palette.size]
+}
+
+@get:StringRes
+val TipImpact.labelRes: Int
+    get() = when (this) {
+        TipImpact.HIGH -> R.string.core_ui_impact_high
+        TipImpact.MEDIUM -> R.string.core_ui_impact_medium
+        TipImpact.LOW -> R.string.core_ui_impact_low
+    }
+
+@Composable
+@ReadOnlyComposable
+fun TipImpact.color(): Color {
+    val colors = WifiDoctorTheme.extendedColors
+    return when (this) {
+        TipImpact.HIGH -> colors.congestionSevere
+        TipImpact.MEDIUM -> colors.congestionModerate
+        TipImpact.LOW -> colors.band5
+    }
 }

@@ -32,6 +32,8 @@ import com.neteinstein.wifidoctor.core.ui.LocalSharedTransitionScope
 import com.neteinstein.wifidoctor.core.ui.component.WifiPermissionGate
 import com.neteinstein.wifidoctor.feature.dashboard.DashboardRoute as DashboardScreenRoute
 import com.neteinstein.wifidoctor.feature.dashboard.navigation.DashboardRoute
+import com.neteinstein.wifidoctor.feature.mynetworks.MyNetworksRoute as MyNetworksScreenRoute
+import com.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute
 import com.neteinstein.wifidoctor.feature.networks.detail.NetworkDetailRoute as NetworkDetailScreenRoute
 import com.neteinstein.wifidoctor.feature.networks.list.NetworksRoute as NetworksScreenRoute
 import com.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute
@@ -82,7 +84,10 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                         entry<DashboardRoute> {
                             AnimatedScope {
                                 WifiPermissionGate {
-                                    DashboardScreenRoute(onOpenNetworks = { navigator.navigateTo(TopLevelDestination.NETWORKS) })
+                                    DashboardScreenRoute(
+                                        onOpenNetworks = { navigator.navigateTo(TopLevelDestination.NETWORKS) },
+                                        onOpenMyNetworks = { navigator.navigateTo(TopLevelDestination.MY_NETWORKS) },
+                                    )
                                 }
                             }
                         }
@@ -96,6 +101,11 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                         entry<NetworkDetailRoute> { key ->
                             AnimatedScope {
                                 NetworkDetailScreenRoute(bssid = key.bssid, onBack = { navigator.goBack() })
+                            }
+                        }
+                        entry<MyNetworksRoute> {
+                            AnimatedScope {
+                                WifiPermissionGate { MyNetworksScreenRoute() }
                             }
                         }
                         entry<SettingsRoute> {

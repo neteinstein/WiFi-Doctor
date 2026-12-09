@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.neteinstein.wifidoctor.core.data.mapper.ConnectionInfoMapper
 import com.neteinstein.wifidoctor.core.data.mapper.ScanResultMapper
+import com.neteinstein.wifidoctor.core.data.repository.DataStoreOwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.data.repository.DataStoreUserPreferencesRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultConnectionRepository
 import com.neteinstein.wifidoctor.core.data.repository.DefaultWifiScanRepository
@@ -14,6 +15,7 @@ import com.neteinstein.wifidoctor.core.data.source.AndroidWifiScanDataSource
 import com.neteinstein.wifidoctor.core.data.source.ConnectionDataSource
 import com.neteinstein.wifidoctor.core.data.source.WifiScanDataSource
 import com.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
+import com.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
 import com.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import com.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
 import com.neteinstein.wifidoctor.core.domain.time.TimeProvider
@@ -55,4 +57,5 @@ val dataModule = module {
     }
     single<ConnectionRepository> { DefaultConnectionRepository(get(), get(), get(ApplicationScope)) }
     single<UserPreferencesRepository> { DataStoreUserPreferencesRepository(get()) }
+    single<OwnedNetworksRepository> { DataStoreOwnedNetworksRepository(get()) }
 }

@@ -2,6 +2,7 @@ package com.neteinstein.wifidoctor.feature.networks.detail
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,10 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -39,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,11 +58,15 @@ import com.neteinstein.wifidoctor.core.designsystem.component.SectionHeader
 import com.neteinstein.wifidoctor.core.designsystem.component.WifiDoctorCard
 import com.neteinstein.wifidoctor.core.designsystem.theme.tabularNumbers
 import com.neteinstein.wifidoctor.core.domain.usecase.NetworkWithNeighbours
+import com.neteinstein.wifidoctor.core.model.OptimizationTip
 import com.neteinstein.wifidoctor.core.model.SignalStrength
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
 import com.neteinstein.wifidoctor.core.ui.R as CoreUiR
 import com.neteinstein.wifidoctor.core.ui.color
+import com.neteinstein.wifidoctor.core.ui.component.OptimizationTipCard
 import com.neteinstein.wifidoctor.core.ui.component.SpectrumChart
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 import com.neteinstein.wifidoctor.core.ui.displayName
 import com.neteinstein.wifidoctor.core.ui.labelRes
 import com.neteinstein.wifidoctor.core.ui.networkColor
@@ -77,11 +86,17 @@ fun NetworkDetailRoute(
     viewModel: NetworkDetailViewModel = koinViewModel(key = bssid) { parametersOf(bssid) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NetworkDetailScreen(bssid = bssid, state = state, onBack = onBack, modifier = modifier)
+    NetworkDetailScreen(bssid = bssid, state = state, onBack = onBack, modifier = modifier, onOwnedChange = viewModel::setOwned)
 }
 
 @Composable
-internal fun NetworkDetailScreen(bssid: String, state: NetworkDetailUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NetworkDetailScreen(
+    bssid: String,
+    state: NetworkDetailUiState,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onOwnedChange: (Boolean) -> Unit = {},
+) {
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -116,7 +131,7 @@ internal fun NetworkDetailScreen(bssid: String, state: NetworkDetailUiState, onB
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        is NetworkDetailUiState.Content -> DetailContent(target)
+                        is NetworkDetailUiState.Content -> DetailContent(target, onOwnedChange)
                     }
                 }
             }
@@ -125,7 +140,7 @@ internal fun NetworkDetailScreen(bssid: String, state: NetworkDetailUiState, onB
 }
 
 @Composable
-private fun DetailContent(state: NetworkDetailUiState.Content) {
+private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (Boolean) -> Unit) {
     val details = state.details
     val network = details.network
     Column(
@@ -146,8 +161,12 @@ private fun DetailContent(state: NetworkDetailUiState.Content) {
             }
         }
         EnterAnimation(index = 0) { SignalHero(network) }
-        EnterAnimation(index = 1) { InfoCard(network) }
-        EnterAnimation(index = 2) {
+        EnterAnimation(index = 1) { OwnershipCard(isOwned = state.isOwned, onOwnedChange = onOwnedChange) }
+        state.tips.forEach { tip ->
+            AnimatedVisibility(visible = state.isOwned) { OptimizationTipCard(tip = tip, showNetworkName = false) }
+        }
+        EnterAnimation(index = 2) { InfoCard(network) }
+        EnterAnimation(index = 3) {
             WifiDoctorCard(contentPadding = 16.dp) {
                 SectionHeader(
                     title = stringResource(R.string.network_detail_spectrum_title),
@@ -158,11 +177,44 @@ private fun DetailContent(state: NetworkDetailUiState.Content) {
                     band = network.band,
                     networks = details.bandNetworks,
                     highlightedBssid = network.bssid,
+                    overlays = SpectrumOverlays(
+                        ownedBssids = state.ownedBssids,
+                        suggestedMoves = state.tips.filterIsInstance<OptimizationTip.Move>(),
+                        visible = setOf(SpectrumLayer.MY_NETWORKS, SpectrumLayer.SUGGESTED_MOVES),
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
-        EnterAnimation(index = 3) { InterferenceCard(details) }
+        EnterAnimation(index = 4) { InterferenceCard(details) }
+    }
+}
+
+/** Whether the user controls this network: only then does WiFi Doctor suggest changing its settings. */
+@Composable
+private fun OwnershipCard(isOwned: Boolean, onOwnedChange: (Boolean) -> Unit) {
+    val container by animateColorAsState(
+        if (isOwned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        label = "ownershipCard",
+    )
+    WifiDoctorCard(
+        containerColor = container,
+        contentPadding = 16.dp,
+        modifier = Modifier.toggleable(value = isOwned, role = Role.Switch, onValueChange = onOwnedChange),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(stringResource(R.string.network_detail_owned_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(if (isOwned) R.string.network_detail_owned_on else R.string.network_detail_owned_off),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // The whole card toggles; the switch only mirrors the state.
+            Switch(checked = isOwned, onCheckedChange = null)
+        }
     }
 }
 

@@ -82,6 +82,7 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.feature.dashboard)
     implementation(projects.feature.networks)
+    implementation(projects.feature.mynetworks)
     implementation(projects.feature.settings)
 
     implementation(libs.androidx.activity.compose)

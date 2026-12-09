@@ -3,5 +3,6 @@
     <string name="app_name">WiFi Doctor</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_networks">Networks</string>
+    <string name="nav_my_networks">My Wi-Fi</string>
     <string name="nav_settings">Settings</string>
 </resources>

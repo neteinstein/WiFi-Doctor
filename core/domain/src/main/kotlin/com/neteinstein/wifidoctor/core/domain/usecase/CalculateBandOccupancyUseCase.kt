@@ -5,7 +5,6 @@ import com.neteinstein.wifidoctor.core.model.ChannelOccupancy
 import com.neteinstein.wifidoctor.core.model.CongestionLevel
 import com.neteinstein.wifidoctor.core.model.FrequencyRange
 import com.neteinstein.wifidoctor.core.model.OccupiedSegment
-import com.neteinstein.wifidoctor.core.model.SignalStrength
 import com.neteinstein.wifidoctor.core.model.WifiBand
 import com.neteinstein.wifidoctor.core.model.WifiChannels
 import com.neteinstein.wifidoctor.core.model.WifiNetwork
@@ -13,12 +12,8 @@ import com.neteinstein.wifidoctor.core.model.WifiNetwork
 /**
  * Analyses which frequencies of a band are occupied and how congested each channel is.
  *
- * Each network contributes interference to every 20 MHz channel it overlaps, weighted by:
- *  - the fraction of the channel it covers, and
- *  - its received signal strength (a -30 dBm neighbour hurts far more than a -90 dBm one).
- *
- * The weighted sum is normalised against [SATURATION_SCORE], the point at which a channel is
- * considered fully saturated.
+ * Each network contributes interference to every 20 MHz channel it overlaps, weighted by the fraction
+ * of the channel it covers and by its signal strength (see [Interference]).
  */
 class CalculateBandOccupancyUseCase {
     operator fun invoke(band: WifiBand, allNetworks: List<WifiNetwork>): BandOccupancy {
@@ -50,15 +45,11 @@ class CalculateBandOccupancyUseCase {
     private fun channelOccupancy(channel: Int, band: WifiBand, networks: List<WifiNetwork>, isRecommendable: Boolean): ChannelOccupancy {
         val range = WifiChannels.channelRange(channel, band)
         val overlapping = networks.filter { it.overlaps(range) }
-        val score = overlapping.sumOf { network ->
-            val coverage = network.overlapMhz(range).toDouble() / range.widthMhz
-            coverage * signalWeight(network.rssiDbm)
-        }
         return ChannelOccupancy(
             channel = channel,
             range = range,
             networkCount = overlapping.size,
-            congestion = (score / SATURATION_SCORE).toFloat().coerceIn(0f, 1f),
+            congestion = Interference.congestion(range, overlapping),
             strongestRssiDbm = overlapping.maxOfOrNull { it.rssiDbm },
             isRecommendable = isRecommendable,
         )
@@ -99,15 +90,7 @@ class CalculateBandOccupancyUseCase {
         }
     }
 
-    private fun signalWeight(rssiDbm: Int): Double = SignalStrength.quality(rssiDbm).toDouble().let { it * it + MIN_SIGNAL_WEIGHT }
-
     private companion object {
-        /** Weighted interference at which a channel is considered completely saturated. */
-        const val SATURATION_SCORE = 2.5
-
-        /** Even barely audible networks add some contention (they still share airtime). */
-        const val MIN_SIGNAL_WEIGHT = 0.1
-
         /** Channels whose congestion differs by less than 1/SCORE_BUCKETS are considered equivalent. */
         const val SCORE_BUCKETS = 20
     }

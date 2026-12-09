@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,10 +53,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.neteinstein.wifidoctor.core.designsystem.component.AuroraBackground
 import com.neteinstein.wifidoctor.core.designsystem.component.EnterAnimation
 import com.neteinstein.wifidoctor.core.designsystem.component.ShimmerPlaceholder
+import com.neteinstein.wifidoctor.core.model.NetworkKey
 import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import com.neteinstein.wifidoctor.feature.dashboard.component.BandSelector
 import com.neteinstein.wifidoctor.feature.dashboard.component.ChannelCongestionCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ConnectedNetworkCard
+import com.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.OccupancyCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.ScanHeroCard
 import com.neteinstein.wifidoctor.feature.dashboard.component.SpectrumCard
@@ -66,7 +70,12 @@ private val TWO_PANE_MIN_WIDTH = 840.dp
 private val CONTENT_MAX_WIDTH = 1280.dp
 
 @Composable
-fun DashboardRoute(onOpenNetworks: () -> Unit, modifier: Modifier = Modifier, viewModel: DashboardViewModel = koinViewModel()) {
+fun DashboardRoute(
+    onOpenNetworks: () -> Unit,
+    onOpenMyNetworks: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -88,6 +97,10 @@ fun DashboardRoute(onOpenNetworks: () -> Unit, modifier: Modifier = Modifier, vi
         onOpenNetworks = onOpenNetworks,
         onTurnOnWifi = { context.startActivity(Intent(Settings.Panel.ACTION_WIFI)) },
         modifier = modifier,
+        onSelectSpectrumFilter = { band -> if (band == null) viewModel.showAllBands() else viewModel.selectBand(band) },
+        onToggleLayer = viewModel::toggleLayer,
+        onClaimNetwork = viewModel::claimNetwork,
+        onOpenMyNetworks = onOpenMyNetworks,
     )
 }
 
@@ -107,7 +120,21 @@ internal fun DashboardScreen(
     onOpenNetworks: () -> Unit,
     onTurnOnWifi: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectSpectrumFilter: (WifiBand?) -> Unit = {},
+    onToggleLayer: (SpectrumLayer) -> Unit = {},
+    onClaimNetwork: (NetworkKey) -> Unit = {},
+    onOpenMyNetworks: () -> Unit = {},
 ) {
+    val actions = DashboardActions(
+        onRefresh = onRefresh,
+        onSelectBand = onSelectBand,
+        onOpenNetworks = onOpenNetworks,
+        onTurnOnWifi = onTurnOnWifi,
+        onSelectSpectrumFilter = onSelectSpectrumFilter,
+        onToggleLayer = onToggleLayer,
+        onClaimNetwork = onClaimNetwork,
+        onOpenMyNetworks = onOpenMyNetworks,
+    )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -145,21 +172,28 @@ internal fun DashboardScreen(
                 if (state.isLoading) {
                     DashboardLoading(state, onRefresh)
                 } else {
-                    DashboardContent(state, onRefresh, onSelectBand, onOpenNetworks, onTurnOnWifi)
+                    DashboardContent(state, actions)
                 }
             }
         }
     }
 }
 
+/** Every user action of the dashboard, grouped so the content composables stay readable. */
+@Immutable
+private class DashboardActions(
+    val onRefresh: () -> Unit,
+    val onSelectBand: (WifiBand) -> Unit,
+    val onOpenNetworks: () -> Unit,
+    val onTurnOnWifi: () -> Unit,
+    val onSelectSpectrumFilter: (WifiBand?) -> Unit,
+    val onToggleLayer: (SpectrumLayer) -> Unit,
+    val onClaimNetwork: (NetworkKey) -> Unit,
+    val onOpenMyNetworks: () -> Unit,
+)
+
 @Composable
-private fun DashboardContent(
-    state: DashboardUiState,
-    onRefresh: () -> Unit,
-    onSelectBand: (WifiBand) -> Unit,
-    onOpenNetworks: () -> Unit,
-    onTurnOnWifi: () -> Unit,
-) {
+private fun DashboardContent(state: DashboardUiState, actions: DashboardActions) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val twoPane = maxWidth >= TWO_PANE_MIN_WIDTH
         val scroll = rememberScrollState()
@@ -171,7 +205,7 @@ private fun DashboardContent(
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
-                WifiDisabledBanner(onTurnOnWifi = onTurnOnWifi)
+                WifiDisabledBanner(onTurnOnWifi = actions.onTurnOnWifi)
             }
             EnterAnimation(index = 0) {
                 ScanHeroCard(
@@ -179,7 +213,7 @@ private fun DashboardContent(
                     isScanning = state.isScanning,
                     isLoading = state.isLoading,
                     lastUpdatedMillis = state.lastUpdatedMillis,
-                    onScan = onRefresh,
+                    onScan = actions.onRefresh,
                 )
             }
             AnimatedVisibility(
@@ -190,15 +224,29 @@ private fun DashboardContent(
                 state.connectedNetwork?.let { ConnectedNetworkCard(network = it, advice = state.channelAdvice) }
             }
             EnterAnimation(index = 1) {
-                BandSelector(bands = state.bands, selectedBand = state.selectedBand, onSelectBand = onSelectBand)
+                MyWifiCard(
+                    report = state.report,
+                    claimableKey = state.claimableConnectedKey,
+                    onClaim = actions.onClaimNetwork,
+                    onOpen = actions.onOpenMyNetworks,
+                )
+            }
+            EnterAnimation(index = 2) {
+                BandSelector(bands = state.bands, selectedBand = state.selectedBand, onSelectBand = actions.onSelectBand)
             }
         }
         val analysis: @Composable ColumnScope.() -> Unit = {
-            EnterAnimation(index = 2) {
-                SpectrumCard(occupancy = state.selectedOccupancy, isBandSupported = state.isSelectedBandSupported)
+            EnterAnimation(index = 3) {
+                SpectrumCard(
+                    bands = state.bands,
+                    filter = state.spectrumFilter,
+                    overlays = state.spectrumOverlays,
+                    onSelectFilter = actions.onSelectSpectrumFilter,
+                    onToggleLayer = actions.onToggleLayer,
+                )
             }
-            EnterAnimation(index = 3) { OccupancyCard(occupancy = state.selectedOccupancy) }
-            EnterAnimation(index = 4) { ChannelCongestionCard(occupancy = state.selectedOccupancy) }
+            EnterAnimation(index = 4) { OccupancyCard(occupancy = state.selectedOccupancy) }
+            EnterAnimation(index = 5) { ChannelCongestionCard(occupancy = state.selectedOccupancy) }
         }
 
         Column(
@@ -217,7 +265,7 @@ private fun DashboardContent(
                 overview()
                 analysis()
             }
-            FilledTonalButton(onClick = onOpenNetworks, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            FilledTonalButton(onClick = actions.onOpenNetworks, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(R.string.dashboard_see_all_networks))
                 Spacer(Modifier.size(8.dp))
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))

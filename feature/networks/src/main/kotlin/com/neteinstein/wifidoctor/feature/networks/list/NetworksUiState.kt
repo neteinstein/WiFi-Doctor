@@ -14,4 +14,7 @@ data class NetworksUiState(
     val totalCount: Int = 0,
     val countsByBand: Map<WifiBand, Int> = emptyMap(),
     val lastUpdatedMillis: Long? = null,
+    val ownedBssids: Set<String> = emptySet(),
+    /** Whether the user marked any network as theirs, which enables the "Mine" filter. */
+    val hasOwnedNetworks: Boolean = false,
 )
