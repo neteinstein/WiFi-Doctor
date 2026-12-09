@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_ui_band_2_4">2.4 GHz</string>
+    <string name="core_ui_band_5">5 GHz</string>
+    <string name="core_ui_band_6">6 GHz</string>
+
+    <string name="core_ui_congestion_none">Empty</string>
+    <string name="core_ui_congestion_low">Quiet</string>
+    <string name="core_ui_congestion_moderate">Moderate</string>
+    <string name="core_ui_congestion_high">Busy</string>
+    <string name="core_ui_congestion_severe">Congested</string>
+
+    <string name="core_ui_signal_excellent">Excellent</string>
+    <string name="core_ui_signal_good">Good</string>
+    <string name="core_ui_signal_fair">Fair</string>
+    <string name="core_ui_signal_weak">Weak</string>
+    <string name="core_ui_signal_unusable">Unusable</string>
+
+    <string name="core_ui_security_open">Open</string>
+    <string name="core_ui_security_owe">Enhanced Open</string>
+    <string name="core_ui_security_wep">WEP</string>
+    <string name="core_ui_security_wpa">WPA</string>
+    <string name="core_ui_security_wpa2">WPA2</string>
+    <string name="core_ui_security_wpa3">WPA3</string>
+    <string name="core_ui_security_enterprise">Enterprise</string>
+
+    <string name="core_ui_standard_generation">Wi-Fi %1$d</string>
+    <string name="core_ui_standard_6e">Wi-Fi 6E</string>
+    <string name="core_ui_standard_legacy">Legacy</string>
+    <string name="core_ui_standard_unknown">Unknown</string>
+
+    <string name="core_ui_hidden_network">Hidden network</string>
+    <string name="core_ui_dbm">%1$d dBm</string>
+    <string name="core_ui_mhz">%1$d MHz</string>
+    <string name="core_ui_frequency_range">%1$d – %2$d MHz</string>
+    <string name="core_ui_channel">Ch %1$d</string>
+    <string name="core_ui_channel_long">Channel %1$d</string>
+
+    <string name="core_ui_updated_just_now">Updated just now</string>
+    <plurals name="core_ui_updated_seconds_ago">
+        <item quantity="one">Updated %1$d second ago</item>
+        <item quantity="other">Updated %1$d seconds ago</item>
+    </plurals>
+    <plurals name="core_ui_updated_minutes_ago">
+        <item quantity="one">Updated %1$d minute ago</item>
+        <item quantity="other">Updated %1$d minutes ago</item>
+    </plurals>
+
+    <plurals name="core_ui_spectrum_description">
+        <item quantity="one">Spectrum chart showing %1$d network on the %2$s band</item>
+        <item quantity="other">Spectrum chart showing %1$d networks on the %2$s band</item>
+    </plurals>
+    <string name="core_ui_spectrum_empty">No networks on this band</string>
+    <string name="core_ui_spectrum_dfs" translatable="false">DFS</string>
+
+    <plurals name="core_ui_overview_networks">
+        <item quantity="one">%1$d network</item>
+        <item quantity="other">%1$d networks</item>
+    </plurals>
+    <string name="core_ui_overview_unsupported">Not supported by this device</string>
+    <string name="core_ui_overview_lane_description">%1$s band, %2$s. Opens the band.</string>
+
+    <string name="core_ui_owned">Yours</string>
+
+    <string name="core_ui_impact_high">High impact</string>
+    <string name="core_ui_impact_medium">Medium impact</string>
+    <string name="core_ui_impact_low">Low impact</string>
+
+    <string name="core_ui_tip_network">%1$s · %2$s</string>
+    <string name="core_ui_tip_placement">Ch %1$d · %2$d MHz · %3$s</string>
+    <string name="core_ui_tip_becomes">becomes</string>
+
+    <string name="core_ui_tip_channel_title">Move %1$s to channel %2$d</string>
+    <string name="core_ui_tip_channel_congestion">Neighbouring networks crowd channel %1$d. Channel %2$d is much quieter, so your devices wait less for airtime and get more speed.</string>
+    <string name="core_ui_tip_channel_overlapping">On 2.4 GHz only channels 1, 6 and 11 don\'t overlap. Channel %1$d straddles two of them and collides with the networks on both.</string>
+    <string name="core_ui_tip_channel_own">Your network %1$s uses the same spectrum, so the two slow each other down. Channel %2$d keeps them apart.</string>
+    <string name="core_ui_tip_channel_dfs">Channel %1$d is a DFS channel: when the router detects radar it must leave, dropping every device for about a minute. Channel %2$d is just as quiet and never has to.</string>
+
+    <string name="core_ui_tip_narrow_title">Narrow %1$s to %2$d MHz</string>
+    <string name="core_ui_tip_widen_title">Widen %1$s to %2$d MHz</string>
+    <string name="core_ui_tip_narrow_2_4_body">A %1$d MHz channel covers most of the 2.4 GHz band and collides with almost every neighbour. 20 MHz on channel %2$d is faster in practice and kinder to everyone.</string>
+    <string name="core_ui_tip_narrow_body">%1$d MHz needs a wide stretch of quiet spectrum, and there is none here. %2$d MHz on channel %3$d avoids the busiest neighbours.</string>
+    <string name="core_ui_tip_widen_body">The spectrum around channel %1$d is clean. %2$d MHz there roughly doubles peak speed for devices that support it.</string>
+
+    <string name="core_ui_tip_security_open_title">Protect %1$s with a password</string>
+    <string name="core_ui_tip_security_open_body">Anyone nearby can join an open network and see unencrypted traffic. Turn on WPA3, or WPA2/WPA3 for older devices, in your router\'s settings.</string>
+    <string name="core_ui_tip_security_weak_title">Upgrade %1$s from %2$s</string>
+    <string name="core_ui_tip_security_weak_body">%1$s can be cracked in minutes. Switch to WPA3, or WPA2/WPA3 if older devices must still connect.</string>
+    <string name="core_ui_tip_security_wpa3_title">Turn on WPA3 for %1$s</string>
+    <string name="core_ui_tip_security_wpa3_body">Your router is Wi-Fi 6 or newer, so it supports WPA3, which resists password guessing. WPA2/WPA3 mode keeps older devices connected.</string>
+
+    <string name="core_ui_tip_band_title">Turn on %1$s for %2$s</string>
+    <string name="core_ui_tip_band_body">Your network only uses 2.4 GHz, the most crowded band. If your router has a %1$s radio, enable it (or band steering): it is much faster near the router.</string>
+
+    <string name="core_ui_tip_weak_title">%1$s is weak here</string>
+    <string name="core_ui_tip_weak_body">%1$d dBm where you are. Settings can\'t fix distance: move the router somewhere central and high, away from walls and appliances, or add a mesh node.</string>
+
+    <string name="core_ui_tip_upgrade_title">%1$s runs on Wi-Fi 4 or older</string>
+    <string name="core_ui_tip_upgrade_body">Wi-Fi 6 routers are several times faster and cope much better with many devices. Consider upgrading when you can.</string>
+
+    <string name="core_ui_permission_title">Let\'s look at the airwaves</string>
+    <string name="core_ui_permission_message_nearby">WiFi Doctor needs the Nearby devices permission to discover the Wi-Fi networks around you. Your location is never derived, stored or shared.</string>
+    <string name="core_ui_permission_message_location">On this Android version, scanning for Wi-Fi networks requires location access, and location services must be turned on. WiFi Doctor never stores or shares your location.</string>
+    <string name="core_ui_permission_grant">Allow access</string>
+    <string name="core_ui_permission_open_settings">Open app settings</string>
+    <string name="core_ui_permission_denied">Permission denied. You can grant it from the app settings.</string>
+    <string name="core_ui_permission_point_scan">See every network around you</string>
+    <string name="core_ui_permission_point_spectrum">Find out which frequencies are crowded</string>
+    <string name="core_ui_permission_point_channel">Pick the cleanest channel for your router</string>
+</resources>

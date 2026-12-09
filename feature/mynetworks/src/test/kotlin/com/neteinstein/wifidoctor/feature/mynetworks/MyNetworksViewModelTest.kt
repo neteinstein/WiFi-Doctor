@@ -1,0 +1,125 @@
+package com.neteinstein.wifidoctor.feature.mynetworks
+
+import com.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
+import com.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import com.neteinstein.wifidoctor.core.model.NetworkKey
+import com.neteinstein.wifidoctor.core.model.UserPreferences
+import com.neteinstein.wifidoctor.core.model.WifiBand
+import com.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
+import com.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
+import com.neteinstein.wifidoctor.core.testing.FakeUserPreferencesRepository
+import com.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
+import com.neteinstein.wifidoctor.core.testing.MainDispatcherRule
+import com.neteinstein.wifidoctor.core.testing.collectInBackground
+import com.neteinstein.wifidoctor.core.testing.ownedSsids
+import com.neteinstein.wifidoctor.core.testing.testConnectedNetwork
+import com.neteinstein.wifidoctor.core.testing.testNetwork
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MyNetworksViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val scanRepository = FakeWifiScanRepository()
+    private val connectionRepository = FakeConnectionRepository()
+    private val ownedRepository = FakeOwnedNetworksRepository()
+    private val preferencesRepository = FakeUserPreferencesRepository(UserPreferences(autoScanEnabled = true))
+
+    private val viewModel by lazy {
+        MyNetworksViewModel(
+            observeScanState = ObserveScanStateUseCase(scanRepository),
+            observeConnectedNetwork = ObserveConnectedNetworkUseCase(connectionRepository),
+            observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
+            getOptimizationReport = GetOptimizationReportUseCase(),
+            setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
+            observePeriodicScan = ObservePeriodicScanUseCase(preferencesRepository, scanRepository),
+        )
+    }
+
+    private val networks = listOf(
+        testNetwork(bssid = "h24", ssid = "Home", channel = 3, rssiDbm = -40),
+        testNetwork(bssid = "h5", ssid = "Home", band = WifiBand.GHZ_5, channel = 36, rssiDbm = -50),
+        testNetwork(bssid = "n1", ssid = "Neighbour", channel = 1, rssiDbm = -60),
+        testNetwork(bssid = "n2", ssid = "Cafe", channel = 11, rssiDbm = -70),
+    )
+
+    @Test
+    fun `lists every network as a candidate until the user claims one`() = runTest {
+        collectInBackground(viewModel.uiState)
+        assertTrue(viewModel.uiState.value.isLoading)
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(bssid = "n1", ssid = null)
+        scanRepository.emitNetworks(networks)
+
+        with(viewModel.uiState.value) {
+            assertFalse(isLoading)
+            assertFalse(report.hasOwnedNetworks)
+            assertEquals(listOf("Neighbour", "Home", "Cafe"), candidates.map { it.group.name })
+            assertEquals(NetworkKey.Ssid("Neighbour"), connectedKey)
+            assertEquals("Neighbour", assertNotNull(connectedCandidate).group.name)
+            assertEquals(listOf(true, false, false), candidates.map { it.isConnected })
+            assertEquals(2, candidates.first { it.group.name == "Home" }.group.radios.size)
+            assertEquals(setOf(WifiBand.GHZ_2_4, WifiBand.GHZ_5), bandNetworks.keys)
+        }
+    }
+
+    @Test
+    fun `claiming a network moves it into the report with tips`() = runTest {
+        collectInBackground(viewModel.uiState)
+        scanRepository.emitNetworks(networks)
+
+        viewModel.setOwned(NetworkKey.Ssid("Home"), owned = true)
+
+        with(viewModel.uiState.value) {
+            assertEquals(listOf("Home"), report.networks.map { it.group.name })
+            assertEquals(listOf("Neighbour", "Cafe"), candidates.map { it.group.name })
+            assertTrue(report.tips.isNotEmpty())
+            assertTrue(report.score < 100)
+            assertNull(connectedCandidate)
+        }
+
+        viewModel.setOwned(NetworkKey.Ssid("Home"), owned = false)
+        assertFalse(viewModel.uiState.value.report.hasOwnedNetworks)
+        assertEquals(3, viewModel.uiState.value.candidates.size)
+    }
+
+    @Test
+    fun `owned networks out of range stay listed so they can be released`() = runTest {
+        ownedRepository.ownedNetworks.value = ownedSsids("Cottage")
+        collectInBackground(viewModel.uiState)
+        scanRepository.emitNetworks(networks)
+
+        val cottage = viewModel.uiState.value.report.networks.single()
+        assertEquals("Cottage", cottage.group.name)
+        assertFalse(cottage.group.isInRange)
+        assertTrue(cottage.tips.isEmpty())
+    }
+
+    @Test
+    fun `scans periodically only while started`() = runTest {
+        viewModel.onStart()
+        viewModel.onStart()
+        assertEquals(2, scanRepository.scanRequests)
+
+        advanceTimeBy(ObservePeriodicScanUseCase.DEFAULT_INTERVAL_MILLIS + 1)
+        assertEquals(3, scanRepository.scanRequests)
+
+        viewModel.onStop()
+        advanceTimeBy(ObservePeriodicScanUseCase.DEFAULT_INTERVAL_MILLIS * 3)
+        assertEquals(3, scanRepository.scanRequests)
+    }
+}

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_title">WiFi Doctor</string>
+    <string name="dashboard_scan">Scan now</string>
+    <string name="dashboard_scanning">Scanning the airwaves…</string>
+    <string name="dashboard_waiting_for_results">Waiting for the first scan…</string>
+    <plurals name="dashboard_networks_nearby">
+        <item quantity="one">network nearby</item>
+        <item quantity="other">networks nearby</item>
+    </plurals>
+    <string name="dashboard_scan_throttled">Android limits how often apps can scan. Showing the latest results.</string>
+    <string name="dashboard_wifi_disabled">Wi-Fi is turned off</string>
+    <string name="dashboard_wifi_disabled_message">Turn on Wi-Fi to scan for networks around you.</string>
+    <string name="dashboard_turn_on_wifi">Turn on</string>
+    <string name="dashboard_permission_missing">Scanning permission is missing.</string>
+
+    <string name="dashboard_connected_to">Connected to</string>
+    <string name="dashboard_current_network">Current network</string>
+    <string name="dashboard_link_speed">%1$d Mbps</string>
+    <string name="dashboard_advice_switch">Channel %1$d is %2$s. Channel %3$d is quieter.</string>
+    <string name="dashboard_advice_good">Channel %1$d is a good choice.</string>
+
+    <string name="dashboard_band_unsupported">Not supported</string>
+    <string name="dashboard_band_best">Best ch %1$d</string>
+
+    <string name="dashboard_spectrum_title">Spectrum · %1$s</string>
+    <string name="dashboard_spectrum_all_title">Spectrum · every band</string>
+    <string name="dashboard_spectrum_all_subtitle">Each hill is an access point across the whole band. Tap a band to zoom in.</string>
+    <string name="dashboard_filter_all">All · %1$d</string>
+    <string name="dashboard_filter_band">%1$s · %2$d</string>
+    <string name="dashboard_layers">Layers</string>
+    <string name="dashboard_layer_mine">My networks</string>
+    <string name="dashboard_layer_best">Best channel</string>
+    <string name="dashboard_layer_guide">Channel guide</string>
+    <string name="dashboard_layer_moves">Suggestions</string>
+
+    <string name="dashboard_my_wifi_title">My Wi-Fi</string>
+    <string name="dashboard_my_wifi_tuned">Your networks are nicely tuned.</string>
+    <plurals name="dashboard_my_wifi_tips">
+        <item quantity="one">%1$d suggestion to make it faster</item>
+        <item quantity="other">%1$d suggestions to make it faster</item>
+    </plurals>
+    <string name="dashboard_my_wifi_open">See suggestions</string>
+    <string name="dashboard_my_wifi_invite_title">Which networks are yours?</string>
+    <string name="dashboard_my_wifi_invite_body">Pick the networks you control to get tips on channels, width and security. The rest are neighbours you can\'t change.</string>
+    <string name="dashboard_my_wifi_claim">%1$s is mine</string>
+    <string name="dashboard_my_wifi_choose">Choose networks</string>
+    <string name="dashboard_spectrum_subtitle">Each hill is an access point: its width is the spectrum it occupies, its height the signal strength (dBm).</string>
+    <string name="dashboard_spectrum_empty_title">The %1$s band is all yours</string>
+    <string name="dashboard_spectrum_empty_message">No access points were found on this band.</string>
+    <string name="dashboard_spectrum_unsupported_message">This device\'s Wi-Fi chip cannot use this band.</string>
+
+    <string name="dashboard_occupied_title">Occupied frequencies</string>
+    <string name="dashboard_occupied_subtitle">%1$d%% of the %2$s spectrum is in use</string>
+    <string name="dashboard_segment_channels">Ch %1$s</string>
+    <plurals name="dashboard_segment_networks">
+        <item quantity="one">%1$d network</item>
+        <item quantity="other">%1$d networks</item>
+    </plurals>
+
+    <string name="dashboard_channels_title">Channel congestion</string>
+    <string name="dashboard_channels_subtitle">Weighted by overlap and signal strength</string>
+    <string name="dashboard_best_channel">Best channel: %1$d</string>
+    <string name="dashboard_busiest_channel">Busiest: %1$d</string>
+    <plurals name="dashboard_channel_bar_description">
+        <item quantity="one">Channel %1$d, %2$d network, %3$s</item>
+        <item quantity="other">Channel %1$d, %2$d networks, %3$s</item>
+    </plurals>
+
+    <string name="dashboard_see_all_networks">See all networks</string>
+</resources>

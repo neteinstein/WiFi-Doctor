@@ -1,0 +1,172 @@
+# AGENTS.md
+
+Guidance for AI agents and humans working on **WiFi Doctor**, an Android app that scans nearby Wi-Fi
+networks and shows which frequencies each one occupies on 2.4, 5 and 6 GHz.
+
+Read this file before changing code. CI (`CI_CD.md`) enforces most of it; the rest is review policy.
+
+## Stack
+
+| Area | Choice |
+| --- | --- |
+| Language | Kotlin 2.5 (K2, built-in Kotlin of AGP 9), JVM target 21 |
+| Build | Gradle 9 Kotlin DSL, version catalog (`gradle/libs.versions.toml`), convention plugins in `build-logic/` |
+| Android | AGP 9.5, `compileSdk` 37.2, `targetSdk` 37, `minSdk` 32 (Android 12L) |
+| UI | Jetpack Compose (BOM), Material 3 + adaptive navigation suite, edge-to-edge, predictive back |
+| Navigation | Navigation 3 (`NavDisplay`, `@Serializable` `NavKey` routes) |
+| Architecture | Clean Architecture + MVVM, unidirectional data flow, `StateFlow` UI state |
+| Async | Kotlin Coroutines and Flow |
+| DI | Koin 4 (`viewModelOf`, `factoryOf`, `koinViewModel`) |
+| Persistence | DataStore Preferences (user settings only) |
+| Tests | JUnit 4, kotlin.test, kotlinx-coroutines-test, Turbine, MockK, fakes in `:core:testing`; Robolectric + Roborazzi screenshots |
+| Quality | ktlint (Android Studio style) + Compose rules, Android Lint, Kover (≥ 80 % lines) |
+| Release | R8 full mode (minify, obfuscate, shrink resources), Gradle Play Publisher |
+
+Always use the **latest stable** version of a dependency that does not clash with the others, and
+bump it in the version catalog only (Dependabot opens weekly PRs). Never hard-code versions in a
+module's build file.
+
+## Modules and layers
+
+```
+app                    Application, MainActivity, navigation shell, Koin start-up
+feature/dashboard      Spectrum dashboard (band gauges, all-bands spectrum with overlays, channel congestion)
+feature/mynetworks     "My Wi-Fi": pick the networks the user controls, score and optimisation tips
+feature/networks       Network list (search, filter, sort) and network detail
+feature/settings       Theme, dynamic colour, auto-scan
+core/model             Pure Kotlin domain models (WifiBand, WifiChannels, WifiNetwork, …)
+core/domain            Pure Kotlin repository interfaces + use cases
+core/data              Repository implementations, Android Wi-Fi data sources, mappers, DataStore
+core/designsystem      Theme (colours, type, shapes, motion) and generic animated components
+core/ui                Domain-aware shared UI (SpectrumChart + overlays, BandsOverview, tip cards, permission gate)
+core/testing           Fakes, test data builders, MainDispatcherRule, flow helpers
+core/screenshot-testing Robolectric + Roborazzi base class (`ScreenshotTest`) and sample networks
+```
+
+Dependency rules (enforced by module dependencies, keep them that way):
+
+- `feature:*` → `core:domain`, `core:model`, `core:ui`, `core:designsystem`. **Never** `core:data` and
+  **never** another feature. Cross-feature navigation goes through callbacks wired in `:app`.
+- `core:domain` and `core:model` are pure Kotlin/JVM modules: no Android imports.
+- `core:data` is the only module that touches `WifiManager`, `ConnectivityManager` or DataStore.
+  Framework objects are converted to plain `Raw*` data classes at the edge, so mapping logic stays
+  unit-testable.
+- `:app` is the only module that knows every module; it assembles the Koin graph (`appModules`).
+
+### A new feature
+
+1. Create `feature/<name>` with `plugins { alias(libs.plugins.wifidoctor.android.feature) }` and include
+   it in `settings.gradle.kts`.
+2. Add a `@Serializable data object/class <Name>Route : NavKey` in `navigation/`.
+3. ViewModel + immutable `UiState` + `<Name>Route` composable (state holder) + stateless `<Name>Screen`.
+4. A Koin module in `di/`, registered in `app/…/di/AppModules.kt`.
+5. Add an entry in `WifiDoctorApp.kt`, `kover(projects.feature.<name>)` in the root `build.gradle.kts`,
+   and the route to `scripts/verify-obfuscation.sh`.
+
+### Use cases and repositories
+
+- One use case per class, named `<Verb><Noun>UseCase`, exposing `operator fun invoke`. Use cases hold
+  business rules (occupancy scoring, channel recommendation, filtering, optimisation) and are pure.
+- Interference is scored in one place (`Interference` in `core:domain`), shared by band occupancy and
+  the optimisation engine, so the dashboard and the tips never disagree about how busy a channel is.
+- Only networks the user owns (`OwnedNetworks`, keyed by SSID, or BSSID when hidden) get suggestions;
+  every other network is fixed interference. Keep that rule in `GetOptimizationReportUseCase`.
+- Repositories are interfaces in `core:domain` and implementations in `core:data`. They expose
+  `Flow`/`StateFlow` for observable data and `suspend` functions for one-shot actions.
+- Inject a `TimeProvider` / dispatcher instead of calling `System.currentTimeMillis()` or hard-coding
+  `Dispatchers.IO`, so everything is testable.
+
+## ViewModels and Compose
+
+- ViewModels expose a single `StateFlow<UiState>` built with `stateIn(viewModelScope,
+  SharingStarted.WhileSubscribed(5_000), initial)`, and one-off events through a `Channel` as `Flow`.
+- UI state classes are `@Immutable` data classes / sealed interfaces. Collect with
+  `collectAsStateWithLifecycle()`.
+- Split each screen into a stateful `…Route` (gets the ViewModel with `koinViewModel()`) and a
+  stateless `…Screen(state, callbacks, modifier)` that is previewable.
+- Composable parameters: required first, then `modifier: Modifier = Modifier`, then optional ones,
+  then the trailing content lambda. Lambdas are present tense (`onSelectBand`, not `onBandSelected`).
+- No hard-coded user-facing strings: use `stringResource` with resources prefixed by module
+  (`dashboard_…`, `core_ui_…`). Colours come from `MaterialTheme.colorScheme` or
+  `WifiDoctorTheme.extendedColors`, never literals in feature code.
+- Animations use the tokens in `core/designsystem/theme/Motion.kt`. Keep them interruptible and
+  respect state changes (use `animate*AsState`, `AnimatedContent`, `animateItem`).
+- Light and dark themes must both look right; dynamic colour is optional and off by default.
+
+## Android platform and Play Store policies
+
+- **Edge-to-edge** is mandatory (`enableEdgeToEdge()`; targetSdk 35+ enforces it). Every screen
+  handles insets through `Scaffold`/`WindowInsets.safeDrawing`; never pad with fixed status-bar
+  heights. Test with gesture and 3-button navigation, and in landscape and on tablets
+  (`NavigationSuiteScaffold` switches to a rail).
+- **Predictive back** is enabled (`android:enableOnBackInvokedCallback="true"`); do not intercept Back
+  without `BackHandler`/Navigation 3.
+- **Permissions**: `NEARBY_WIFI_DEVICES` with `neverForLocation` on API 33+; fine/coarse location only
+  up to API 32 (`maxSdkVersion`). Request at the point of use with a rationale (`WifiPermissionGate`),
+  and handle "don't ask again" by sending the user to the app settings.
+- Wi-Fi scanning is throttled by Android (4 scans / 2 minutes in the foreground). Only scan while a
+  screen is visible (`LifecycleStartEffect` → `onStart/onStop`) and surface throttling gracefully.
+- No `INTERNET` permission, no analytics: the privacy policy (`store-listing/privacy-policy/`) and the
+  Play Data safety form state that nothing is collected. Adding either needs a policy update first.
+- Keep the splash screen API, adaptive + themed (monochrome) icon, per-app language config and
+  backup rules (`data_extraction_rules.xml`) in place.
+
+## Testing and coverage
+
+- Every use case, mapper, repository and ViewModel has unit tests. New logic ships with tests in the
+  same PR.
+- Prefer fakes from `:core:testing` over mocks. Use `MainDispatcherRule`, `runTest`, Turbine for
+  event flows and `collectInBackground(flow)` to keep `WhileSubscribed` state hot. Create ViewModels
+  inside the test (or `by lazy`), after the rule has replaced `Dispatchers.Main`.
+- Kover's aggregated line coverage must stay **≥ 80 %** (currently ~99 % of the measured code).
+  Exclusions are limited to UI, DI wiring, generated code and framework wrappers; never exclude logic
+  to make the gate pass. Annotate an unavoidable framework-only class with `@ExcludeFromCoverage`.
+- `KoinModulesTest` verifies the dependency graph: keep it passing when adding definitions.
+
+### Screenshot tests
+
+- Every screen has a Roborazzi test in its feature module (`*ScreenshotTest`, extending
+  `ScreenshotTest` from `:core:screenshot-testing`). `snapshotLightAndDark(name) { Screen(state) }`
+  renders the stateless screen in both themes with a fixed clock (`SCREENSHOT_NOW_MILLIS`) and a
+  paused animation clock, so goldens are deterministic. Use `@Config(qualifiers = TABLET)` for the
+  expanded layout. Build states from `sampleNetworks()` and the real use cases, not hand-made numbers.
+- Goldens live in `feature/<name>/src/test/screenshots/` and are reviewed like code: open the PNGs
+  you changed before committing.
+- `./gradlew recordRoborazziDebug` re-records, `./gradlew verifyRoborazziDebug` compares (CI runs it).
+  Time-dependent UI must read the clock through `LocalCurrentTimeMillis`, never directly.
+
+## Lint and formatting
+
+- `./gradlew ktlintFormat` before committing; `ktlintCheck` must pass (Android Studio style, trailing
+  commas, max line 140, Compose rules).
+- `./gradlew :app:lintDebug` must pass with `abortOnError`. Fix warnings instead of suppressing; if a
+  suppression is unavoidable, scope it to the declaration and explain why.
+- No new compiler warnings.
+
+## R8 / obfuscation
+
+- Release builds are minified, obfuscated and resource-shrunk. Only add a `-keep` for code reached by
+  name at runtime, with a comment explaining what resolves it. Library modules put rules for their
+  consumers in `consumer-rules.pro`.
+- `./gradlew assembleRelease && ./scripts/verify-obfuscation.sh` must pass for any change touching
+  routes, manifest components, serialization or proguard files.
+
+## Commands
+
+```bash
+./gradlew ktlintFormat ktlintCheck :app:lintDebug                                     # style + lint
+./gradlew testDebugUnitTest :core:model:test :core:domain:test                        # unit tests
+./gradlew verifyRoborazziDebug                                                         # screenshots (recordRoborazziDebug to update)
+./gradlew testDebugUnitTest :core:model:test :core:domain:test :koverHtmlReport :koverVerify  # coverage
+./gradlew assembleDebug                                                                # debug APK
+./gradlew assembleRelease && ./scripts/verify-obfuscation.sh                           # R8 release
+```
+
+In a sandboxed agent container, run `scripts/setup-android-sdk.sh --maven-mirror` first.
+
+## Git and PRs
+
+- Branch from `main` (or `develop`); PR titles follow Conventional Commits
+  (`feat(dashboard): …`, `fix(data): …`), enforced by `pr-title.yml`.
+- Fill in the PR template: ticket, description, how to test (including what you could not run).
+- Never commit keystores, `local.properties`, `keystore.properties` or service account keys.

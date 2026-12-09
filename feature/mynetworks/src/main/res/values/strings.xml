@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mynetworks_title">My Wi-Fi</string>
+
+    <string name="mynetworks_intro_title">Which networks are yours?</string>
+    <string name="mynetworks_intro_body">WiFi Doctor treats every network as a neighbour whose settings it can\'t change. Tick the ones you control (your router, mesh or hotspot) and it will suggest exactly what to change on them to get the most out of the airwaves.</string>
+    <string name="mynetworks_claim_connected">%1$s is mine</string>
+
+    <string name="mynetworks_score_unit">/ 100</string>
+    <string name="mynetworks_verdict_tuned">Nicely tuned</string>
+    <string name="mynetworks_verdict_fair">A few things to tune</string>
+    <string name="mynetworks_verdict_poor">Room to improve</string>
+    <string name="mynetworks_no_tips">Nothing to change right now: your networks already make the most of the spectrum.</string>
+    <plurals name="mynetworks_tip_count">
+        <item quantity="one">%1$d suggestion</item>
+        <item quantity="other">%1$d suggestions</item>
+    </plurals>
+    <string name="mynetworks_impact_count">%1$d %2$s</string>
+
+    <string name="mynetworks_tips_title">Suggestions</string>
+    <string name="mynetworks_tips_subtitle">Only for your networks; neighbours are taken as they are</string>
+    <string name="mynetworks_owned_title">Your networks</string>
+    <string name="mynetworks_owned_subtitle">Untick a network to treat it as a neighbour again</string>
+    <string name="mynetworks_candidates_title">Networks around you</string>
+    <string name="mynetworks_candidates_subtitle">Tick the ones you control. The rest are neighbours you can\'t change.</string>
+    <string name="mynetworks_nothing_nearby">No networks in range yet. Scan from the dashboard, then come back to pick yours.</string>
+
+    <string name="mynetworks_connected">Connected</string>
+    <string name="mynetworks_out_of_range">Not in range</string>
+    <plurals name="mynetworks_access_points">
+        <item quantity="one">%1$d access point</item>
+        <item quantity="other">%1$d access points</item>
+    </plurals>
+    <string name="mynetworks_radio">%1$s · Ch %2$d · %3$d MHz</string>
+</resources>
