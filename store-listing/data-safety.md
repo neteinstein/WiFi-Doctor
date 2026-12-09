@@ -24,7 +24,9 @@ With "No", Play skips the data-type and security-practice questions and the list
 
 | What the app handles | Leaves the device? | Why it is not collection or sharing |
 |---|---|---|
-| Wi-Fi scan results (SSID, BSSID, channel, width, signal, security, standard) | No | Read from Android and processed in memory to draw the spectrum and score channels; discarded when the app closes. |
+| Wi-Fi scan results (SSID, BSSID, channel, width, signal, security, standard, beacon information elements) and the connection's link speeds | No | Read from Android and processed in memory to draw the spectrum, score channels and assess the signal; discarded when the app closes. |
+| Signal meter, interference check and scan log readings | No | Sampled from the connection and scans while the screen is open, kept in memory and discarded when the user leaves it. |
+| Site survey (spots tapped on a floor plan with their signal, router position) and the floor plan picture | No | Kept in memory until the app closes. The picture is chosen with the system photo picker (no permission, access to that picture only) and only displayed: never copied, stored or uploaded, so *Photos and videos* is not collected. |
 | Networks you mark as yours (SSID, or BSSID when hidden) and settings (theme, dynamic colour, auto-scan, ping paused) | No (see Android backup below) | Stored in the app's private DataStore only. |
 | Location | No | The app holds location permission because Android requires it for scan results, and never asks the location services for a position. Nothing location-derived is sent. |
 | Ping to the router and `1.1.1.1` | Packets go out, but carry no data | A zero-filled ICMP echo, or a TCP connect to port 80 that is closed without sending anything. Like any connection it reveals the public IP to Cloudflare, but no user data type is transmitted, and the user can pause it. |

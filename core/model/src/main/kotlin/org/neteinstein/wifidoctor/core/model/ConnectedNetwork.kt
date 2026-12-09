@@ -12,6 +12,12 @@ data class ConnectedNetwork(
     val standard: WifiStandard,
     /** The router's IP address (the network's default gateway), when known. */
     val gatewayAddress: String? = null,
+    /** Current speed from the phone to the access point (upload direction). */
+    val txLinkSpeedMbps: Int? = null,
+    /** Current speed from the access point to the phone (download direction). */
+    val rxLinkSpeedMbps: Int? = null,
+    /** The fastest the phone and access point agreed they could go, in either direction. */
+    val maxLinkSpeedMbps: Int? = null,
 ) {
     val signalStrength: SignalStrength get() = SignalStrength.fromRssi(rssiDbm)
 }

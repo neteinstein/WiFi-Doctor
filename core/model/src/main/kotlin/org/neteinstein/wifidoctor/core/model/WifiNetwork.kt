@@ -19,6 +19,8 @@ data class WifiNetwork(
     val lastSeenMillis: Long,
     /** Whether it can measure its distance to the phone (Wi-Fi RTT, IEEE 802.11mc or 802.11az). */
     val supportsRtt: Boolean = false,
+    /** What its beacon says about it, decoded; `null` when Android passed no information elements. */
+    val beacon: BeaconInfo? = null,
 ) {
     val isHidden: Boolean get() = ssid.isBlank()
 

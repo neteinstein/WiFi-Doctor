@@ -86,6 +86,8 @@ dependencies {
     implementation(projects.feature.settings)
     implementation(projects.feature.tracker)
     implementation(projects.feature.devices)
+    implementation(projects.feature.signal)
+    implementation(projects.feature.survey)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

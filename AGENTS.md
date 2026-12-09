@@ -32,9 +32,11 @@ module's build file.
 app                    Application, MainActivity, navigation shell, Koin start-up
 feature/dashboard      Spectrum dashboard (band gauges, all-bands spectrum with overlays, channel congestion)
 feature/mynetworks     "My Wi-Fi": pick the networks the user controls, score and optimisation tips
-feature/networks       Network list (search, filter, sort) and network detail
+feature/networks       Network list (search, filter, sort), network detail (signal quality, beacon details, frame inspector) and scan log
 feature/devices        Devices on your network: subnet sweep + mDNS/SSDP/NetBIOS/reverse DNS, types guessed from names
 feature/settings       Theme, dynamic colour, auto-scan
+feature/signal         Signal meter (live dBm, estimated SNR, history) and the non-Wi-Fi interference check
+feature/survey         Site survey: readings tapped on a floor plan, coverage heatmap, router placement simulation
 feature/tracker        Signal tracker: walk towards an access point (with Wi-Fi RTT distance) or a Bluetooth LE device
 core/model             Pure Kotlin domain models (WifiBand, WifiChannels, WifiNetwork, …)
 core/domain            Pure Kotlin repository interfaces + use cases
@@ -124,6 +126,13 @@ Dependency rules (enforced by module dependencies, keep them that way):
 - **Device discovery** only talks to addresses inside the Wi-Fi subnet (capped at a /24), and the
   reverse DNS server only when it is itself on that subnet. Android hides other devices' MAC
   addresses (targetSdk 30+): never try to read the ARP table or work around that.
+- **SNR and interference are estimates**: Android reports neither the noise floor nor non-Wi-Fi energy.
+  `NoiseFloor` (`core:model`) derives the noise from the channel width, and the interference check reasons from
+  clues (channel load the visible networks don't explain, link speed vs. signal, drops) plus the user's
+  appliance on/off test. Say "estimated" in the UI; never claim a measurement the platform can't make.
+- **Site survey** readings, router position and the floor plan live in memory only (`SiteSurveyRepository`).
+  The plan is picked with the system photo picker (`PickVisualMedia`, no storage permission) and only
+  displayed: never copy, persist or upload it without a privacy policy update.
 - Wi-Fi scanning is throttled by Android (4 scans / 2 minutes in the foreground). Only scan while a
   screen is visible (`LifecycleStartEffect` → `onStart/onStop`) and surface throttling gracefully.
 - `INTERNET` is used **only** for the dashboard ping (zero-filled ICMP echo, or a bare TCP connect, to the

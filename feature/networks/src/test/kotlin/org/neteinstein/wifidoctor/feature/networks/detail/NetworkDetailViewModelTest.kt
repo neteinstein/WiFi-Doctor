@@ -7,7 +7,9 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import org.neteinstein.wifidoctor.core.domain.usecase.AssessSignalUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
@@ -15,10 +17,16 @@ import org.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationTip
+import org.neteinstein.wifidoctor.core.model.Readiness
+import org.neteinstein.wifidoctor.core.model.SignalInsight
+import org.neteinstein.wifidoctor.core.model.WifiActivity
+import org.neteinstein.wifidoctor.core.model.WifiBand
+import org.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
 import org.neteinstein.wifidoctor.core.testing.FakeOwnedNetworksRepository
 import org.neteinstein.wifidoctor.core.testing.FakeWifiScanRepository
 import org.neteinstein.wifidoctor.core.testing.MainDispatcherRule
 import org.neteinstein.wifidoctor.core.testing.collectInBackground
+import org.neteinstein.wifidoctor.core.testing.testConnectedNetwork
 import org.neteinstein.wifidoctor.core.testing.testNetwork
 
 class NetworkDetailViewModelTest {
@@ -27,6 +35,7 @@ class NetworkDetailViewModelTest {
 
     private val scanRepository = FakeWifiScanRepository()
     private val ownedRepository = FakeOwnedNetworksRepository()
+    private val connectionRepository = FakeConnectionRepository()
 
     private fun viewModel(bssid: String = "AA") = NetworkDetailViewModel(
         bssid = bssid,
@@ -36,6 +45,8 @@ class NetworkDetailViewModelTest {
             observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
             getOptimizationReport = GetOptimizationReportUseCase(),
         ),
+        observeConnectedNetwork = ObserveConnectedNetworkUseCase(connectionRepository),
+        assessSignal = AssessSignalUseCase(),
         setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
     )
 
@@ -105,5 +116,33 @@ class NetworkDetailViewModelTest {
         viewModel.setOwned(true)
 
         assertTrue(ownedRepository.ownedNetworks.value.isEmpty)
+    }
+
+    @Test
+    fun `assesses the signal from the scan, or from the connection when connected to it`() = runTest {
+        val target = testNetwork(bssid = "aa", channel = 6, rssiDbm = -72)
+        val fiveGhz = testNetwork(bssid = "cc", channel = 36, band = WifiBand.GHZ_5, rssiDbm = -60)
+        scanRepository.emitNetworks(listOf(target, fiveGhz))
+        val viewModel = viewModel()
+        collectInBackground(viewModel.uiState)
+
+        with(assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value)) {
+            assertFalse(isConnected)
+            assertEquals(listOf(fiveGhz), details.sameNameNetworks)
+            assertEquals(-72, assessment?.rssiDbm)
+            assertEquals(Readiness.MARGINAL, assessment?.readinessFor(WifiActivity.CALLS_AND_VIDEO))
+        }
+
+        // Connected elsewhere: still judged from the scan.
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(bssid = "cc", rssiDbm = -60)
+        assertFalse(assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value).isConnected)
+
+        connectionRepository.connectedNetwork.value = testConnectedNetwork(bssid = "AA", rssiDbm = -74)
+        with(assertIs<NetworkDetailUiState.Content>(viewModel.uiState.value)) {
+            assertTrue(isConnected)
+            assertEquals(-74, assessment?.rssiDbm)
+            // The same network is stronger on 5 GHz.
+            assertTrue(assessment!!.insights.any { it is SignalInsight.SwitchBand })
+        }
     }
 }

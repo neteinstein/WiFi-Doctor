@@ -20,7 +20,28 @@ data class RawScanResult(
     val ageMillis: Long,
     /** Whether it answers Wi-Fi RTT ranging requests (IEEE 802.11mc or 802.11az). */
     val supportsRtt: Boolean = false,
+    /** The information elements of its beacon or probe response, as broadcast. */
+    val informationElements: List<RawInformationElement> = emptyList(),
 )
+
+/**
+ * Framework independent snapshot of an [android.net.wifi.ScanResult.InformationElement].
+ *
+ * @property idExt the extension ID when [id] is 255, otherwise 0.
+ * @property bytes the element body, without its ID, length and extension ID bytes.
+ */
+class RawInformationElement(val id: Int, val idExt: Int, val bytes: ByteArray) {
+    override fun equals(other: Any?): Boolean =
+        other is RawInformationElement && id == other.id && idExt == other.idExt && bytes.contentEquals(other.bytes)
+
+    override fun hashCode(): Int = (id * HASH_PRIME + idExt) * HASH_PRIME + bytes.contentHashCode()
+
+    override fun toString(): String = "RawInformationElement(id=$id, idExt=$idExt, ${bytes.size} bytes)"
+
+    private companion object {
+        const val HASH_PRIME = 31
+    }
+}
 
 /** Framework independent snapshot of a [android.net.wifi.WifiInfo]. */
 data class RawConnectionInfo(
@@ -32,4 +53,12 @@ data class RawConnectionInfo(
     val wifiStandard: Int,
     /** The default gateway (the router) of the Wi-Fi network, from its link properties. */
     val gatewayAddress: String? = null,
+    /** Current transmit (phone to access point) link speed; negative when unknown. */
+    val txLinkSpeedMbps: Int = -1,
+    /** Current receive (access point to phone) link speed; negative when unknown. */
+    val rxLinkSpeedMbps: Int = -1,
+    /** Highest transmit link speed this connection supports; negative when unknown. */
+    val maxTxLinkSpeedMbps: Int = -1,
+    /** Highest receive link speed this connection supports; negative when unknown. */
+    val maxRxLinkSpeedMbps: Int = -1,
 )

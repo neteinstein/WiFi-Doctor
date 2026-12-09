@@ -11,6 +11,7 @@ import org.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
 import org.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
 import org.neteinstein.wifidoctor.core.domain.repository.NetworkDevicesRepository
 import org.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
+import org.neteinstein.wifidoctor.core.domain.repository.SiteSurveyRepository
 import org.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import org.neteinstein.wifidoctor.core.domain.repository.WifiRangingRepository
 import org.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
@@ -23,6 +24,7 @@ import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OwnedNetworks
 import org.neteinstein.wifidoctor.core.model.RangeMeasurement
 import org.neteinstein.wifidoctor.core.model.ScanRequestResult
+import org.neteinstein.wifidoctor.core.model.SiteSurvey
 import org.neteinstein.wifidoctor.core.model.ThemeMode
 import org.neteinstein.wifidoctor.core.model.UserPreferences
 import org.neteinstein.wifidoctor.core.model.WifiNetwork
@@ -135,4 +137,10 @@ class FakeWifiRangingRepository(
         ranged += bssid
         return measurements.getOrElse(ranged.size - 1) { measurements.lastOrNull() }
     }
+}
+
+class FakeSiteSurveyRepository(initial: SiteSurvey = SiteSurvey()) : SiteSurveyRepository {
+    override val survey = MutableStateFlow(initial)
+
+    override fun update(transform: (SiteSurvey) -> SiteSurvey) = survey.update(transform)
 }

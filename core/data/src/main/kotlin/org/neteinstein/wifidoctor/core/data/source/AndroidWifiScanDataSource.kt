@@ -108,6 +108,10 @@ internal class AndroidWifiScanDataSource(private val context: Context, private v
         wifiStandard = wifiStandard,
         ageMillis = (nowElapsedMillis - timestamp / MICROS_PER_MILLI).coerceAtLeast(0),
         supportsRtt = is80211mcResponder || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && is80211azNtbResponder),
+        informationElements = informationElements.map { element ->
+            val buffer = element.bytes
+            RawInformationElement(element.id, element.idExt, ByteArray(buffer.remaining()).also { buffer.duplicate().get(it) })
+        },
     )
 
     private fun ScanResult.ssidCompat(): String? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

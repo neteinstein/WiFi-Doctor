@@ -28,6 +28,7 @@ class ScanResultMapper {
             standard = WifiConstants.wifiStandard(raw.wifiStandard),
             lastSeenMillis = nowMillis - raw.ageMillis,
             supportsRtt = raw.supportsRtt,
+            beacon = raw.informationElements.takeIf { it.isNotEmpty() }?.let(BeaconParser::parse),
         )
     }
 

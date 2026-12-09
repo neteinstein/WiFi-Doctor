@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="survey_title">Site survey</string>
+    <string name="survey_back">Back</string>
+    <string name="survey_undo">Undo the last measurement</string>
+    <string name="survey_clear">Start over</string>
+    <string name="survey_clear_title">Start the survey over?</string>
+    <string name="survey_clear_message">All measurements and the router\'s position are removed. The floor plan stays.</string>
+    <string name="survey_clear_confirm">Start over</string>
+    <string name="survey_cancel">Cancel</string>
+    <string name="survey_not_connected_snackbar">Connect to Wi-Fi to measure here</string>
+    <string name="survey_not_connected_title">Not connected to Wi-Fi</string>
+    <string name="survey_not_connected_message">Connect to the network you want to survey. You can still place the router and pick a floor plan.</string>
+    <string name="survey_hidden_network">Hidden network</string>
+    <string name="survey_live_subtitle">Live signal where you stand</string>
+    <string name="survey_snr">SNR %1$d dB</string>
+    <string name="survey_tool_measure">Measure</string>
+    <string name="survey_tool_router">Router</string>
+    <string name="survey_tool_simulate">Simulate</string>
+    <string name="survey_hint_measure">Stand still for a few seconds, then tap where you are on the plan.</string>
+    <string name="survey_hint_router">Tap where the router or access point is.</string>
+    <string name="survey_hint_simulate">Tap a spot to see the coverage with the router moved there.</string>
+    <plurals name="survey_plan_description">
+        <item quantity="one">Floor plan with %1$d measurement</item>
+        <item quantity="other">Floor plan with %1$d measurements</item>
+    </plurals>
+    <string name="survey_simulation_title">Router moved here</string>
+    <string name="survey_simulation_needs_data">Place the router and measure at least 3 spots to simulate other placements.</string>
+    <string name="survey_simulation_pick">Tap the plan where you would put the router.</string>
+    <string name="survey_simulation_model">Estimated from your measurements: the signal fades with distance to the power of %1$.1f (2 in open space, 3 to 4 through walls). Walls are not mapped one by one, so compare spots rather than trusting a single number.</string>
+    <string name="survey_share_change">%1$d%% → %2$d%%</string>
+    <string name="survey_coverage_title">Coverage</string>
+    <string name="survey_coverage_subtitle">Measured on %1$s</string>
+    <string name="survey_coverage_empty">No measurements yet. Walk to a room, tap where you stand, and the heatmap fills in.</string>
+    <string name="survey_spots">Spots</string>
+    <string name="survey_calls_ready">Calls &amp; video</string>
+    <string name="survey_browsing_ready">Browsing</string>
+    <string name="survey_weakest">Weakest</string>
+    <string name="survey_percent">%1$d%%</string>
+    <plurals name="survey_weak_spots">
+        <item quantity="one">%1$d weak spot, below −70 dBm</item>
+        <item quantity="other">%1$d weak spots, below −70 dBm</item>
+    </plurals>
+    <string name="survey_suggest">Suggest the best spot</string>
+    <string name="survey_floor_plan_title">Floor plan</string>
+    <string name="survey_floor_plan_body">Use a photo or a sketch of your home. It is only shown on this screen: nothing is copied or uploaded, and the survey is forgotten when the app closes.</string>
+    <string name="survey_floor_plan_pick">Choose a picture</string>
+    <string name="survey_floor_plan_change">Change picture</string>
+    <string name="survey_floor_plan_remove">Use a grid</string>
+    <string name="survey_how_title">How it works</string>
+    <string name="survey_how_router">Mark the router on the plan first.</string>
+    <string name="survey_how_walk">Walk through every room and measure a spot in each: corners, the sofa, the desk, the bedroom. The colours fill in between measurements.</string>
+    <string name="survey_how_simulate">With three or more spots, Simulate predicts the coverage with the router elsewhere, and Suggest finds the spot that reaches the most of them.</string>
+</resources>

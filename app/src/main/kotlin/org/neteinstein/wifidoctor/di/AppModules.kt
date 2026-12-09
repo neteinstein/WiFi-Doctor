@@ -10,6 +10,8 @@ import org.neteinstein.wifidoctor.feature.devices.di.devicesModule
 import org.neteinstein.wifidoctor.feature.mynetworks.di.myNetworksModule
 import org.neteinstein.wifidoctor.feature.networks.di.networksModule
 import org.neteinstein.wifidoctor.feature.settings.di.settingsModule
+import org.neteinstein.wifidoctor.feature.signal.di.signalModule
+import org.neteinstein.wifidoctor.feature.survey.di.surveyModule
 import org.neteinstein.wifidoctor.feature.tracker.di.signalTrackerModule
 
 val appModule = module {
@@ -26,5 +28,7 @@ val appModules = listOf(
     settingsModule,
     signalTrackerModule,
     devicesModule,
+    signalModule,
+    surveyModule,
     appModule,
 )

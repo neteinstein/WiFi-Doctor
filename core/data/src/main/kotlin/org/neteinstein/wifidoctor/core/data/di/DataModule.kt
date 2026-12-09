@@ -24,6 +24,7 @@ import org.neteinstein.wifidoctor.core.data.repository.DefaultConnectionReposito
 import org.neteinstein.wifidoctor.core.data.repository.DefaultLatencyRepository
 import org.neteinstein.wifidoctor.core.data.repository.DefaultWifiRangingRepository
 import org.neteinstein.wifidoctor.core.data.repository.DefaultWifiScanRepository
+import org.neteinstein.wifidoctor.core.data.repository.InMemorySiteSurveyRepository
 import org.neteinstein.wifidoctor.core.data.source.AndroidBluetoothDataSource
 import org.neteinstein.wifidoctor.core.data.source.AndroidConnectionDataSource
 import org.neteinstein.wifidoctor.core.data.source.AndroidPingDataSource
@@ -39,6 +40,7 @@ import org.neteinstein.wifidoctor.core.domain.repository.ConnectionRepository
 import org.neteinstein.wifidoctor.core.domain.repository.LatencyRepository
 import org.neteinstein.wifidoctor.core.domain.repository.NetworkDevicesRepository
 import org.neteinstein.wifidoctor.core.domain.repository.OwnedNetworksRepository
+import org.neteinstein.wifidoctor.core.domain.repository.SiteSurveyRepository
 import org.neteinstein.wifidoctor.core.domain.repository.UserPreferencesRepository
 import org.neteinstein.wifidoctor.core.domain.repository.WifiRangingRepository
 import org.neteinstein.wifidoctor.core.domain.repository.WifiScanRepository
@@ -83,4 +85,5 @@ val dataModule = module {
     single<BluetoothRepository> { DefaultBluetoothRepository(get(), get()) }
     single<WifiRangingDataSource> { AndroidWifiRangingDataSource(androidContext(), get(IoDispatcher)) }
     single<WifiRangingRepository> { DefaultWifiRangingRepository(get(), get()) }
+    single<SiteSurveyRepository> { InMemorySiteSurveyRepository() }
 }

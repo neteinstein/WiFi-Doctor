@@ -5,4 +5,6 @@ First release of WiFi Doctor:
 • Ping to your router and the internet, with pause
 • Devices on your network
 • Signal tracker for access points (with Wi-Fi RTT distance) and Bluetooth devices
+• Signal meter, site survey and interference check
+• Access point details, beacon inspector and scan log
 • Light and dark themes

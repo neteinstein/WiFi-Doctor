@@ -30,6 +30,10 @@ readonly SERIALIZABLE_ROUTES=(
     "org.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute"
     "org.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute\$Companion"
     "org.neteinstein.wifidoctor.feature.devices.navigation.DevicesRoute"
+    "org.neteinstein.wifidoctor.feature.networks.navigation.ScanLogRoute"
+    "org.neteinstein.wifidoctor.feature.signal.navigation.SignalMeterRoute"
+    "org.neteinstein.wifidoctor.feature.signal.navigation.InterferenceRoute"
+    "org.neteinstein.wifidoctor.feature.survey.navigation.SiteSurveyRoute"
 )
 
 failures=0

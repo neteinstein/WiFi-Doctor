@@ -8,3 +8,6 @@ data object NetworksRoute : NavKey
 
 @Serializable
 data class NetworkDetailRoute(val bssid: String) : NavKey
+
+@Serializable
+data object ScanLogRoute : NavKey
