@@ -117,6 +117,12 @@ upload is manual**: download the `.aab` from the GitHub Release and upload it un
 the app → Testing or Production → Create release. Every release after that is automated by
 `publishReleaseBundle`.
 
+The listing itself (title, descriptions, release notes, icon, feature graphic, phone and tablet
+screenshots) and the *App content* answers are in [`store-listing/`](store-listing/README.md); CI
+does not upload them, so paste and upload them by hand. `store-listing/data-safety.md` maps the
+Data safety form and `store-listing/testing-instructions.md` the App access answer and a pre-release
+checklist for the internal track.
+
 For the *App content* declarations: the app collects no data. Its network use is the dashboard ping (a
 zero-filled ICMP echo, or a bare TCP connect, to the router and `1.1.1.1`) and, while the devices screen
 is open, device discovery on the local Wi-Fi subnet only (connection probes, mDNS, SSDP, NetBIOS and

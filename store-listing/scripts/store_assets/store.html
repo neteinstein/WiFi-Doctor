@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Play Store graphics for WiFi Doctor: icon, feature graphic, phone and tablet screenshots.
+  render.js opens this page once per asset and calls window.renderAsset(kind, index).
+
+  The app screens are the real Roborazzi goldens (feature/*/src/test/screenshots/*.png), cropped here
+  with CSS: no screen is redrawn by hand. The goldens render the stateless screens from
+  sampleNetworks() and the real use cases, so every network, device and number is fictional.
+  Brand colours and the icon glyph come from docs/icon.svg (= app/src/main/res/drawable/ic_launcher_*.xml).
+-->
+<style>
+@font-face { font-family: Inter; src: url(fonts/inter-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: Inter; src: url(fonts/inter-latin-700-normal.woff2); font-weight: 700; }
+@font-face { font-family: Inter; src: url(fonts/inter-latin-800-normal.woff2); font-weight: 800; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; background: #0A1F33; }
+body { font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* ---------------- marketing canvas ---------------- */
+#stage { position: relative; overflow: hidden; }
+.bg { position: absolute; inset: 0; }
+.orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
+.rings { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.07); }
+.copy { position: absolute; color: white; }
+.eyebrow { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px 10px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.eyebrow .dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.eyebrow .dot svg { width: 26px; height: 26px; }
+.headline { font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+.headline em { font-style: normal; background: linear-gradient(90deg, #5CE1CC, #A8C7FA); -webkit-background-clip: text; color: transparent; }
+.sub { font-weight: 500; color: rgba(255,255,255,.84); line-height: 1.3; text-wrap: balance; }
+
+/* ---------------- devices ---------------- */
+.device-wrap { position: absolute; transform-origin: 0 0; }
+.device { position: relative; width: 440px; height: 943px; border-radius: 58px; padding: 13px;
+  background: linear-gradient(145deg, #3a3d44 0%, #15161a 35%, #0b0c0e 70%, #2a2c31 100%);
+  box-shadow: 0 0 0 1.5px #4b4f57 inset, 0 0 0 3px #0a0a0c, 0 60px 120px rgba(0,12,24,.55), 0 20px 40px rgba(0,12,24,.35); }
+.device .sidebtn { position: absolute; right: -4px; width: 5px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg,#1b1c20,#55585f); }
+.screen { position: relative; width: 414px; height: 917px; border-radius: 46px; overflow: hidden; background: #F4F7F6; }
+.screen img, .tscreen img { position: absolute; left: 0; display: block; }
+.glare { position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 32%); }
+.tablet { position: relative; width: 1124px; height: 728px; border-radius: 44px; padding: 22px;
+  background: linear-gradient(145deg, #3a3d44 0%, #15161a 35%, #0b0c0e 70%, #2a2c31 100%);
+  box-shadow: 0 0 0 1.5px #4b4f57 inset, 0 0 0 3px #0a0a0c, 0 60px 120px rgba(0,12,24,.55); }
+.tscreen { position: relative; width: 1080px; height: 684px; border-radius: 24px; overflow: hidden; background: #F4F7F6; }
+
+/* ---------------- callouts ---------------- */
+.float { position: absolute; z-index: 10; }
+.glass { background: rgba(255,255,255,.94); color: #10201E; border-radius: 22px; box-shadow: 0 18px 40px rgba(0,10,20,.35), 0 2px 6px rgba(0,10,20,.2); }
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; font-size: 21px; font-weight: 700; white-space: nowrap; border-radius: 999px; }
+.chip .ic { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.chip.dark { background: rgba(17,24,28,.92); color: #fff; }
+.trust { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+
+/* ---------------- icon ---------------- */
+.appicon { position: relative; overflow: hidden; }
+.appicon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// Goldens, relative to this file.
+const G = (module, name) => `../../../feature/${module}/src/test/screenshots/${name}.png`;
+const GOLDEN_WIDTH = 824; // phone goldens: 824 x 4000 (full scroll height)
+const TABLET_GOLDEN_WIDTH = 1920; // tablet goldens: 1920 x 2100
+
+// Brand: the launcher icon's gradient and pulse colour (docs/icon.svg).
+const BRAND = { teal: "#00544B", blue: "#1C3F7A", violet: "#4A2380", pulse: "#5CE1CC" };
+
+// One entry per screenshot, in upload order. `shot` = [module, golden, y offset in golden px];
+// `tab` = an optional tablet golden for the large-screen layout (top of it, 16:10).
+const SHOTS = [
+  { key: "01-dashboard", eye: "Dashboard", color: "#14B8A6",
+    head: "Your Wi-Fi, <em>diagnosed</em> at a glance", sub: "Networks nearby, your connection, a live ping and what to fix.",
+    glow: ["#14B8A6", "#4A2380"], shot: ["dashboard", "dashboard_light", 0], tab: ["dashboard", "dashboard_tablet_light"],
+    floats: [
+      [chip("Channel 6 is moderate. Channel 1 is quieter.", "#F59E0B"), { phone: { x: 60, y: 1640, rot: -2 } }],
+    ] },
+  { key: "02-spectrum", eye: "Spectrum", color: "#3B82F6",
+    head: "See <em>who shares</em> your channels", sub: "Every access point drawn over the frequencies it occupies, on 2.4, 5 and 6 GHz.",
+    glow: ["#3B82F6", "#14B8A6"], shot: ["dashboard", "dashboard_new_user_light", 2150],
+    floats: [
+      [chip("2.4 · 5 · 6 GHz, 20 to 320 MHz wide", "#3B82F6"), { phone: { x: 470, y: 1700, rot: 2 }, tablet: { x: 1330, y: 880, rot: 2 } }],
+    ] },
+  { key: "03-my-wifi", eye: "My Wi-Fi", color: "#22C55E",
+    head: "Tips for <em>your</em> router, not the neighbors'", sub: "Tick the networks you control. Get a score and a quieter channel for each.",
+    glow: ["#22C55E", "#1C3F7A"], shot: ["mynetworks", "my_networks_light", 0], tab: ["mynetworks", "my_networks_tablet_light"],
+    floats: [
+      [chip("Move Home to channel 1", "#22C55E"), { phone: { x: 520, y: 1650, rot: 2 } }],
+    ] },
+  { key: "04-network-detail", eye: "Networks", color: "#A855F7",
+    head: "Every network, <em>in detail</em>", sub: "Signal, channel, frequencies and the networks that overlap it.",
+    glow: ["#A855F7", "#14B8A6"], dark: true, shot: ["networks", "network_detail_owned_dark", 0],
+    floats: [
+      [chip("Search, filter by band, sort by signal", "#A855F7", true), { phone: { x: 60, y: 1700, rot: -2 }, tablet: { x: 1300, y: 890, rot: -2 } }],
+    ] },
+  { key: "05-devices", eye: "Devices", color: "#F59E0B",
+    head: "What is <em>on your network</em>?", sub: "Router, phones, TVs, printers and speakers, with their names and makers.",
+    glow: ["#F59E0B", "#1C3F7A"], shot: ["devices", "devices_light", 0],
+    floats: [
+      [chip("mDNS · SSDP · NetBIOS · reverse DNS", "#F59E0B"), { phone: { x: 420, y: 1680, rot: 2 }, tablet: { x: 1310, y: 900, rot: 2 } }],
+    ] },
+  { key: "06-find-router", eye: "Signal tracker", color: "#14B8A6",
+    head: "Walk to your <em>access point</em>", sub: "Follow its signal, with the distance in meters when it supports Wi-Fi RTT.",
+    glow: ["#14B8A6", "#3B82F6"], shot: ["tracker", "tracker_connected_light", 0],
+    floats: [
+      [chip("About 6.4 m away", "#14B8A6"), { phone: { x: 600, y: 1600, rot: 3 }, tablet: { x: 1420, y: 860, rot: 3 } }],
+    ] },
+  { key: "07-bluetooth", eye: "Bluetooth", color: "#3B82F6",
+    head: "Find your <em>lost earbuds</em>", sub: "Pick a Bluetooth device nearby and follow its signal as you walk.",
+    glow: ["#3B82F6", "#4A2380"], dark: true, shot: ["tracker", "tracker_bluetooth_dark", 0],
+    floats: [
+      [chip("Listens only: never connects or pairs", "#3B82F6", true), { phone: { x: 60, y: 1700, rot: -2 }, tablet: { x: 1290, y: 890, rot: -2 } }],
+    ] },
+  { key: "08-privacy", eye: "Private", color: "#22C55E",
+    head: "No account. <em>Nothing collected.</em>", sub: "No ads, no analytics, no tracking. Open source.",
+    glow: ["#22C55E", "#4A2380"], dark: true, shot: ["settings", "settings_dark", 0],
+    floats: [
+      [`<div class="trust">${chip("No account to create", "#3B82F6", true)}${chip("Scan results stay on your phone", "#22C55E", true)}${chip("Ping and device search only", "#F59E0B", true)}${chip("Open source: check every claim", "#A855F7", true)}</div>`,
+        { phone: { x: 300, y: 1380, rot: 0 }, tablet: { x: 1340, y: 560, rot: 0 } }],
+    ] },
+];
+
+function chip(text, color, dark = false) {
+  return `<div class="chip glass ${dark ? "dark" : ""}"><span class="ic" style="background:${color}"></span>${text}</div>`;
+}
+
+function background(w, h, glow, dark = false) {
+  const base = dark ? `radial-gradient(1200px 900px at 30% 10%, #12324A 0%, #0A1A2A 55%, #050C14 100%)`
+                    : `radial-gradient(1400px 1000px at 25% 0%, #0E7C70 0%, ${BRAND.teal} 30%, ${BRAND.blue} 70%, #1A1547 100%)`;
+  const s = Math.max(w, h);
+  return `<div class="bg" style="background:${base}"></div>
+    <div class="orb" style="width:${s * .7}px;height:${s * .7}px;left:${w * .55}px;top:${h * .05}px;background:${glow[0]}"></div>
+    <div class="orb" style="width:${s * .6}px;height:${s * .6}px;left:${-w * .25}px;top:${h * .6}px;background:${glow[1]};opacity:.4"></div>
+    <div class="rings" style="width:${s * 1.1}px;height:${s * 1.1}px;left:${w / 2 - s * .55}px;top:${h * .62 - s * .55}px"></div>
+    <div class="rings" style="width:${s * .8}px;height:${s * .8}px;left:${w / 2 - s * .4}px;top:${h * .62 - s * .4}px"></div>
+    `;
+}
+
+// The Wi-Fi arcs of the launcher glyph, as the eyebrow's mark.
+const MARK = `<svg viewBox="26 30 56 54"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M30,50 A34,34 0 0,1 78,50" stroke-width="6"/><path d="M38,58 A22,22 0 0,1 70,58" stroke-width="6"/><path d="M33,72 L45,72 L49,64 L54,80 L59,68 L62,72 L75,72" stroke-width="5" stroke-linejoin="round"/></g></svg>`;
+function eyebrow(label, color, size) {
+  return `<span class="eyebrow" style="font-size:${size}px"><span class="dot" style="background:${color}">${MARK}</span>${label}</span>`;
+}
+
+function phone([module, name, offset], { x, y, scale, rot = 0 }) {
+  const k = 414 / GOLDEN_WIDTH;
+  return `<div class="device-wrap" style="left:${x}px;top:${y}px;transform:scale(${scale}) rotate(${rot}deg)">
+    <div class="device"><span class="sidebtn" style="top:170px;height:70px"></span><span class="sidebtn" style="top:270px;height:110px"></span>
+    <div class="screen"><img src="${G(module, name)}" style="width:414px;top:${-offset * k}px"><div class="glare"></div></div></div></div>`;
+}
+function tablet([module, name], { x, y, scale }) {
+  return `<div class="device-wrap" style="left:${x}px;top:${y}px;transform:scale(${scale})">
+    <div class="tablet"><div class="tscreen"><img src="${G(module, name)}" style="width:1080px;top:0"><div class="glare"></div></div></div></div>`;
+}
+
+function floatsHtml(floats, layout) {
+  return floats.map(([html, pos]) => {
+    const p = pos[layout];
+    if (!p) return ""; // this callout is only shown in the other layout
+    const k = layout === "phone" ? 1.4 : 1.15;
+    return `<div class="float" style="left:${p.x}px;top:${p.y}px;transform-origin:0 0;transform:rotate(${p.rot}deg) scale(${k})">${html}</div>`;
+  }).join("");
+}
+
+function renderShot(i, layout) {
+  const s = SHOTS[i];
+  const stage = document.getElementById("stage");
+  if (layout === "phone") {
+    const W = 1080, H = 1920;
+    stage.style.cssText = `width:${W}px;height:${H}px`;
+    stage.innerHTML = background(W, H, s.glow, s.dark) +
+      `<div class="copy" style="left:70px;right:70px;top:96px;text-align:center">${eyebrow(s.eye, s.color, 22)}
+        <div class="headline" style="font-size:86px;margin-top:30px">${s.head}</div>
+        <div class="sub" style="font-size:36px;margin-top:24px">${s.sub}</div></div>` +
+      phone(s.shot, { x: 240, y: 560, scale: 1.364 }) + floatsHtml(s.floats, "phone");
+  } else {
+    const W = 1920, H = 1080;
+    stage.style.cssText = `width:${W}px;height:${H}px`;
+    const copyW = s.tab ? 560 : 680;
+    stage.innerHTML = background(W, H, s.glow, s.dark) +
+      `<div class="copy" style="left:110px;width:${copyW}px;top:50%;transform:translateY(-50%)">${eyebrow(s.eye, s.color, 22)}
+        <div class="headline" style="font-size:${s.tab ? 76 : 92}px;margin-top:32px">${s.head}</div>
+        <div class="sub" style="font-size:${s.tab ? 32 : 36}px;margin-top:28px">${s.sub}</div>
+        <div style="margin-top:48px;display:flex;align-items:center;gap:18px;font-size:28px;font-weight:700">${appIcon(64)}WiFi Doctor</div></div>` +
+      (s.tab ? tablet(s.tab, { x: 720, y: 150, scale: 1.0 })
+             : phone(s.shot, { x: 1000, y: 70, scale: 0.997 })) + floatsHtml(s.floats, "tablet");
+  }
+}
+
+// ---------------- icon ----------------
+// Glyph path data from app/src/main/res/drawable/ic_launcher_foreground.xml (108dp viewport),
+// background gradient from docs/icon.svg. The Play icon frames the glyph a little wider than the
+// adaptive icon's visible 72dp, so it keeps a margin inside Play's own mask.
+function iconSvg(rounded) {
+  return `<svg viewBox="10 10 88 88" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgG" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="${BRAND.teal}"/><stop offset=".55" stop-color="${BRAND.blue}"/><stop offset="1" stop-color="${BRAND.violet}"/></linearGradient>
+      <clipPath id="clip"><rect x="10" y="10" width="88" height="88" rx="${rounded ? 20 : 0}"/></clipPath>
+    </defs>
+    <g clip-path="url(#clip)">
+      <rect width="108" height="108" fill="url(#bgG)"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M30,50 A34,34 0 0,1 78,50" stroke="#FFFFFF" stroke-width="5"/>
+        <path d="M38,58 A22,22 0 0,1 70,58" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5"/>
+        <path d="M33,72 L45,72 L49,64 L54,80 L59,68 L62,72 L75,72" stroke="${BRAND.pulse}" stroke-width="4" stroke-linejoin="round"/>
+      </g>
+    </g></svg>`;
+}
+function appIcon(size) {
+  return `<div class="appicon" style="width:${size}px;height:${size}px;border-radius:${size * .225}px;box-shadow:0 ${size * .15}px ${size * .35}px rgba(0,12,24,.45)">${iconSvg(true)}</div>`;
+}
+function renderIcon() {
+  const stage = document.getElementById("stage");
+  stage.style.cssText = "width:512px;height:512px";
+  // Full-bleed square: Play applies its own rounded mask.
+  stage.innerHTML = `<div class="appicon" style="width:512px;height:512px">${iconSvg(false)}</div>`;
+}
+
+// ---------------- feature graphic ----------------
+function renderFeature() {
+  const W = 1024, H = 500;
+  const stage = document.getElementById("stage");
+  stage.style.cssText = `width:${W}px;height:${H}px`;
+  stage.innerHTML = background(W, H, ["#14B8A6", "#4A2380"]) +
+    `<div class="copy" style="left:64px;top:92px;width:480px">
+      <div style="display:flex;align-items:center;gap:22px">${appIcon(96)}<div class="headline" style="font-size:58px">WiFi Doctor</div></div>
+      <div class="headline" style="font-size:40px;margin-top:30px;line-height:1.12">See who shares <em>your Wi-Fi channels</em></div>
+      <div class="sub" style="font-size:21px;margin-top:18px">Spectrum on 2.4, 5 and 6 GHz, tips for your router, devices on your network.</div>
+    </div>` +
+    phone(["dashboard", "dashboard_new_user_light", 2150], { x: 580, y: 70, scale: 0.53, rot: -6 }) +
+    phone(["tracker", "tracker_connected_light", 0], { x: 780, y: 40, scale: 0.56, rot: 5 });
+}
+
+window.renderAsset = function (kind, i) {
+  if (kind === "icon") renderIcon();
+  else if (kind === "feature") renderFeature();
+  else renderShot(i, kind);
+};
+window.SHOT_KEYS = SHOTS.map(s => s.key);
+</script>
+</body>
+</html>

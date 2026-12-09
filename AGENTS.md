@@ -131,6 +131,10 @@ Dependency rules (enforced by module dependencies, keep them that way):
   the local subnet while the devices screen is open. No analytics and no other traffic: the privacy policy
   (`store-listing/privacy-policy/`) and the Play Data safety form state that nothing is collected.
   Any new network use or analytics needs a policy update first.
+- The Play listing lives in `store-listing/` (text, graphics, screenshots, `data-safety.md`). Its
+  text must not claim anything the privacy policy contradicts: change both, and the Data safety
+  answers, in the same PR. When a screen in the listing changes, re-record the goldens and run
+  `store-listing/scripts/store_assets/build.sh` (it also runs `store-listing/scripts/check_listing.py`).
 - Keep the splash screen API, adaptive + themed (monochrome) icon, per-app language config and
   backup rules (`data_extraction_rules.xml`) in place.
 
