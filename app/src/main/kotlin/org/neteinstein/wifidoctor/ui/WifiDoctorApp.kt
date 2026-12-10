@@ -38,10 +38,20 @@ import org.neteinstein.wifidoctor.feature.mynetworks.MyNetworksRoute as MyNetwor
 import org.neteinstein.wifidoctor.feature.mynetworks.navigation.MyNetworksRoute
 import org.neteinstein.wifidoctor.feature.networks.detail.NetworkDetailRoute as NetworkDetailScreenRoute
 import org.neteinstein.wifidoctor.feature.networks.list.NetworksRoute as NetworksScreenRoute
+import org.neteinstein.wifidoctor.feature.networks.log.ScanLogRoute as ScanLogScreenRoute
 import org.neteinstein.wifidoctor.feature.networks.navigation.NetworkDetailRoute
 import org.neteinstein.wifidoctor.feature.networks.navigation.NetworksRoute
+import org.neteinstein.wifidoctor.feature.networks.navigation.ScanLogRoute
+import org.neteinstein.wifidoctor.feature.router.RouterRoute as RouterScreenRoute
+import org.neteinstein.wifidoctor.feature.router.navigation.RouterRoute
 import org.neteinstein.wifidoctor.feature.settings.SettingsRoute as SettingsScreenRoute
 import org.neteinstein.wifidoctor.feature.settings.navigation.SettingsRoute
+import org.neteinstein.wifidoctor.feature.signal.InterferenceRoute as InterferenceScreenRoute
+import org.neteinstein.wifidoctor.feature.signal.SignalMeterRoute as SignalMeterScreenRoute
+import org.neteinstein.wifidoctor.feature.signal.navigation.InterferenceRoute
+import org.neteinstein.wifidoctor.feature.signal.navigation.SignalMeterRoute
+import org.neteinstein.wifidoctor.feature.survey.SiteSurveyRoute as SiteSurveyScreenRoute
+import org.neteinstein.wifidoctor.feature.survey.navigation.SiteSurveyRoute
 import org.neteinstein.wifidoctor.feature.tracker.SignalTrackerRoute as SignalTrackerScreenRoute
 import org.neteinstein.wifidoctor.feature.tracker.navigation.SignalTrackerRoute
 import org.neteinstein.wifidoctor.navigation.AppNavigator
@@ -93,6 +103,10 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                         onOpenMyNetworks = { navigator.navigateTo(TopLevelDestination.MY_NETWORKS) },
                                         onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
                                         onOpenDevices = { navigator.navigate(DevicesRoute) },
+                                        onOpenSignalMeter = { navigator.navigate(SignalMeterRoute) },
+                                        onOpenSiteSurvey = { navigator.navigate(SiteSurveyRoute) },
+                                        onOpenInterferenceCheck = { navigator.navigate(InterferenceRoute) },
+                                        onOpenRouter = { navigator.navigate(RouterRoute) },
                                     )
                                 }
                             }
@@ -100,7 +114,10 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                         entry<NetworksRoute> {
                             AnimatedScope {
                                 WifiPermissionGate {
-                                    NetworksScreenRoute(onNetworkClick = { bssid -> navigator.navigate(NetworkDetailRoute(bssid)) })
+                                    NetworksScreenRoute(
+                                        onNetworkClick = { bssid -> navigator.navigate(NetworkDetailRoute(bssid)) },
+                                        onOpenScanLog = { navigator.navigate(ScanLogRoute) },
+                                    )
                                 }
                             }
                         }
@@ -110,7 +127,35 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                     bssid = key.bssid,
                                     onBack = { navigator.goBack() },
                                     onTrackSignal = { navigator.navigate(SignalTrackerRoute(key.bssid)) },
+                                    onOpenDevices = { navigator.navigate(DevicesRoute) },
                                 )
+                            }
+                        }
+                        entry<ScanLogRoute> {
+                            AnimatedScope {
+                                WifiPermissionGate { ScanLogScreenRoute(onBack = { navigator.goBack() }) }
+                            }
+                        }
+                        entry<SignalMeterRoute> {
+                            AnimatedScope {
+                                // Location is what lets Android name the connected network and its access point.
+                                WifiPermissionGate {
+                                    SignalMeterScreenRoute(
+                                        onBack = { navigator.goBack() },
+                                        onOpenSiteSurvey = { navigator.navigate(SiteSurveyRoute) },
+                                        onOpenInterferenceCheck = { navigator.navigate(InterferenceRoute) },
+                                    )
+                                }
+                            }
+                        }
+                        entry<InterferenceRoute> {
+                            AnimatedScope {
+                                WifiPermissionGate { InterferenceScreenRoute(onBack = { navigator.goBack() }) }
+                            }
+                        }
+                        entry<SiteSurveyRoute> {
+                            AnimatedScope {
+                                WifiPermissionGate { SiteSurveyScreenRoute(onBack = { navigator.goBack() }) }
                             }
                         }
                         entry<SignalTrackerRoute> { key ->
@@ -126,8 +171,13 @@ fun WifiDoctorApp(versionName: String, modifier: Modifier = Modifier) {
                                 DevicesScreenRoute(
                                     onBack = { navigator.goBack() },
                                     onOpenSignalTracker = { navigator.navigate(SignalTrackerRoute()) },
+                                    onOpenRouter = { navigator.navigate(RouterRoute) },
                                 )
                             }
+                        }
+                        entry<RouterRoute> {
+                            // Like the devices screen: no location needed, the local network permission is asked on the screen.
+                            AnimatedScope { RouterScreenRoute(onBack = { navigator.goBack() }) }
                         }
                         entry<MyNetworksRoute> {
                             AnimatedScope {

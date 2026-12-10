@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="networks_title">Networks</string>
     <string name="networks_search_hint">Search by name, BSSID or channel</string>
     <string name="networks_clear_search">Clear search</string>
@@ -39,4 +39,125 @@
     <string name="network_detail_owned_on">You control it, so WiFi Doctor suggests what to change on it.</string>
     <string name="network_detail_owned_off">Treated as a neighbour whose settings you can\'t change.</string>
     <string name="network_detail_track_signal">Find this access point</string>
+
+    <string name="network_detail_connected">Connected</string>
+    <string name="network_detail_devices">Devices on it</string>
+    <string name="network_detail_quality_title">Good enough for…</string>
+    <string name="network_detail_quality_connected">At the signal of your connection, where you are now</string>
+    <string name="network_detail_quality_scan">If you joined it here, judging by its signal in the last scan</string>
+    <string name="network_detail_percent">%1$d%%</string>
+    <string name="network_detail_dbm_value">%1$d dBm</string>
+    <string name="network_detail_mbps_decimal">%1$.1f Mbps</string>
+
+    <string name="network_detail_ap_title">Access point</string>
+    <string name="network_detail_ap_subtitle">What it announces in its beacon frames</string>
+    <string name="network_detail_ap_clients">Devices connected</string>
+    <string name="network_detail_ap_busy">Channel busy</string>
+    <string name="network_detail_ap_streams">Spatial streams</string>
+    <string name="network_detail_ap_power">Transmit power</string>
+    <string name="network_detail_ap_country">Country</string>
+    <string name="network_detail_ap_dtim">DTIM period</string>
+    <string name="network_detail_ap_basic_rate">Lowest basic rate</string>
+    <string name="network_detail_ap_vendors">Chip vendor</string>
+    <string name="network_detail_ap_security">Security</string>
+    <string name="network_detail_ap_roaming">Roaming and features</string>
+    <string name="network_detail_ap_wmm">Wi-Fi Multimedia (WMM)</string>
+    <string name="network_detail_ap_mlo">Wi-Fi 7 multi-link</string>
+    <string name="network_detail_akm_psk">WPA2 password</string>
+    <string name="network_detail_akm_sae">WPA3 (SAE)</string>
+    <string name="network_detail_akm_eap">Enterprise (802.1X)</string>
+    <string name="network_detail_akm_owe">Enhanced Open (OWE)</string>
+    <string name="network_detail_akm_ft">Fast transition</string>
+    <string name="network_detail_akm_other">Other key management</string>
+    <string name="network_detail_cipher_wep">WEP</string>
+    <string name="network_detail_cipher_tkip">TKIP</string>
+    <string name="network_detail_cipher_ccmp">AES-CCMP</string>
+    <string name="network_detail_cipher_gcmp">GCMP</string>
+    <string name="network_detail_cipher_ccmp_256">CCMP-256</string>
+    <string name="network_detail_cipher_gcmp_256">GCMP-256</string>
+    <string name="network_detail_cipher_other">Other cipher</string>
+    <string name="network_detail_pmf_off">PMF off</string>
+    <string name="network_detail_pmf_optional">PMF optional</string>
+    <string name="network_detail_pmf_required">PMF required</string>
+    <string name="network_detail_roaming_k">Neighbour reports (802.11k)</string>
+    <string name="network_detail_roaming_v">Steering to better access points (802.11v)</string>
+    <string name="network_detail_roaming_r">Fast roaming (802.11r)</string>
+    <string name="network_detail_warn_wps">WPS is on. Its PIN mode can be cracked in hours: turn WPS off in the router.</string>
+    <string name="network_detail_warn_legacy_cipher">TKIP or WEP is allowed. Both are broken and cap speed at 54 Mbps: use WPA2 (AES) or WPA3 only.</string>
+    <string name="network_detail_warn_transition">WPA3 and WPA2 are both accepted so older devices can join. Switch to WPA3 only once every device supports it.</string>
+    <string name="network_detail_warn_no_pmf">Management frames are not protected, so anyone nearby can knock devices off. Enable PMF (802.11w) if the router offers it.</string>
+    <string name="network_detail_warn_basic_rate">Beacons go out at %1$.0f Mbps, which wastes airtime for everyone. Disable the legacy 802.11b rates in the router.</string>
+    <string name="network_detail_warn_busy">The access point hears its channel busy %1$d%% of the time. Above 50%%, everyone on it slows down.</string>
+    <plurals name="network_detail_warn_crowded">
+        <item quantity="one">%1$d device is connected.</item>
+        <item quantity="other">%1$d devices are connected: they share the airtime, so a second access point would help.</item>
+    </plurals>
+
+    <string name="network_detail_same_name_title">Same network name</string>
+    <plurals name="network_detail_same_name_subtitle">
+        <item quantity="one">%1$d other access point: another band of the router, a mesh node or an extender</item>
+        <item quantity="other">%1$d other access points: other bands of the router, mesh nodes or extenders</item>
+    </plurals>
+    <string name="network_detail_same_name_line">%1$s · channel %2$d · %3$d MHz</string>
+
+    <string name="network_detail_frames_title">Beacon frame</string>
+    <plurals name="network_detail_frames_subtitle">
+        <item quantity="one">%1$d information element, %2$d bytes</item>
+        <item quantity="other">%1$d information elements, %2$d bytes</item>
+    </plurals>
+    <string name="network_detail_frames_show">Inspect</string>
+    <string name="network_detail_frames_hide">Hide</string>
+    <string name="network_detail_frames_id">ID %1$d</string>
+    <string name="network_detail_frames_ext_id">ID %1$d/%2$d</string>
+    <plurals name="network_detail_frames_bytes">
+        <item quantity="one">%1$d byte</item>
+        <item quantity="other">%1$d bytes</item>
+    </plurals>
+    <string name="network_detail_ie_ssid">SSID</string>
+    <string name="network_detail_ie_rates">Supported rates</string>
+    <string name="network_detail_ie_ds">DS parameter set (channel)</string>
+    <string name="network_detail_ie_tim">Traffic indication map</string>
+    <string name="network_detail_ie_country">Country</string>
+    <string name="network_detail_ie_bss_load">BSS load</string>
+    <string name="network_detail_ie_power_constraint">Power constraint</string>
+    <string name="network_detail_ie_tpc">TPC report</string>
+    <string name="network_detail_ie_ht_caps">HT capabilities (Wi-Fi 4)</string>
+    <string name="network_detail_ie_rsn">RSN (security)</string>
+    <string name="network_detail_ie_ext_rates">Extended rates</string>
+    <string name="network_detail_ie_mobility">Mobility domain (802.11r)</string>
+    <string name="network_detail_ie_ht_op">HT operation</string>
+    <string name="network_detail_ie_rm">Radio measurement (802.11k)</string>
+    <string name="network_detail_ie_ext_caps">Extended capabilities</string>
+    <string name="network_detail_ie_vht_caps">VHT capabilities (Wi-Fi 5)</string>
+    <string name="network_detail_ie_vht_op">VHT operation</string>
+    <string name="network_detail_ie_tpe">Transmit power envelope</string>
+    <string name="network_detail_ie_vendor">Vendor specific</string>
+    <string name="network_detail_ie_he_caps">HE capabilities (Wi-Fi 6)</string>
+    <string name="network_detail_ie_he_op">HE operation</string>
+    <string name="network_detail_ie_eht_op">EHT operation (Wi-Fi 7)</string>
+    <string name="network_detail_ie_mlo">Multi-link (Wi-Fi 7)</string>
+    <string name="network_detail_ie_eht_caps">EHT capabilities (Wi-Fi 7)</string>
+    <string name="network_detail_ie_other">Other element</string>
+
+    <string name="networks_scan_log">Scan log</string>
+    <string name="scan_log_title">Scan log</string>
+    <string name="scan_log_scan">Scan now</string>
+    <string name="scan_log_intro">Every scan as Android delivers it, compared with the one before: which access points appeared, went quiet or changed signal. Android allows 4 scans every 2 minutes. The log is kept only while this screen is open.</string>
+    <string name="scan_log_waiting">Waiting for the first scan…</string>
+    <!-- Minutes and seconds since the scan (m:ss), not a count of anything. -->
+    <string name="scan_log_ago" tools:ignore="PluralsCandidate">%1$d:%2$02d ago</string>
+    <plurals name="scan_log_networks">
+        <item quantity="one">%1$d access point</item>
+        <item quantity="other">%1$d access points</item>
+    </plurals>
+    <string name="scan_log_band_count">%1$s · %2$d</string>
+    <string name="scan_log_first">First scan of this session.</string>
+    <string name="scan_log_no_changes">No changes since the previous scan.</string>
+    <string name="scan_log_appeared">%1$s appeared · ch %2$d · %3$d dBm</string>
+    <string name="scan_log_disappeared">%1$s went quiet · ch %2$d</string>
+    <string name="scan_log_signal">%1$s · %2$d → %3$d dBm</string>
+    <plurals name="scan_log_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
 </resources>

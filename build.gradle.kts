@@ -26,4 +26,7 @@ dependencies {
     kover(projects.feature.settings)
     kover(projects.feature.tracker)
     kover(projects.feature.devices)
+    kover(projects.feature.signal)
+    kover(projects.feature.survey)
+    kover(projects.feature.router)
 }

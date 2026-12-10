@@ -83,10 +83,19 @@ class UseCasesTest {
             assertEquals("target", details.network.bssid)
             assertEquals(4, details.bandNetworks.size)
             assertEquals(listOf("overlap-strong", "overlap-weak"), details.overlappingNetworks.map { it.bssid })
+            // All are called "Home": the router's other access points, strongest first, on any band.
+            assertEquals(listOf("overlap-strong", "far", "other-band", "overlap-weak"), details.sameNameNetworks.map { it.bssid })
 
             scanRepository.scanState.value = WifiScanState(lastUpdatedMillis = 2)
             assertNull(awaitItem())
         }
+    }
+
+    @Test
+    fun `hidden networks share their empty name with no one`() = runTest {
+        scanRepository.emitNetworks(listOf(testNetwork(bssid = "a", ssid = ""), testNetwork(bssid = "b", ssid = "")))
+
+        assertEquals(emptyList(), ObserveNetworkUseCase(scanRepository)("a").first()!!.sameNameNetworks)
     }
 
     @Test

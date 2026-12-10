@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Signal meter -->
+    <string name="signal_meter_title">Signal meter</string>
+    <string name="signal_back">Back</string>
+    <string name="signal_not_connected_title">Not connected to Wi-Fi</string>
+    <string name="signal_not_connected_message">Connect to a Wi-Fi network to measure its signal, noise margin and link speed as you move around.</string>
+    <string name="signal_unknown_network">Hidden network</string>
+    <string name="signal_dbm">dBm</string>
+    <string name="signal_snr_value">SNR %1$d dB</string>
+    <string name="signal_ready_title">Good enough for…</string>
+    <string name="signal_ready_subtitle">Calls and video need −67 dBm or better, browsing −70 dBm or better</string>
+    <string name="signal_history_title">Live history</string>
+    <string name="signal_history_subtitle">Last two minutes, one reading a second. Walk around and watch the line.</string>
+    <string name="signal_stat_min">Min</string>
+    <string name="signal_stat_average">Average</string>
+    <string name="signal_stat_max">Max</string>
+    <string name="signal_stat_wobble">Wobble</string>
+    <string name="signal_db_decimal">±%1$.1f dB</string>
+    <string name="signal_link_title">Link</string>
+    <string name="signal_link_subtitle">What the phone and the router negotiated</string>
+    <string name="signal_link_download">Download link</string>
+    <string name="signal_link_upload">Upload link</string>
+    <string name="signal_link_speed">Link speed</string>
+    <string name="signal_link_expected">Expected here</string>
+    <string name="signal_link_max">Best possible</string>
+    <string name="signal_neighbour">Loudest neighbour</string>
+    <string name="signal_mbps">%1$d Mbps</string>
+    <string name="signal_placement_title">Find the best spot</string>
+    <string name="signal_placement_walk">Keep this screen open and walk slowly from room to room. Where the line drops below the dashed −67 dBm line, calls and video will start to stutter.</string>
+    <string name="signal_placement_router">Put the router high, central and in the open. Try a spot, wait 30 seconds and compare the average with the last one.</string>
+    <string name="signal_placement_obstacles">Concrete, brick, mirrors, metal, aquariums and floors weaken the signal most. Each wall costs about 3 to 15 dB.</string>
+    <string name="signal_open_survey">Site survey</string>
+    <string name="signal_open_interference">Interference</string>
+    <string name="signal_chart_calls_line">Calls −67</string>
+    <string name="signal_chart_browsing_line">Browsing −70</string>
+    <string name="signal_chart_snr_axis">SNR</string>
+    <string name="signal_chart_description">Signal history chart, latest reading %1$d dBm</string>
+
+    <!-- Interference check -->
+    <string name="interference_title">Interference check</string>
+    <string name="interference_not_connected_message">Connect to your Wi-Fi network first: the check watches your own link for 20 seconds.</string>
+    <string name="interference_try_again">Try again</string>
+    <string name="interference_intro_title">Is something else on your channel?</string>
+    <string name="interference_intro_body">Phones can\'t see microwaves, baby monitors or Bluetooth directly. Instead, WiFi Doctor watches your link for 20 seconds and looks for their traces: a busy channel that the visible networks don\'t explain, a link slower than the signal allows, and a signal that wobbles or drops.</string>
+    <string name="interference_checking">Watching your link…</string>
+    <string name="interference_start">Start the check</string>
+    <string name="interference_again">Check again</string>
+    <string name="interference_busy">%1$d%% busy</string>
+    <string name="interference_verdict_none_title">No sign of interference</string>
+    <string name="interference_verdict_none_body">Your link behaves as its signal suggests. If it still feels slow at times, run the appliance test while the problem happens.</string>
+    <string name="interference_verdict_possible_title">Possible interference</string>
+    <string name="interference_verdict_possible_body">A few clues point to something besides Wi-Fi. Use the appliance test below to find the culprit.</string>
+    <string name="interference_verdict_likely_title">Interference is likely</string>
+    <string name="interference_verdict_likely_body">Your link is held back by more than its signal and its neighbours. Something nearby is probably transmitting on the same frequencies.</string>
+    <string name="interference_tip_5ghz">On 2.4 GHz, most household gadgets share your frequencies. Moving to 5 GHz is the quickest fix when the router offers it.</string>
+    <string name="interference_clue_busy_title">Channel %1$d%% busy</string>
+    <plurals name="interference_clue_busy_body">
+        <item quantity="one">The router reports a busy channel, yet only %1$d other network shares it. Non-Wi-Fi transmitters also make the air look busy.</item>
+        <item quantity="other">The router reports a busy channel, yet only %1$d other networks share it. Non-Wi-Fi transmitters also make the air look busy.</item>
+    </plurals>
+    <string name="interference_clue_slow_title">Link slower than the signal allows</string>
+    <string name="interference_clue_slow_body">The link runs at %1$d Mbps while about %2$d Mbps is expected at this signal. Retries caused by noise slow the link down.</string>
+    <string name="interference_clue_unstable_title">Signal wobbles</string>
+    <string name="interference_clue_unstable_body">The signal moved by ±%1$.1f dB while you held still. A steady link varies by less than 4 dB.</string>
+    <string name="interference_clue_drops_title">Sudden drops</string>
+    <plurals name="interference_clue_drops_body">
+        <item quantity="one">The signal fell sharply once in 20 seconds, which a burst of noise can cause.</item>
+        <item quantity="other">The signal fell sharply %1$d times in 20 seconds, which bursts of noise can cause.</item>
+    </plurals>
+    <string name="interference_appliance_title">Appliance test</string>
+    <string name="interference_appliance_body">Switch on the suspect (microwave with a cup of water, baby monitor, wireless camera…), keep the phone where it was and start the test. WiFi Doctor compares the link with the first check.</string>
+    <string name="interference_appliance_running">Testing with the appliance on…</string>
+    <string name="interference_appliance_start">Test an appliance</string>
+    <string name="interference_appliance_again">Test another appliance</string>
+    <string name="interference_appliance_none">No measurable effect</string>
+    <string name="interference_appliance_some">Some effect: it disturbs your Wi-Fi</string>
+    <string name="interference_appliance_strong">Strong effect: this is a culprit</string>
+    <string name="interference_appliance_speed">Link speed changed by %1$+d%%</string>
+    <plurals name="interference_appliance_busy">
+        <item quantity="one">Channel busy time changed by %1$+d point</item>
+        <item quantity="other">Channel busy time changed by %1$+d points</item>
+    </plurals>
+    <string name="interference_appliance_wobble">Signal wobble changed by %1$+.1f dB</string>
+    <string name="interference_suspects_title">Usual suspects</string>
+    <string name="interference_suspects_subtitle">Devices that transmit on %1$s</string>
+    <string name="interference_source_microwave">Microwave oven</string>
+    <string name="interference_source_microwave_advice">Leaks around 2.45 GHz while it runs, strongest on channels 6 to 11. Keep the router at least 3 metres away.</string>
+    <string name="interference_source_bluetooth">Bluetooth</string>
+    <string name="interference_source_bluetooth_advice">Headphones, speakers and watches hop across the whole 2.4 GHz band. Lots of them near the router add up.</string>
+    <string name="interference_source_baby_monitor">Baby monitors</string>
+    <string name="interference_source_baby_monitor_advice">Older analogue and some digital monitors transmit all the time on 2.4 GHz. Move them away or use a DECT model.</string>
+    <string name="interference_source_smart_home">Zigbee and smart home hubs</string>
+    <string name="interference_source_smart_home_advice">Zigbee uses 2.4 GHz channels that overlap Wi-Fi. Zigbee channels 15, 20 and 25 sit between Wi-Fi channels 1, 6 and 11.</string>
+    <string name="interference_source_cordless">Cordless phones</string>
+    <string name="interference_source_cordless_advice">Older 2.4 GHz handsets interfere heavily. DECT phones (1.9 GHz) do not.</string>
+    <string name="interference_source_usb3">USB 3 devices and cables</string>
+    <string name="interference_source_usb3_advice">USB 3 ports, hubs and drives radiate noise around 2.4 GHz. Use shielded cables and keep them away from the router.</string>
+    <string name="interference_source_video_sender">Wireless video senders and cameras</string>
+    <string name="interference_source_video_sender_advice">Analogue video senders and some cameras stream continuously on 5.8 GHz.</string>
+    <string name="interference_source_cordless_5_8">5.8 GHz cordless phones</string>
+    <string name="interference_source_cordless_5_8_advice">Some cordless phones use the upper 5 GHz channels (149 to 165). Pick a lower channel on the router.</string>
+    <string name="interference_source_radar">Weather and airport radar</string>
+    <string name="interference_source_radar_advice">On DFS channels (52 to 144) the router must leave when it hears radar, which drops the link for a minute. Use channels 36 to 48 if this happens often.</string>
+</resources>

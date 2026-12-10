@@ -26,8 +26,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Microwave
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,12 +67,13 @@ import org.neteinstein.wifidoctor.core.ui.component.rememberLocalNetworkAccessRe
 import org.neteinstein.wifidoctor.feature.dashboard.component.BandSelector
 import org.neteinstein.wifidoctor.feature.dashboard.component.ChannelCongestionCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.ConnectedNetworkCard
-import org.neteinstein.wifidoctor.feature.dashboard.component.FeatureTile
 import org.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.OccupancyCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.ScanHeroCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.SpectrumCard
+import org.neteinstein.wifidoctor.feature.dashboard.component.Tool
+import org.neteinstein.wifidoctor.feature.dashboard.component.ToolsCard
 import org.neteinstein.wifidoctor.feature.dashboard.component.WifiDisabledBanner
 
 private val TWO_PANE_MIN_WIDTH = 840.dp
@@ -80,6 +85,10 @@ fun DashboardRoute(
     onOpenMyNetworks: () -> Unit,
     onOpenSignalTracker: () -> Unit,
     onOpenDevices: () -> Unit,
+    onOpenSignalMeter: () -> Unit,
+    onOpenSiteSurvey: () -> Unit,
+    onOpenInterferenceCheck: () -> Unit,
+    onOpenRouter: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
 ) {
@@ -115,6 +124,10 @@ fun DashboardRoute(
         onAllowLocalNetwork = requestLocalNetworkAccess,
         onOpenSignalTracker = onOpenSignalTracker,
         onOpenDevices = onOpenDevices,
+        onOpenSignalMeter = onOpenSignalMeter,
+        onOpenSiteSurvey = onOpenSiteSurvey,
+        onOpenInterferenceCheck = onOpenInterferenceCheck,
+        onOpenRouter = onOpenRouter,
     )
 }
 
@@ -145,6 +158,10 @@ internal fun DashboardScreen(
     onAllowLocalNetwork: () -> Unit = {},
     onOpenSignalTracker: () -> Unit = {},
     onOpenDevices: () -> Unit = {},
+    onOpenSignalMeter: () -> Unit = {},
+    onOpenSiteSurvey: () -> Unit = {},
+    onOpenInterferenceCheck: () -> Unit = {},
+    onOpenRouter: () -> Unit = {},
 ) {
     val actions = DashboardActions(
         onRefresh = onRefresh,
@@ -161,6 +178,10 @@ internal fun DashboardScreen(
         onAllowLocalNetwork = onAllowLocalNetwork,
         onOpenSignalTracker = onOpenSignalTracker,
         onOpenDevices = onOpenDevices,
+        onOpenSignalMeter = onOpenSignalMeter,
+        onOpenSiteSurvey = onOpenSiteSurvey,
+        onOpenInterferenceCheck = onOpenInterferenceCheck,
+        onOpenRouter = onOpenRouter,
     )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -223,6 +244,10 @@ private class DashboardActions(
     val onAllowLocalNetwork: () -> Unit,
     val onOpenSignalTracker: () -> Unit,
     val onOpenDevices: () -> Unit,
+    val onOpenSignalMeter: () -> Unit,
+    val onOpenSiteSurvey: () -> Unit,
+    val onOpenInterferenceCheck: () -> Unit,
+    val onOpenRouter: () -> Unit,
 )
 
 @Composable
@@ -281,19 +306,45 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
                 )
             }
             EnterAnimation(index = 1) {
-                FeatureTile(
-                    icon = Icons.Rounded.Devices,
-                    title = stringResource(R.string.dashboard_devices_title),
-                    body = stringResource(R.string.dashboard_devices_body),
-                    onClick = actions.onOpenDevices,
-                )
-            }
-            EnterAnimation(index = 1) {
-                FeatureTile(
-                    icon = Icons.Rounded.MyLocation,
-                    title = stringResource(R.string.dashboard_tracker_title),
-                    body = stringResource(R.string.dashboard_tracker_body),
-                    onClick = actions.onOpenSignalTracker,
+                ToolsCard(
+                    tools = listOf(
+                        Tool(
+                            Icons.Rounded.NetworkCheck,
+                            stringResource(R.string.dashboard_meter_title),
+                            stringResource(R.string.dashboard_meter_body),
+                            actions.onOpenSignalMeter,
+                        ),
+                        Tool(
+                            Icons.Rounded.Map,
+                            stringResource(R.string.dashboard_survey_title),
+                            stringResource(R.string.dashboard_survey_body),
+                            actions.onOpenSiteSurvey,
+                        ),
+                        Tool(
+                            Icons.Rounded.Microwave,
+                            stringResource(R.string.dashboard_interference_title),
+                            stringResource(R.string.dashboard_interference_body),
+                            actions.onOpenInterferenceCheck,
+                        ),
+                        Tool(
+                            Icons.Rounded.Devices,
+                            stringResource(R.string.dashboard_devices_title),
+                            stringResource(R.string.dashboard_devices_body),
+                            actions.onOpenDevices,
+                        ),
+                        Tool(
+                            Icons.Rounded.Router,
+                            stringResource(R.string.dashboard_router_title),
+                            stringResource(R.string.dashboard_router_body),
+                            actions.onOpenRouter,
+                        ),
+                        Tool(
+                            Icons.Rounded.MyLocation,
+                            stringResource(R.string.dashboard_tracker_title),
+                            stringResource(R.string.dashboard_tracker_body),
+                            actions.onOpenSignalTracker,
+                        ),
+                    ),
                 )
             }
             EnterAnimation(index = 2) {

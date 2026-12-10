@@ -66,6 +66,10 @@ internal class AndroidConnectionDataSource(context: Context, private val ioDispa
         linkSpeedMbps = linkSpeed,
         wifiStandard = wifiStandard,
         gatewayAddress = gateway,
+        txLinkSpeedMbps = txLinkSpeedMbps,
+        rxLinkSpeedMbps = rxLinkSpeedMbps,
+        maxTxLinkSpeedMbps = maxSupportedTxLinkSpeedMbps,
+        maxRxLinkSpeedMbps = maxSupportedRxLinkSpeedMbps,
     )
 
     /** The router: the gateway of the default route, IPv4 first since nearly every home router answers on it. */

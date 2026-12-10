@@ -91,6 +91,7 @@ private val CONTENT_MAX_WIDTH = 720.dp
 fun DevicesRoute(
     onBack: () -> Unit,
     onOpenSignalTracker: () -> Unit,
+    onOpenRouter: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DevicesViewModel = koinViewModel(),
 ) {
@@ -106,6 +107,7 @@ fun DevicesRoute(
         onRescan = viewModel::rescan,
         onAllowLocalNetwork = rememberLocalNetworkAccessRequest(onResult = viewModel::rescan),
         onOpenSignalTracker = onOpenSignalTracker,
+        onOpenRouter = onOpenRouter,
     )
 }
 
@@ -118,6 +120,7 @@ internal fun DevicesScreen(
     onRescan: () -> Unit = {},
     onAllowLocalNetwork: () -> Unit = {},
     onOpenSignalTracker: () -> Unit = {},
+    onOpenRouter: () -> Unit = {},
 ) {
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -159,7 +162,9 @@ internal fun DevicesScreen(
                             modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).padding(16.dp),
                         )
 
-                        DeviceScanStatus.SCANNING, DeviceScanStatus.DONE -> scan?.let { DeviceList(it, onRescan, onOpenSignalTracker) }
+                        DeviceScanStatus.SCANNING, DeviceScanStatus.DONE -> scan?.let {
+                            DeviceList(it, onRescan, onOpenSignalTracker, onOpenRouter)
+                        }
                     }
                 }
             }
@@ -168,7 +173,7 @@ internal fun DevicesScreen(
 }
 
 @Composable
-private fun DeviceList(scan: DeviceScan, onRescan: () -> Unit, onOpenSignalTracker: () -> Unit) {
+private fun DeviceList(scan: DeviceScan, onRescan: () -> Unit, onOpenSignalTracker: () -> Unit, onOpenRouter: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxSize(),
@@ -184,7 +189,7 @@ private fun DeviceList(scan: DeviceScan, onRescan: () -> Unit, onOpenSignalTrack
                 modifier = Modifier.animateItem(),
             )
         }
-        item(key = "about") { AboutCard(onOpenSignalTracker) }
+        item(key = "about") { AboutCard(onOpenSignalTracker, onOpenRouter) }
     }
 }
 
@@ -357,7 +362,7 @@ private fun AccessCard(onAllow: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AboutCard(onOpenSignalTracker: () -> Unit) {
+private fun AboutCard(onOpenSignalTracker: () -> Unit, onOpenRouter: () -> Unit) {
     WifiDoctorCard(contentPadding = 16.dp) {
         SectionHeader(title = stringResource(R.string.devices_about_title))
         Spacer(Modifier.height(8.dp))
@@ -367,6 +372,7 @@ private fun AboutCard(onOpenSignalTracker: () -> Unit) {
                 R.string.devices_about_missing,
                 R.string.devices_about_private,
                 R.string.devices_about_tracker,
+                R.string.devices_about_router,
             )
                 .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
         }
@@ -375,6 +381,11 @@ private fun AboutCard(onOpenSignalTracker: () -> Unit) {
             Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.devices_open_tracker))
+        }
+        OutlinedButton(onClick = onOpenRouter) {
+            Icon(Icons.Rounded.Router, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.devices_open_router))
         }
     }
 }

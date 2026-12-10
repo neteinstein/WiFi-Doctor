@@ -9,12 +9,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.neteinstein.wifidoctor.core.domain.usecase.AssessSignalUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.NetworkWithNeighbours
+import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
+import org.neteinstein.wifidoctor.core.model.ConnectedNetwork
 import org.neteinstein.wifidoctor.core.model.OptimizationReport
 import org.neteinstein.wifidoctor.core.model.OptimizationTip
+import org.neteinstein.wifidoctor.core.model.SignalAssessment
 import org.neteinstein.wifidoctor.core.model.networkKey
 
 @Immutable
@@ -34,6 +38,10 @@ sealed interface NetworkDetailUiState {
         val tips: List<OptimizationTip> = emptyList(),
         /** Every access point the user owns on this band, highlighted on the chart. */
         val ownedBssids: Set<String> = emptySet(),
+        /** How good its signal is here: readiness for calls and browsing, estimated SNR and, when connected, advice. */
+        val assessment: SignalAssessment? = null,
+        /** The phone is connected to this access point. */
+        val isConnected: Boolean = false,
     ) : NetworkDetailUiState
 }
 
@@ -41,23 +49,35 @@ class NetworkDetailViewModel(
     bssid: String,
     observeNetwork: ObserveNetworkUseCase,
     observeOptimizationReport: ObserveOptimizationReportUseCase,
+    observeConnectedNetwork: ObserveConnectedNetworkUseCase,
+    private val assessSignal: AssessSignalUseCase,
     private val setNetworkOwned: SetNetworkOwnedUseCase,
 ) : ViewModel() {
-    val uiState: StateFlow<NetworkDetailUiState> = combine(observeNetwork(bssid), observeOptimizationReport()) { details, report ->
-        details?.let { it to report }
+    val uiState: StateFlow<NetworkDetailUiState> = combine(
+        observeNetwork(bssid),
+        observeOptimizationReport(),
+        observeConnectedNetwork(),
+    ) { details, report, connected ->
+        details?.let { Observed(it, report, connected?.takeIf { c -> c.bssid.equals(it.network.bssid, ignoreCase = true) }) }
     }
-        .runningFold<Pair<NetworkWithNeighbours, OptimizationReport>?, NetworkDetailUiState>(NetworkDetailUiState.Loading) {
-                previous,
-                current,
-            ->
+        .runningFold<Observed?, NetworkDetailUiState>(NetworkDetailUiState.Loading) { previous, current ->
             when {
                 current != null -> {
-                    val (details, report) = current
+                    val (details, report, connected) = current
+                    val network = details.network
                     NetworkDetailUiState.Content(
                         details = details,
-                        isOwned = details.network.bssid in report.ownedBssids,
-                        tips = report.tipsFor(details.network.bssid),
+                        isOwned = network.bssid in report.ownedBssids,
+                        tips = report.tipsFor(network.bssid),
                         ownedBssids = report.ownedBssids,
+                        // Connected, the connection's own reading is fresher than the last scan's.
+                        assessment = assessSignal(
+                            rssiDbm = connected?.rssiDbm ?: network.rssiDbm,
+                            network = network,
+                            networks = (details.bandNetworks + details.sameNameNetworks).distinctBy { it.bssid },
+                            connected = connected,
+                        ),
+                        isConnected = connected != null,
                     )
                 }
 
@@ -73,6 +93,8 @@ class NetworkDetailViewModel(
         val content = uiState.value as? NetworkDetailUiState.Content ?: return
         viewModelScope.launch { setNetworkOwned(content.details.network.networkKey, owned) }
     }
+
+    private data class Observed(val details: NetworkWithNeighbours, val report: OptimizationReport, val connected: ConnectedNetwork?)
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

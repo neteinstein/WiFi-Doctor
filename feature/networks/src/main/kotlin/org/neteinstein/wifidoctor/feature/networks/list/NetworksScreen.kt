@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -71,7 +72,12 @@ private val LIST_MAX_WIDTH = 720.dp
 private const val SHIMMER_ITEMS = 6
 
 @Composable
-fun NetworksRoute(onNetworkClick: (bssid: String) -> Unit, modifier: Modifier = Modifier, viewModel: NetworksViewModel = koinViewModel()) {
+fun NetworksRoute(
+    onNetworkClick: (bssid: String) -> Unit,
+    onOpenScanLog: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: NetworksViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val throttledMessage = stringResource(R.string.networks_scan_throttled)
@@ -94,6 +100,7 @@ fun NetworksRoute(onNetworkClick: (bssid: String) -> Unit, modifier: Modifier = 
         onNetworkClick = onNetworkClick,
         modifier = modifier,
         onOwnedOnlyChange = viewModel::onOwnedOnlyChange,
+        onOpenScanLog = onOpenScanLog,
     )
 }
 
@@ -108,6 +115,7 @@ internal fun NetworksScreen(
     onNetworkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     onOwnedOnlyChange: (Boolean) -> Unit = {},
+    onOpenScanLog: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     AuroraBackground(modifier = modifier.fillMaxSize()) {
@@ -126,7 +134,12 @@ internal fun NetworksScreen(
                             }
                         }
                     },
-                    actions = { SortMenu(selected = state.filter.sortOrder, onSelect = onSortOrderChange) },
+                    actions = {
+                        IconButton(onClick = onOpenScanLog) {
+                            Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = stringResource(R.string.networks_scan_log))
+                        }
+                        SortMenu(selected = state.filter.sortOrder, onSelect = onSortOrderChange)
+                    },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,

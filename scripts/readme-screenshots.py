@@ -31,10 +31,18 @@ SCREENS = [
     ("tracker", "tracker_connected_light"),
     ("tracker", "tracker_bluetooth_dark"),
     ("tracker", "tracker_bluetooth_picker_light"),
+    ("signal", "signal_meter_light"),
+    ("survey", "survey_heatmap_light"),
+    ("signal", "interference_result_dark"),
+    ("networks", "network_detail_connected_light"),
+    ("networks", "scan_log_light"),
+    ("survey", "survey_simulation_dark"),
     ("networks", "networks_light"),
     ("networks", "network_detail_owned_light"),
     ("mynetworks", "my_networks_light"),
     ("settings", "settings_dark"),
+    ("router", "router_connected_light"),
+    ("router", "router_wrong_password_dark"),
 ]
 
 

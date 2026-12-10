@@ -112,4 +112,28 @@
     <string name="core_ui_permission_point_scan">See every network around you</string>
     <string name="core_ui_permission_point_spectrum">Find out which frequencies are crowded</string>
     <string name="core_ui_permission_point_channel">Pick the cleanest channel for your router</string>
+
+    <string name="core_ui_activity_calls">Calls &amp; video</string>
+    <string name="core_ui_activity_browsing">Browsing</string>
+    <string name="core_ui_activity_basic">Messages</string>
+    <string name="core_ui_activity_threshold">%1$d dBm · %2$d dB SNR</string>
+    <string name="core_ui_readiness_ready">Good</string>
+    <string name="core_ui_readiness_marginal">Borderline</string>
+    <string name="core_ui_readiness_not_ready">Too weak</string>
+    <string name="core_ui_snr_summary">SNR %1$d dB · noise ≈ %2$d dBm (estimated: Android does not report the noise floor)</string>
+
+    <string name="core_ui_insight_excellent_title">Great signal here</string>
+    <string name="core_ui_insight_excellent_body">Strong and clean: calls, video and downloads all get full speed at this spot.</string>
+    <string name="core_ui_insight_weak_calls_title">A bit weak for calls and video</string>
+    <string name="core_ui_insight_weak_calls_body">Calls and video want -67 dBm or better; this spot is %1$d dB short. Move closer to the router, clear what stands between you, or add a mesh node or access point that covers this area.</string>
+    <string name="core_ui_insight_weak_browsing_title">Weak signal</string>
+    <string name="core_ui_insight_weak_browsing_body">Below -70 dBm pages load slowly and connections drop; this spot needs %1$d dB more. Move the router somewhere central and high, or add a mesh node or access point near here.</string>
+    <string name="core_ui_insight_low_snr_title">Noise is close behind the signal</string>
+    <string name="core_ui_insight_low_snr_body">Only %1$d dB separate the signal from the noise; 25 dB is ideal for calls. Wider channels collect more noise: getting closer, or a narrower channel, helps.</string>
+    <string name="core_ui_insight_neighbour_title">A neighbour is almost as loud</string>
+    <string name="core_ui_insight_neighbour_body">%1$s is only %2$d dB quieter on the same channel, so your devices keep waiting for it to finish. Moving your router to a quieter channel helps (see My Wi-Fi).</string>
+    <string name="core_ui_insight_band_title">Use %1$s here</string>
+    <string name="core_ui_insight_band_body">Your network\'s %1$s radio reaches %2$d dBm at this spot, and is faster and less crowded than 2.4 GHz. Connect to it, or give both bands the same name so the phone can pick.</string>
+    <string name="core_ui_insight_slow_link_title">Slower than the signal allows</string>
+    <string name="core_ui_insight_slow_link_body">The link runs at %1$d Mbps where about %2$d Mbps should be possible. Frames are being lost and resent: interference, a crowded channel or a busy network. Try the interference check.</string>
 </resources>

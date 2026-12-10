@@ -24,7 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WifiOff
@@ -34,6 +36,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -59,6 +62,7 @@ import org.neteinstein.wifidoctor.core.designsystem.component.ArcGauge
 import org.neteinstein.wifidoctor.core.designsystem.component.AuroraBackground
 import org.neteinstein.wifidoctor.core.designsystem.component.EmptyState
 import org.neteinstein.wifidoctor.core.designsystem.component.EnterAnimation
+import org.neteinstein.wifidoctor.core.designsystem.component.Pill
 import org.neteinstein.wifidoctor.core.designsystem.component.SectionHeader
 import org.neteinstein.wifidoctor.core.designsystem.component.WifiDoctorCard
 import org.neteinstein.wifidoctor.core.designsystem.theme.tabularNumbers
@@ -69,6 +73,7 @@ import org.neteinstein.wifidoctor.core.model.WifiNetwork
 import org.neteinstein.wifidoctor.core.ui.R as CoreUiR
 import org.neteinstein.wifidoctor.core.ui.color
 import org.neteinstein.wifidoctor.core.ui.component.OptimizationTipCard
+import org.neteinstein.wifidoctor.core.ui.component.SignalInsightCard
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumChart
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
@@ -86,6 +91,7 @@ fun NetworkDetailRoute(
     bssid: String,
     onBack: () -> Unit,
     onTrackSignal: () -> Unit,
+    onOpenDevices: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NetworkDetailViewModel = koinViewModel(key = bssid) { parametersOf(bssid) },
 ) {
@@ -97,6 +103,7 @@ fun NetworkDetailRoute(
         modifier = modifier,
         onOwnedChange = viewModel::setOwned,
         onTrackSignal = onTrackSignal,
+        onOpenDevices = onOpenDevices,
     )
 }
 
@@ -108,6 +115,7 @@ internal fun NetworkDetailScreen(
     modifier: Modifier = Modifier,
     onOwnedChange: (Boolean) -> Unit = {},
     onTrackSignal: () -> Unit = {},
+    onOpenDevices: () -> Unit = {},
 ) {
     AuroraBackground(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -143,7 +151,7 @@ internal fun NetworkDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        is NetworkDetailUiState.Content -> DetailContent(target, onOwnedChange, onTrackSignal)
+                        is NetworkDetailUiState.Content -> DetailContent(target, onOwnedChange, onTrackSignal, onOpenDevices)
                     }
                 }
             }
@@ -152,7 +160,12 @@ internal fun NetworkDetailScreen(
 }
 
 @Composable
-private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (Boolean) -> Unit, onTrackSignal: () -> Unit) {
+private fun DetailContent(
+    state: NetworkDetailUiState.Content,
+    onOwnedChange: (Boolean) -> Unit,
+    onTrackSignal: () -> Unit,
+    onOpenDevices: () -> Unit,
+) {
     val details = state.details
     val network = details.network
     Column(
@@ -172,12 +185,21 @@ private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (B
                 )
             }
         }
-        EnterAnimation(index = 0) { SignalHero(network, onTrackSignal) }
+        EnterAnimation(index = 0) { SignalHero(network, state.isConnected, onTrackSignal, onOpenDevices) }
+        state.assessment?.let { assessment ->
+            EnterAnimation(index = 1) { SignalQualityCard(assessment, state.isConnected) }
+            // Advice is about the user's own link: only for the access point they are connected to.
+            if (state.isConnected) {
+                assessment.insights.forEach { insight -> EnterAnimation(index = 1) { SignalInsightCard(insight) } }
+            }
+        }
         EnterAnimation(index = 1) { OwnershipCard(isOwned = state.isOwned, onOwnedChange = onOwnedChange) }
         state.tips.forEach { tip ->
             AnimatedVisibility(visible = state.isOwned) { OptimizationTipCard(tip = tip, showNetworkName = false) }
         }
         EnterAnimation(index = 2) { InfoCard(network) }
+        network.beacon?.let { beacon -> EnterAnimation(index = 2) { AccessPointCard(beacon) } }
+        if (details.sameNameNetworks.isNotEmpty()) EnterAnimation(index = 3) { SameNameCard(details.sameNameNetworks) }
         EnterAnimation(index = 3) {
             WifiDoctorCard(contentPadding = 16.dp) {
                 SectionHeader(
@@ -199,6 +221,7 @@ private fun DetailContent(state: NetworkDetailUiState.Content, onOwnedChange: (B
             }
         }
         EnterAnimation(index = 4) { InterferenceCard(details) }
+        network.beacon?.elements?.takeIf { it.isNotEmpty() }?.let { EnterAnimation(index = 5) { FrameInspectorCard(it) } }
     }
 }
 
@@ -231,7 +254,7 @@ private fun OwnershipCard(isOwned: Boolean, onOwnedChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun SignalHero(network: WifiNetwork, onTrackSignal: () -> Unit) {
+private fun SignalHero(network: WifiNetwork, isConnected: Boolean, onTrackSignal: () -> Unit, onOpenDevices: () -> Unit) {
     val strength = network.signalStrength
     WifiDoctorCard(modifier = Modifier.fillMaxWidth().sharedBoundsIfAvailable("network-card-${network.bssid}")) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -264,11 +287,32 @@ private fun SignalHero(network: WifiNetwork, onTrackSignal: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (isConnected) {
+                Spacer(Modifier.height(8.dp))
+                Pill(
+                    text = stringResource(R.string.network_detail_connected),
+                    color = MaterialTheme.colorScheme.primary,
+                    icon = Icons.Rounded.Link,
+                )
+            }
             Spacer(Modifier.height(12.dp))
-            FilledTonalButton(onClick = onTrackSignal) {
-                Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.network_detail_track_signal))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalButton(onClick = onTrackSignal) {
+                    Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.network_detail_track_signal))
+                }
+                // Only the network the phone is on can be swept for devices.
+                if (isConnected) {
+                    OutlinedButton(onClick = onOpenDevices) {
+                        Icon(Icons.Rounded.Devices, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.network_detail_devices))
+                    }
+                }
             }
         }
     }
