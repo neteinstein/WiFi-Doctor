@@ -55,14 +55,21 @@ class CalculateBandOccupancyUseCase {
         )
     }
 
-    /** Least congested candidate; ties prefer fewer networks, then non-DFS channels, then lower numbers. */
-    private fun recommendChannel(candidates: List<ChannelOccupancy>, band: WifiBand): Int? = candidates
-        .minWithOrNull(
-            compareBy<ChannelOccupancy> { (it.congestion * SCORE_BUCKETS).toInt() }
-                .thenBy { it.networkCount }
-                .thenBy { WifiChannels.isDfs(it.channel, band) }
-                .thenBy { it.channel },
-        )?.channel
+    /**
+     * Least congested candidate; ties prefer fewer networks, then non-DFS channels, then lower numbers.
+     * Candidates within [EQUIVALENT_CONGESTION] of the quietest count as tied with it, so measurement noise
+     * cannot move the recommendation back and forth between two equally quiet channels.
+     */
+    private fun recommendChannel(candidates: List<ChannelOccupancy>, band: WifiBand): Int? {
+        val quietest = candidates.minOfOrNull { it.congestion } ?: return null
+        return candidates
+            .filter { it.congestion < quietest + EQUIVALENT_CONGESTION }
+            .minWith(
+                compareBy<ChannelOccupancy> { it.networkCount }
+                    .thenBy { WifiChannels.isDfs(it.channel, band) }
+                    .thenBy { it.channel },
+            ).channel
+    }
 
     /** Merges overlapping network footprints into contiguous occupied slices of spectrum. */
     private fun occupiedSegments(networks: List<WifiNetwork>, channels: List<ChannelOccupancy>): List<OccupiedSegment> {
@@ -91,7 +98,7 @@ class CalculateBandOccupancyUseCase {
     }
 
     private companion object {
-        /** Channels whose congestion differs by less than 1/SCORE_BUCKETS are considered equivalent. */
-        const val SCORE_BUCKETS = 20
+        /** Channels whose congestion differs by less than this are considered equivalent. */
+        const val EQUIVALENT_CONGESTION = 0.05f
     }
 }

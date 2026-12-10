@@ -67,6 +67,23 @@ class CalculateBandOccupancyUseCaseTest {
     }
 
     @Test
+    fun `equally quiet channels do not swap places over a decibel`() {
+        fun recommended(channel1Dbm: Int, channel11Dbm: Int) = calculate(
+            WifiBand.GHZ_2_4,
+            listOf(
+                testNetwork(bssid = "a", channel = 1, rssiDbm = channel1Dbm),
+                testNetwork(bssid = "b", channel = 6, rssiDbm = -40),
+                testNetwork(bssid = "c", channel = 11, rssiDbm = channel11Dbm),
+            ),
+        ).recommendedChannel
+
+        assertEquals(1, recommended(channel1Dbm = -63, channel11Dbm = -62))
+        assertEquals(1, recommended(channel1Dbm = -62, channel11Dbm = -63))
+        // A real difference still wins.
+        assertEquals(11, recommended(channel1Dbm = -50, channel11Dbm = -75))
+    }
+
+    @Test
     fun `strong neighbours weigh more than weak ones`() {
         val strong = calculate(WifiBand.GHZ_2_4, listOf(testNetwork(channel = 1, rssiDbm = -35)))
         val weak = calculate(WifiBand.GHZ_2_4, listOf(testNetwork(channel = 1, rssiDbm = -90)))

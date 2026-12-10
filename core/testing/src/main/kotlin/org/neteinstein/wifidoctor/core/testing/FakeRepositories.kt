@@ -24,6 +24,7 @@ import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OwnedNetworks
 import org.neteinstein.wifidoctor.core.model.RangeMeasurement
 import org.neteinstein.wifidoctor.core.model.ScanRequestResult
+import org.neteinstein.wifidoctor.core.model.ScanSample
 import org.neteinstein.wifidoctor.core.model.SiteSurvey
 import org.neteinstein.wifidoctor.core.model.ThemeMode
 import org.neteinstein.wifidoctor.core.model.UserPreferences
@@ -45,8 +46,19 @@ class FakeWifiScanRepository(initialState: WifiScanState = WifiScanState()) : Wi
 
     override fun isScanThrottleEnabled(): Boolean = scanThrottleEnabled
 
+    /** Delivers [networks] as the only scan so far. */
     fun emitNetworks(networks: List<WifiNetwork>, lastUpdatedMillis: Long = 1_000L) =
-        scanState.update { it.copy(networks = networks, lastUpdatedMillis = lastUpdatedMillis) }
+        scanState.update { it.copy(networks = networks, lastUpdatedMillis = lastUpdatedMillis, recentScans = emptyList()) }
+
+    /** Delivers [networks] as one more scan after the ones already recorded, like the real repository. */
+    fun recordScan(networks: List<WifiNetwork>, timeMillis: Long) = scanState.update {
+        val recent = it.recentScans.ifEmpty { listOfNotNull(it.lastUpdatedMillis?.let { time -> ScanSample(time, it.networks) }) }
+        it.copy(
+            networks = networks,
+            lastUpdatedMillis = timeMillis,
+            recentScans = (recent + ScanSample(timeMillis, networks)).takeLast(WifiScanState.MAX_RECENT_SCANS),
+        )
+    }
 }
 
 class FakeConnectionRepository(initial: ConnectedNetwork? = null) : ConnectionRepository {

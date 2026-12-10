@@ -18,6 +18,7 @@ import org.neteinstein.wifidoctor.core.model.LatencySnapshot
 import org.neteinstein.wifidoctor.core.model.LatencyTarget
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationReport
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.WifiBand
 import org.neteinstein.wifidoctor.core.screenshottesting.SCREENSHOT_NOW_MILLIS
 import org.neteinstein.wifidoctor.core.screenshottesting.SampleNetworks
@@ -25,6 +26,7 @@ import org.neteinstein.wifidoctor.core.screenshottesting.ScreenshotTest
 import org.neteinstein.wifidoctor.core.screenshottesting.TABLET
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 import org.neteinstein.wifidoctor.feature.dashboard.component.LatencyCard
+import org.neteinstein.wifidoctor.feature.dashboard.component.MyWifiCard
 import org.robolectric.annotation.Config
 
 class DashboardScreenshotTest : ScreenshotTest() {
@@ -90,6 +92,22 @@ class DashboardScreenshotTest : ScreenshotTest() {
                     onPausedChange = {},
                     onOpenSpeedTest = {},
                     onOpenBufferbloatTest = {},
+                )
+            }
+        }
+    }
+
+    /** The My Wi-Fi card while its tip still rests on too few scans to be firm. */
+    @Test
+    fun myWifiCardMeasuring() = snapshotLightAndDark("my_wifi_card_measuring") {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                MyWifiCard(
+                    report = SampleNetworks.report(),
+                    stability = ScanStability(scanCount = 1),
+                    claimableKey = null,
+                    onClaim = {},
+                    onOpen = {},
                 )
             }
         }

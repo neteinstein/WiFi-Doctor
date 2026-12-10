@@ -3,6 +3,7 @@ package org.neteinstein.wifidoctor.feature.mynetworks
 import org.junit.Test
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OwnedNetworks
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.groupByNetwork
 import org.neteinstein.wifidoctor.core.model.networkKeyIn
 import org.neteinstein.wifidoctor.core.screenshottesting.SampleNetworks
@@ -37,6 +38,22 @@ class MyNetworksScreenshotTest : ScreenshotTest() {
     @Config(qualifiers = TABLET)
     fun myNetworksTablet() = snapshotLightAndDark("my_networks_tablet") {
         MyNetworksScreen(state = state(SampleNetworks.owned), onOwnedChange = { _: NetworkKey, _: Boolean -> })
+    }
+
+    @Test
+    fun myNetworksMeasuring() = snapshotLightAndDark("my_networks_measuring") {
+        MyNetworksScreen(
+            state = state(SampleNetworks.owned).copy(stability = ScanStability(scanCount = 2)),
+            onOwnedChange = { _: NetworkKey, _: Boolean -> },
+        )
+    }
+
+    @Test
+    fun myNetworksMoved() = snapshotLightAndDark("my_networks_moved") {
+        MyNetworksScreen(
+            state = state(SampleNetworks.owned).copy(stability = ScanStability(scanCount = 1, hasMoved = true)),
+            onOwnedChange = { _: NetworkKey, _: Boolean -> },
+        )
     }
 
     @Test

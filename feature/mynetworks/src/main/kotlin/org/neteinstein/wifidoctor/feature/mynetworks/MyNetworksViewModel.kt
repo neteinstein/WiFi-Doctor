@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
@@ -22,6 +23,7 @@ class MyNetworksViewModel(
     observeScanState: ObserveScanStateUseCase,
     observeConnectedNetwork: ObserveConnectedNetworkUseCase,
     observeOwnedNetworks: ObserveOwnedNetworksUseCase,
+    private val getSteadyScan: GetSteadyScanUseCase,
     private val getOptimizationReport: GetOptimizationReportUseCase,
     private val setNetworkOwned: SetNetworkOwnedUseCase,
     private val observePeriodicScan: ObservePeriodicScanUseCase,
@@ -33,16 +35,20 @@ class MyNetworksViewModel(
         observeConnectedNetwork(),
         observeOwnedNetworks(),
     ) { scan, connected, owned ->
-        val connectedKey = connected?.networkKeyIn(scan.networks)
+        // Tips rest on the scans averaged where the phone is now: one scan alone is too noisy to act on.
+        val steady = getSteadyScan(scan)
+        val networks = steady.networks
+        val connectedKey = connected?.networkKeyIn(networks)
         MyNetworksUiState(
             isLoading = !scan.hasResults,
-            report = getOptimizationReport(scan.networks, owned, scan.supportedBands),
-            candidates = scan.networks
+            report = getOptimizationReport(networks, owned, scan.supportedBands),
+            stability = steady.stability,
+            candidates = networks
                 .filterNot(owned::isOwned)
                 .groupByNetwork()
                 .map { NetworkCandidate(it, isConnected = it.key == connectedKey) }
                 .sortedByDescending { it.isConnected },
-            bandNetworks = scan.networks.groupBy { it.band },
+            bandNetworks = networks.groupBy { it.band },
             connectedKey = connectedKey,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), MyNetworksUiState())

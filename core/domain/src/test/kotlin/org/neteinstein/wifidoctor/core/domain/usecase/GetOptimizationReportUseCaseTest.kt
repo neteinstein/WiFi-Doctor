@@ -100,6 +100,24 @@ class GetOptimizationReportUseCaseTest {
     }
 
     @Test
+    fun `equally quiet channels do not swap places over a decibel`() {
+        fun suggested(channel1Dbm: Int, channel11Dbm: Int) = report(
+            listOf(
+                ap("home", "Home", 3),
+                ap("n1", "Neighbour 1", 1, rssiDbm = channel1Dbm),
+                ap("n6", "Neighbour 6", 6, rssiDbm = -40),
+                ap("n11", "Neighbour 11", 11, rssiDbm = channel11Dbm),
+            ),
+            ownedSsids("Home"),
+        ).single<OptimizationTip.ChangeChannel>().suggestedChannel
+
+        assertEquals(1, suggested(channel1Dbm = -63, channel11Dbm = -62))
+        assertEquals(1, suggested(channel1Dbm = -62, channel11Dbm = -63))
+        // A real difference still wins.
+        assertEquals(11, suggested(channel1Dbm = -50, channel11Dbm = -75))
+    }
+
+    @Test
     fun `40 MHz on 2_4 GHz is narrowed to 20 MHz`() {
         val networks = listOf(
             ap("home", "Home", 6, width = ChannelWidth.MHZ_40, centerChannel = 8),

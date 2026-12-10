@@ -9,6 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.neteinstein.wifidoctor.core.domain.usecase.AssessSignalUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOptimizationReportUseCase
@@ -43,6 +44,7 @@ class NetworkDetailViewModelTest {
         observeOptimizationReport = ObserveOptimizationReportUseCase(
             observeScanState = ObserveScanStateUseCase(scanRepository),
             observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
+            getSteadyScan = GetSteadyScanUseCase(),
             getOptimizationReport = GetOptimizationReportUseCase(),
         ),
         observeConnectedNetwork = ObserveConnectedNetworkUseCase(connectionRepository),

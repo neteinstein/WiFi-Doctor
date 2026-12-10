@@ -32,6 +32,7 @@ import org.neteinstein.wifidoctor.core.designsystem.component.SectionHeader
 import org.neteinstein.wifidoctor.core.designsystem.component.ShimmerPlaceholder
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationTip
+import org.neteinstein.wifidoctor.core.ui.component.MeasuringCard
 import org.neteinstein.wifidoctor.core.ui.component.OptimizationTipCard
 import org.neteinstein.wifidoctor.feature.mynetworks.component.HealthHeroCard
 import org.neteinstein.wifidoctor.feature.mynetworks.component.IntroCard
@@ -98,6 +99,11 @@ private fun LazyListScope.content(state: MyNetworksUiState, onOwnedChange: (Netw
                 modifier = Modifier.animateItem(),
             )
         }
+    }
+
+    // Tips from too few scans are shown, but flagged: the first scan alone is often wrong about the best channel.
+    if (report.hasOwnedNetworks && !state.stability.isSettled) {
+        item(key = "measuring") { MeasuringCard(stability = state.stability, modifier = Modifier.animateItem()) }
     }
 
     if (report.tips.isNotEmpty()) {

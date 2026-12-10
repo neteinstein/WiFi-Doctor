@@ -113,6 +113,12 @@
     <string name="core_ui_permission_point_spectrum">Find out which frequencies are crowded</string>
     <string name="core_ui_permission_point_channel">Pick the cleanest channel for your router</string>
 
+    <string name="core_ui_measuring_title">Still measuring</string>
+    <string name="core_ui_measuring_moved_title">You moved: measuring again</string>
+    <string name="core_ui_measuring_progress">Scan %1$d of %2$d in this spot</string>
+    <string name="core_ui_measuring_body">One scan is too noisy to act on, so suggestions are averaged over a few scans and can still change until they agree. Stay where you are: walking around starts the count again.</string>
+    <string name="core_ui_measuring_short">Still measuring: scan %1$d of %2$d</string>
+
     <string name="core_ui_activity_calls">Calls &amp; video</string>
     <string name="core_ui_activity_browsing">Browsing</string>
     <string name="core_ui_activity_basic">Messages</string>

@@ -16,13 +16,17 @@ class SetNetworkOwnedUseCase(private val repository: OwnedNetworksRepository) {
     suspend operator fun invoke(key: NetworkKey, owned: Boolean) = repository.setOwned(key, owned)
 }
 
-/** Optimisation advice for the user's networks, recomputed on every scan and whenever ownership changes. */
+/**
+ * Optimisation advice for the user's networks, recomputed on every scan and whenever ownership changes.
+ * Based on the steady scan, like every other screen that shows advice, so they all say the same thing.
+ */
 class ObserveOptimizationReportUseCase(
     private val observeScanState: ObserveScanStateUseCase,
     private val observeOwnedNetworks: ObserveOwnedNetworksUseCase,
+    private val getSteadyScan: GetSteadyScanUseCase,
     private val getOptimizationReport: GetOptimizationReportUseCase,
 ) {
     operator fun invoke(): Flow<OptimizationReport> = combine(observeScanState(), observeOwnedNetworks()) { scan, owned ->
-        getOptimizationReport(scan.networks, owned, scan.supportedBands)
+        getOptimizationReport(getSteadyScan(scan).networks, owned, scan.supportedBands)
     }.distinctUntilChanged()
 }
