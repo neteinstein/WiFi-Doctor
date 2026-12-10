@@ -1,18 +1,18 @@
-WiFi Doctor is a Wi-Fi analyzer for Android. It shows which frequencies every network around you occupies on 2.4, 5 and 6 GHz, how busy each channel is, and what to change on your own router to make it faster. It also measures your signal as you move, maps coverage on your floor plan, finds non-Wi-Fi interference, lists the devices on your network, reads your router, and follows the signal of an access point or a Bluetooth device. No account, no ads, and nothing collected.
+WiFi Doctor is a Wi-Fi analyzer and network scanner for Android. See which channels every WiFi network around you uses on 2.4, 5 and 6 GHz, find the best Wi-Fi channel for your router, measure signal strength and SNR, map coverage on your floor plan, check for interference, see which devices are connected to your network, and test ping. No account, no ads, and nothing collected.
 
-SPECTRUM DASHBOARD
-• Congestion gauges for 2.4, 5 and 6 GHz
-• Every access point drawn over the frequencies it occupies, 20 to 320 MHz wide
+SPECTRUM DASHBOARD: WI-FI CHANNEL ANALYZER
+• Congestion gauges for 2.4, 5 and 6 GHz (Wi-Fi 6E), so you see at a glance how busy each band is
+• Every access point drawn over the frequencies it occupies, from 20 to 320 MHz wide (Wi-Fi 7)
 • Overlays: your networks, the best channel, the channel guide with DFS ranges, suggested moves
-• Your connection, and a quieter channel when there is one
+• Your connection: band, channel, standard, speed, signal strength, and a quieter channel
 
 MY WI-FI: SUGGESTIONS FOR YOUR OWN ROUTER
 • Tick the networks you control; every other network is a neighbor whose settings are fixed
 • A score and suggestions for yours only: a quieter channel, a narrower or wider one, stronger security, another band, or moving the router
 
-SIGNAL METER, SURVEY AND INTERFERENCE
+SIGNAL STRENGTH METER, WI-FI HEATMAP AND INTERFERENCE
 • Live dBm and estimated SNR with a history chart, rated for calls (−67 dBm) and browsing (−70 dBm)
-• Site survey: tap where you stand on your floor plan for a heatmap, then try the router elsewhere
+• Site survey: tap where you stand on your floor plan for a Wi-Fi heatmap, then try the router elsewhere
 • Interference check: traces of microwaves, baby monitors and Bluetooth, plus an appliance on/off test
 
 NETWORKS
@@ -20,22 +20,21 @@ NETWORKS
 • Details: signal quality, overlapping networks, and what the access point announces (clients, load, WPA3, PMF, WPS, 802.11k/v/r), with a beacon inspector
 • A scan log of networks appearing, fading and changing signal
 
-PING
-• Round trip, jitter and loss to your router and the internet, every second, with a pause button
+PING TEST
+• Round trip, jitter and packet loss to your router and the internet, every second, with a pause button
 • Shortcuts to Speedtest and to a bufferbloat test
 
-DEVICES ON YOUR NETWORK
-• Finds the devices on your Wi-Fi and asks their names over mDNS, SSDP, NetBIOS and reverse DNS
+DEVICES ON YOUR NETWORK: WHO IS ON MY WI-FI
+• The network scanner finds the devices on your Wi-Fi and asks their names over mDNS, SSDP, NetBIOS and reverse DNS
 • Address, name, guessed type (phone, TV, printer…), maker and services
 
-YOUR ROUTER (OPTIONAL)
-• Log in to your MEO, Vodafone or NOS router: each device's band and signal, Wi-Fi settings, fibre line
-• Hints for slow Wi-Fi: weak devices, too wide channels, 5 GHz off, a weak fibre signal
+YOUR ROUTER: MEO, VODAFONE, NOS
+• Log in to your router: each device's band and signal, Wi-Fi settings, fibre line, slow Wi-Fi tips
 • Talks only to your router; the password stays on your phone
 
-SIGNAL TRACKER
-• Pick an access point and walk: a radar, the signal, closer or further, and the distance with Wi-Fi RTT
-• Or a Bluetooth device (earbuds, watches, trackers…). It only listens; it never connects or pairs
+SIGNAL TRACKER: FIND YOUR ROUTER OR A BLUETOOTH DEVICE
+• Pick an access point and walk: a radar, the signal in dBm, closer or further, and the distance with Wi-Fi RTT
+• Or a Bluetooth device (earbuds, watches…). It only listens; it never connects or pairs
 
 DESIGN
 • Material 3, light and dark themes, optional dynamic color, phone and tablet layouts
@@ -43,14 +42,14 @@ DESIGN
 
 PRIVATE BY DESIGN
 • No account, no analytics, no ads, no crash reporting. Nothing about you leaves your phone
-• What the app sees stays in memory on your phone; only your settings, the networks you mark as yours and, if you ask, your encrypted router login are stored. Your floor plan picture is only displayed
-• The only traffic is the ping (to your router and 1.1.1.1, carrying no data), questions to the devices on your own network, and the login to your router if you use it
+• What the app sees stays in memory; only your settings, your networks and, if you ask, your encrypted router login are stored. Your floor plan picture is only displayed
+• The only traffic: the ping (to your router and 1.1.1.1, carrying no data), questions to devices on your network, and your router login
 • Open source: github.com/neteinstein/WiFi-Doctor
 
 PERMISSIONS, EXPLAINED
-Precise location: Android only gives Wi-Fi scan results to apps allowed precise location, with the Location setting on. WiFi Doctor never reads your location. Nearby devices: asked only when you use them, to reach devices on your network and log in to your router (Android 17 and later), to measure the distance to an access point, and to list Bluetooth devices.
+Precise location: Android only gives Wi-Fi scan results to apps allowed precise location, with the Location setting on. WiFi Doctor never reads your location. Nearby devices: asked only when you use them, to reach devices on your network and your router (Android 17 and later), to measure the distance to an access point, and to list Bluetooth devices.
 
 WHAT ANDROID DOES NOT ALLOW
-Android limits Wi-Fi scans to 4 every 2 minutes, does not report the noise level (so SNR is estimated), hides other devices' MAC addresses, so their makers and types are guessed from their names, and needs Wi-Fi RTT on both sides for a distance in meters.
+Android limits Wi-Fi scans to 4 every 2 minutes, does not report the noise level (so SNR is estimated), hides other devices' MAC addresses, so their makers and types are guessed from their names, and needs Wi-Fi RTT on both sides for a distance in meters. Works on Android 12L and later.
 
 Questions or feedback? Open an issue on GitHub.

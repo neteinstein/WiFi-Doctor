@@ -1,1 +1,1 @@
-See which channels nearby Wi-Fi networks use, and how to make your Wi-Fi faster.
+WiFi analyzer & network scanner: find a quieter channel, see who's connected.
