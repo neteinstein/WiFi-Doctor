@@ -34,6 +34,7 @@ class OwnedNetworksUseCasesTest {
         val useCase = ObserveOptimizationReportUseCase(
             ObserveScanStateUseCase(scanRepository),
             ObserveOwnedNetworksUseCase(ownedRepository),
+            GetSteadyScanUseCase(),
             GetOptimizationReportUseCase(),
         )
         scanRepository.emitNetworks(listOf(testNetwork(bssid = "home", ssid = "Home", channel = 1, security = WifiSecurity.OPEN)))
@@ -44,6 +45,24 @@ class OwnedNetworksUseCasesTest {
             val report = awaitItem()
             assertTrue(report.hasOwnedNetworks)
             assertIs<OptimizationTip.ImproveSecurity>(report.tips.first())
+        }
+    }
+
+    @Test
+    fun `the report rests on the scans averaged in one spot`() = runTest {
+        val useCase = ObserveOptimizationReportUseCase(
+            ObserveScanStateUseCase(scanRepository),
+            ObserveOwnedNetworksUseCase(ownedRepository),
+            GetSteadyScanUseCase(),
+            GetOptimizationReportUseCase(),
+        )
+        ownedRepository.setOwned(NetworkKey.Ssid("Home"), owned = true)
+        scanRepository.emitNetworks(listOf(testNetwork(bssid = "home", ssid = "Home", channel = 1, rssiDbm = -50)))
+
+        useCase().test {
+            assertEquals(-50, awaitItem().networks.single().group.strongestRssiDbm)
+            scanRepository.recordScan(listOf(testNetwork(bssid = "home", ssid = "Home", channel = 1, rssiDbm = -54)), timeMillis = 41_000L)
+            assertEquals(-52, awaitItem().networks.single().group.strongestRssiDbm)
         }
     }
 }

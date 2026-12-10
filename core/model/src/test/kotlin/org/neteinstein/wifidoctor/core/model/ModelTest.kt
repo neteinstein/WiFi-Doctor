@@ -117,6 +117,15 @@ class ModelTest {
     }
 
     @Test
+    fun `a scan settles after a few scans in one spot`() {
+        assertFalse(ScanStability(scanCount = ScanStability.SETTLED_SCANS - 1).isSettled)
+        assertTrue(ScanStability(scanCount = ScanStability.SETTLED_SCANS).isSettled)
+        assertTrue(ScanStability.SETTLED.isSettled)
+        assertFalse(ScanStability.SETTLED.hasMoved)
+        assertTrue(ScanStability.SETTLED_SCANS <= WifiScanState.MAX_RECENT_SCANS)
+    }
+
+    @Test
     fun `connected network exposes signal strength`() {
         val connected = ConnectedNetwork("Home", null, 2437, WifiBand.GHZ_2_4, 6, -45, 300, WifiStandard.WIFI_6)
         assertEquals(SignalStrength.EXCELLENT, connected.signalStrength)

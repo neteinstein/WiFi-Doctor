@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import org.neteinstein.wifidoctor.core.model.NetworkGroup
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationReport
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.WifiBand
 import org.neteinstein.wifidoctor.core.model.WifiNetwork
 
@@ -11,6 +12,8 @@ import org.neteinstein.wifidoctor.core.model.WifiNetwork
 data class MyNetworksUiState(
     val isLoading: Boolean = true,
     val report: OptimizationReport = OptimizationReport.EMPTY,
+    /** How many scans in this spot the tips are averaged over; until it settles they may still change. */
+    val stability: ScanStability = ScanStability.SETTLED,
     /** Networks in range that the user has not claimed: neighbours unless they say otherwise. */
     val candidates: List<NetworkCandidate> = emptyList(),
     /** Every network per band, for previewing suggested moves against everything else on the band. */

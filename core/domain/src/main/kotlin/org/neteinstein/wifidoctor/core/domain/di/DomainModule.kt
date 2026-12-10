@@ -13,6 +13,7 @@ import org.neteinstein.wifidoctor.core.domain.usecase.FilterNetworksUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetBluetoothStatusUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveBandOccupanciesUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveBluetoothDevicesUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
@@ -49,6 +50,7 @@ val domainModule = module {
     factoryOf(::ObserveScanStateUseCase)
     factoryOf(::RequestScanUseCase)
     factoryOf(::ObservePeriodicScanUseCase)
+    factoryOf(::GetSteadyScanUseCase)
     factoryOf(::ObserveConnectedNetworkUseCase)
     factoryOf(::ObserveNetworkUseCase)
     factoryOf(::CalculateBandOccupancyUseCase)

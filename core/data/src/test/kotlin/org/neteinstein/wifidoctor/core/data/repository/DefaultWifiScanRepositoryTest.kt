@@ -14,23 +14,23 @@ import org.neteinstein.wifidoctor.core.data.mapper.ScanResultMapper
 import org.neteinstein.wifidoctor.core.domain.time.TimeProvider
 import org.neteinstein.wifidoctor.core.model.ScanRequestResult
 import org.neteinstein.wifidoctor.core.model.WifiBand
+import org.neteinstein.wifidoctor.core.model.WifiScanState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultWifiScanRepositoryTest {
     private val dataSource = FakeWifiScanDataSource()
+    private var now = NOW
+
+    private fun TestScope.repository() = DefaultWifiScanRepository(
+        dataSource = dataSource,
+        mapper = ScanResultMapper(),
+        timeProvider = TimeProvider { now },
+        applicationScope = backgroundScope,
+        ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+    )
 
     /** Creates the repository and keeps a collector alive so the shared state is hot. */
-    private fun TestScope.activeRepository(): DefaultWifiScanRepository {
-        val repository = DefaultWifiScanRepository(
-            dataSource = dataSource,
-            mapper = ScanResultMapper(),
-            timeProvider = TimeProvider { NOW },
-            applicationScope = backgroundScope,
-            ioDispatcher = UnconfinedTestDispatcher(testScheduler),
-        )
-        repository.scanState.launchIn(backgroundScope)
-        return repository
-    }
+    private fun TestScope.activeRepository(): DefaultWifiScanRepository = repository().also { it.scanState.launchIn(backgroundScope) }
 
     @Test
     fun `maps and deduplicates scan results`() = runTest(UnconfinedTestDispatcher()) {
@@ -61,6 +61,59 @@ class DefaultWifiScanRepositoryTest {
         assertEquals(NOW, state.lastUpdatedMillis)
         assertTrue(state.networks.isEmpty())
         assertFalse(state.isWifiEnabled)
+    }
+
+    @Test
+    fun `remembers the last few scans, oldest first`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = activeRepository()
+
+        val levels = (1..WifiScanState.MAX_RECENT_SCANS + 2).map { -40 - it }
+        levels.forEach { level ->
+            now += SCAN_INTERVAL_MILLIS
+            dataSource.scanResults.value = listOf(rawScanResult(levelDbm = level))
+        }
+
+        val state = repository.scanState.value
+        assertEquals(levels.takeLast(WifiScanState.MAX_RECENT_SCANS), state.recentScans.map { it.networks.single().rssiDbm })
+        assertEquals(state.networks, state.recentScans.last().networks)
+        assertEquals(state.lastUpdatedMillis, state.recentScans.last().timeMillis)
+        assertEquals(now - SCAN_INTERVAL_MILLIS, state.recentScans[state.recentScans.lastIndex - 1].timeMillis)
+    }
+
+    @Test
+    fun `the same results read again are not a new scan`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = activeRepository()
+        now += SCAN_INTERVAL_MILLIS
+        dataSource.scanResults.value = listOf(rawScanResult(levelDbm = -50))
+        now += SCAN_INTERVAL_MILLIS
+        dataSource.scanResults.value = listOf(rawScanResult(levelDbm = -52))
+        val scans = repository.scanState.value.recentScans.size
+
+        // A throttled scan: Android hands out the cached results again, now half a second older.
+        now += 500
+        dataSource.scanResults.value = listOf(rawScanResult(levelDbm = -52, ageMillis = 500))
+
+        val state = repository.scanState.value
+        assertEquals(scans, state.recentScans.size)
+        assertEquals(listOf(-50, -52), state.recentScans.takeLast(2).map { it.networks.single().rssiDbm })
+        assertEquals(now - 500, state.lastUpdatedMillis)
+    }
+
+    @Test
+    fun `scans are remembered while nobody is watching`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = repository()
+        val watching = repository.scanState.launchIn(backgroundScope)
+        now += SCAN_INTERVAL_MILLIS
+        dataSource.scanResults.value = listOf(rawScanResult(levelDbm = -50))
+
+        // The app goes to the background long enough for the OS callback to be released, then comes back.
+        watching.cancel()
+        advanceTimeBy(DefaultWifiScanRepository.STOP_TIMEOUT_MILLIS + 1)
+        repository.scanState.launchIn(backgroundScope)
+        now += SCAN_INTERVAL_MILLIS
+        dataSource.scanResults.value = listOf(rawScanResult(levelDbm = -52))
+
+        assertEquals(listOf(-50, -52), repository.scanState.value.recentScans.takeLast(2).map { it.networks.single().rssiDbm })
     }
 
     @Test
@@ -122,5 +175,6 @@ class DefaultWifiScanRepositoryTest {
 
     private companion object {
         const val NOW = 100_000L
+        const val SCAN_INTERVAL_MILLIS = 40_000L
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import org.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
@@ -42,6 +43,7 @@ import org.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
 class DashboardViewModel(
     observeScanState: ObserveScanStateUseCase,
     observeConnectedNetwork: ObserveConnectedNetworkUseCase,
+    private val getSteadyScan: GetSteadyScanUseCase,
     private val calculateBandOccupancy: CalculateBandOccupancyUseCase,
     private val getChannelAdvice: GetChannelAdviceUseCase,
     private val requestScan: RequestScanUseCase,
@@ -95,9 +97,13 @@ class DashboardViewModel(
         userSelectedBand,
         spectrumView,
     ) { scan, connected, owned, userBand, view ->
+        // Everything the dashboard concludes rests on the scans averaged where the phone is now, not on the
+        // latest one alone: a single scan is noisy enough to change the advice every time it arrives.
+        val steady = getSteadyScan(scan)
+        val networks = steady.networks
         val bands = WifiBand.entries.map { band ->
             BandSummary(
-                occupancy = calculateBandOccupancy(band, scan.networks),
+                occupancy = calculateBandOccupancy(band, networks),
                 isSupported = band in scan.supportedBands,
             )
         }
@@ -106,20 +112,20 @@ class DashboardViewModel(
             ?: bands.filter { it.isSupported }.maxByOrNull { it.occupancy.networkCount }?.band
             ?: WifiBand.GHZ_2_4
         val selected = bands.first { it.band == selectedBand }
-        val report = getOptimizationReport(scan.networks, owned, scan.supportedBands)
-        val connectedKey = connected?.networkKeyIn(scan.networks)
+        val report = getOptimizationReport(networks, owned, scan.supportedBands)
+        val connectedKey = connected?.networkKeyIn(networks)
         DashboardUiState(
             isLoading = !scan.hasResults,
             isScanning = scan.isScanning,
             isWifiEnabled = scan.isWifiEnabled,
             lastUpdatedMillis = scan.lastUpdatedMillis,
-            totalNetworks = scan.networks.size,
+            totalNetworks = networks.size,
             selectedBand = selectedBand,
             bands = bands,
             selectedOccupancy = selected.occupancy,
             isSelectedBandSupported = selected.isSupported,
             connectedNetwork = connected,
-            channelAdvice = getChannelAdvice(connected, scan.networks),
+            channelAdvice = getChannelAdvice(connected, networks),
             spectrumFilter = view.filter,
             spectrumOverlays = SpectrumOverlays(
                 ownedBssids = report.ownedBssids,
@@ -128,6 +134,7 @@ class DashboardViewModel(
                 visible = view.layers,
             ),
             report = report,
+            scanStability = steady.stability,
             claimableConnectedKey = connectedKey?.takeUnless { it in owned.keys },
         )
     }.combine(latency) { state, latency -> state.copy(latency = latency) }

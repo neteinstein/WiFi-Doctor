@@ -7,6 +7,7 @@ import org.neteinstein.wifidoctor.core.model.ConnectedNetwork
 import org.neteinstein.wifidoctor.core.model.LatencySnapshot
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationReport
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.WifiBand
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumLayer
 import org.neteinstein.wifidoctor.core.ui.component.SpectrumOverlays
@@ -28,6 +29,8 @@ data class DashboardUiState(
     val spectrumFilter: WifiBand? = null,
     val spectrumOverlays: SpectrumOverlays = SpectrumOverlays(visible = DEFAULT_LAYERS),
     val report: OptimizationReport = OptimizationReport.EMPTY,
+    /** How many scans in this spot the numbers and suggestions are averaged over. */
+    val scanStability: ScanStability = ScanStability.SETTLED,
     /** The connected network, when the user has not claimed it yet: offered as a one-tap "this is mine". */
     val claimableConnectedKey: NetworkKey? = null,
     /** Live ping to the router and the internet; `null` while not connected to Wi-Fi. */

@@ -75,6 +75,13 @@ Dependency rules (enforced by module dependencies, keep them that way):
   business rules (occupancy scoring, channel recommendation, filtering, optimisation) and are pure.
 - Interference is scored in one place (`Interference` in `core:domain`), shared by band occupancy and
   the optimisation engine, so the dashboard and the tips never disagree about how busy a channel is.
+- Advice never rests on the latest scan alone: one scan reads signals a few dB off and misses access
+  points, which flips suggestions between scans. Tips, channel advice, best channels and the occupancy
+  shown next to them come from `GetSteadyScanUseCase`, which averages `WifiScanState.recentScans` (kept
+  in memory by the repository) for as long as the signals show the phone has not moved. Every screen that
+  shows advice uses it, so they agree; live readings (network list, signal meter, tracker, survey) keep
+  the latest scan. Until `ScanStability.isSettled`, say so (`MeasuringCard`). Channels within 0.05
+  congestion of the quietest are ties, broken by a fixed order and never by which is ahead by a hair.
 - Only networks the user owns (`OwnedNetworks`, keyed by SSID, or BSSID when hidden) get suggestions;
   every other network is fixed interference. Keep that rule in `GetOptimizationReportUseCase`.
 - Repositories are interfaces in `core:domain` and implementations in `core:data`. They expose

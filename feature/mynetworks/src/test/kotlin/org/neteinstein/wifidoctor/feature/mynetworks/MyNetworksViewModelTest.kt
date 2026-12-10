@@ -11,12 +11,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObservePeriodicScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveScanStateUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
 import org.neteinstein.wifidoctor.core.model.NetworkKey
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.UserPreferences
 import org.neteinstein.wifidoctor.core.model.WifiBand
 import org.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
@@ -44,6 +46,7 @@ class MyNetworksViewModelTest {
             observeScanState = ObserveScanStateUseCase(scanRepository),
             observeConnectedNetwork = ObserveConnectedNetworkUseCase(connectionRepository),
             observeOwnedNetworks = ObserveOwnedNetworksUseCase(ownedRepository),
+            getSteadyScan = GetSteadyScanUseCase(),
             getOptimizationReport = GetOptimizationReportUseCase(),
             setNetworkOwned = SetNetworkOwnedUseCase(ownedRepository),
             observePeriodicScan = ObservePeriodicScanUseCase(preferencesRepository, scanRepository),
@@ -107,6 +110,45 @@ class MyNetworksViewModelTest {
         assertEquals("Cottage", cottage.group.name)
         assertFalse(cottage.group.isInRange)
         assertTrue(cottage.tips.isEmpty())
+    }
+
+    @Test
+    fun `tips rest on the scans averaged in one spot and settle after a few`() = runTest {
+        ownedRepository.ownedNetworks.value = ownedSsids("Home")
+        collectInBackground(viewModel.uiState)
+
+        scanRepository.emitNetworks(networks)
+        assertEquals(ScanStability(scanCount = 1), viewModel.uiState.value.stability)
+        assertFalse(viewModel.uiState.value.stability.isSettled)
+
+        // The second scan reads everything 4 dB weaker and misses the cafe; the third agrees with the first.
+        scanRepository.recordScan(networks.filterNot { it.ssid == "Cafe" }.map { it.copy(rssiDbm = it.rssiDbm - 4) }, timeMillis = 41_000L)
+        scanRepository.recordScan(networks, timeMillis = 81_000L)
+
+        with(viewModel.uiState.value) {
+            assertEquals(ScanStability(scanCount = 3), stability)
+            assertTrue(stability.isSettled)
+            assertEquals(-41, report.networks.single().group.strongestRssiDbm)
+            assertEquals(-61, bandNetworks.getValue(WifiBand.GHZ_2_4).first { it.bssid == "n1" }.rssiDbm)
+            assertEquals(listOf("Neighbour", "Cafe"), candidates.map { it.group.name })
+        }
+    }
+
+    @Test
+    fun `walking away starts measuring again`() = runTest {
+        ownedRepository.ownedNetworks.value = ownedSsids("Home")
+        collectInBackground(viewModel.uiState)
+        scanRepository.emitNetworks(networks)
+        scanRepository.recordScan(networks, timeMillis = 41_000L)
+        scanRepository.recordScan(networks, timeMillis = 81_000L)
+        assertTrue(viewModel.uiState.value.stability.isSettled)
+
+        scanRepository.recordScan(networks.map { it.copy(rssiDbm = it.rssiDbm - 20) }, timeMillis = 121_000L)
+
+        with(viewModel.uiState.value) {
+            assertEquals(ScanStability(scanCount = 1, hasMoved = true), stability)
+            assertEquals(-60, report.networks.single().group.strongestRssiDbm)
+        }
     }
 
     @Test

@@ -34,7 +34,9 @@ import org.neteinstein.wifidoctor.core.designsystem.component.WifiDoctorCard
 import org.neteinstein.wifidoctor.core.designsystem.theme.WifiDoctorTheme
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.OptimizationReport
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.ui.color
+import org.neteinstein.wifidoctor.core.ui.component.measuringLabel
 import org.neteinstein.wifidoctor.core.ui.component.tipText
 import org.neteinstein.wifidoctor.feature.dashboard.R
 
@@ -42,12 +44,14 @@ private const val GOOD_SCORE = 90
 private const val FAIR_SCORE = 70
 
 /**
- * The user's own networks at a glance: their score and the most important tip, or, before they have
- * picked any, an invitation to do so (with a one-tap claim of the connected network).
+ * The user's own networks at a glance: their score and the most important tip (flagged while too few scans
+ * back it), or, before they have picked any, an invitation to do so (with a one-tap claim of the connected
+ * network).
  */
 @Composable
 internal fun MyWifiCard(
     report: OptimizationReport,
+    stability: ScanStability,
     claimableKey: NetworkKey?,
     onClaim: (NetworkKey) -> Unit,
     onOpen: () -> Unit,
@@ -55,7 +59,7 @@ internal fun MyWifiCard(
 ) {
     WifiDoctorCard(modifier = modifier, onClick = onOpen, contentPadding = 16.dp) {
         if (report.hasOwnedNetworks) {
-            OwnedSummary(report, onOpen)
+            OwnedSummary(report, stability, onOpen)
         } else {
             Invitation(claimableKey, onClaim, onOpen)
         }
@@ -63,7 +67,7 @@ internal fun MyWifiCard(
 }
 
 @Composable
-private fun OwnedSummary(report: OptimizationReport, onOpen: () -> Unit) {
+private fun OwnedSummary(report: OptimizationReport, stability: ScanStability, onOpen: () -> Unit) {
     val colors = WifiDoctorTheme.extendedColors
     val scoreColor = when {
         report.score >= GOOD_SCORE -> colors.congestionLow
@@ -93,6 +97,13 @@ private fun OwnedSummary(report: OptimizationReport, onOpen: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (!stability.isSettled) {
+                    Text(
+                        text = stability.measuringLabel(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
             }
         }
         if (topTip != null) {

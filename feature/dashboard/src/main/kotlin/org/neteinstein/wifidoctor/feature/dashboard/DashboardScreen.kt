@@ -300,6 +300,7 @@ private fun DashboardContent(state: DashboardUiState, actions: DashboardActions)
             EnterAnimation(index = 1) {
                 MyWifiCard(
                     report = state.report,
+                    stability = state.scanStability,
                     claimableKey = state.claimableConnectedKey,
                     onClaim = actions.onClaimNetwork,
                     onOpen = actions.onOpenMyNetworks,

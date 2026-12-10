@@ -154,14 +154,22 @@ class GetOptimizationReportUseCase {
         else -> TipImpact.MEDIUM
     }
 
-    /** Quietest placement; DFS and the rarely supported channels above 165 lose ties against equally quiet ones. */
+    /**
+     * Quietest placement; DFS and the rarely supported channels above 165 lose ties against equally quiet ones.
+     *
+     * Placements within [EQUIVALENT_SCORE] of the quietest are as good as it, and among those the pick is
+     * fixed (fewest drawbacks, then lowest channel) instead of whichever is ahead by a hair: that hair is
+     * measurement noise, and following it would flip the tip between two equally good channels on every scan.
+     */
     private fun bestBlock(band: WifiBand, widthMhz: Int, interferers: List<WifiNetwork>): ChannelBlock? {
-        val congestion = WifiChannels.channelBlocks(band, widthMhz).associateWith { Interference.congestion(it.range, interferers) }
-        return congestion.keys.minWithOrNull(
-            compareBy<ChannelBlock> { ((congestion.getValue(it) + penalty(it)) * SCORE_BUCKETS).toInt() }
-                .thenBy { congestion.getValue(it) }
-                .thenBy { it.primaryChannel },
-        )
+        val scores = WifiChannels.channelBlocks(band, widthMhz).associateWith {
+            Interference.congestion(it.range, interferers) + penalty(it)
+        }
+        val quietest = scores.values.minOrNull() ?: return null
+        return scores
+            .filterValues { it < quietest + EQUIVALENT_SCORE }
+            .keys
+            .minWith(compareBy<ChannelBlock> { penalty(it) }.thenBy { it.primaryChannel })
     }
 
     private fun penalty(block: ChannelBlock): Float {
@@ -232,8 +240,8 @@ class GetOptimizationReportUseCase {
         const val UNII_4_PENALTY = 0.15f
         const val LAST_WIDELY_SUPPORTED_5_GHZ_CHANNEL = 165
 
-        /** Placements whose congestion differs by less than 1/SCORE_BUCKETS are considered equivalent. */
-        const val SCORE_BUCKETS = 20
+        /** Placements whose congestion differs by less than this are considered equivalent. */
+        const val EQUIVALENT_SCORE = 0.05f
 
         /** Below this the user is better served by moving the router or adding a mesh node. */
         const val WEAK_SIGNAL_DBM = -75

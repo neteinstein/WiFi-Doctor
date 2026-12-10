@@ -15,6 +15,7 @@ import org.junit.Test
 import org.neteinstein.wifidoctor.core.domain.usecase.CalculateBandOccupancyUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetChannelAdviceUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.GetOptimizationReportUseCase
+import org.neteinstein.wifidoctor.core.domain.usecase.GetSteadyScanUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveConnectedNetworkUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveLatencyUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.ObserveOwnedNetworksUseCase
@@ -26,6 +27,7 @@ import org.neteinstein.wifidoctor.core.domain.usecase.SetNetworkOwnedUseCase
 import org.neteinstein.wifidoctor.core.domain.usecase.SetPingPausedUseCase
 import org.neteinstein.wifidoctor.core.model.NetworkKey
 import org.neteinstein.wifidoctor.core.model.ScanRequestResult
+import org.neteinstein.wifidoctor.core.model.ScanStability
 import org.neteinstein.wifidoctor.core.model.UserPreferences
 import org.neteinstein.wifidoctor.core.model.WifiBand
 import org.neteinstein.wifidoctor.core.testing.FakeConnectionRepository
@@ -58,6 +60,7 @@ class DashboardViewModelTest {
         DashboardViewModel(
             observeScanState = ObserveScanStateUseCase(scanRepository),
             observeConnectedNetwork = ObserveConnectedNetworkUseCase(connectionRepository),
+            getSteadyScan = GetSteadyScanUseCase(),
             calculateBandOccupancy = calculate,
             getChannelAdvice = GetChannelAdviceUseCase(calculate),
             requestScan = RequestScanUseCase(scanRepository),
@@ -86,6 +89,26 @@ class DashboardViewModelTest {
         assertEquals(WifiBand.entries, state.bands.map { it.band })
         assertEquals(2, state.selectedOccupancy.networkCount)
         assertEquals(1_000L, state.lastUpdatedMillis)
+    }
+
+    @Test
+    fun `reads the scans averaged in one spot instead of the latest alone`() = runTest {
+        collectState()
+        val home = testNetwork(bssid = "a", rssiDbm = -50)
+        val neighbour = testNetwork(bssid = "b", channel = 11, rssiDbm = -70)
+
+        scanRepository.emitNetworks(listOf(home, neighbour))
+        assertEquals(ScanStability(scanCount = 1), viewModel.uiState.value.scanStability)
+
+        // The next scans read the home network a little weaker, and the last one misses the neighbour.
+        scanRepository.recordScan(listOf(home.copy(rssiDbm = -54), neighbour), timeMillis = 41_000L)
+        scanRepository.recordScan(listOf(home.copy(rssiDbm = -52)), timeMillis = 81_000L)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.scanStability.isSettled)
+        assertEquals(2, state.totalNetworks)
+        assertEquals(-52, state.selectedOccupancy.networks.first { it.bssid == "a" }.rssiDbm)
+        assertEquals(81_000L, state.lastUpdatedMillis)
     }
 
     @Test
